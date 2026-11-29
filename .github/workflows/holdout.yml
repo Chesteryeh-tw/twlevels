@@ -231,8 +231,9 @@ jobs:
           REV_START: "2015-01"
         run: |
           pip install -q numpy
+          echo "::notice title=舊資料快取::日線 $(ls data/stock 2>/dev/null | wc -l) 檔、籌碼 $(ls data/chip_fm 2>/dev/null | wc -l) 個、月營收原始 $(find data/revenue_raw -type f 2>/dev/null | wc -l) 個、manifest $(test -f data/revenue_raw/manifest.json && echo 有 || echo 無)"
           python finmind_chips.py --merge
-          python revenue_fetch.py --panel-only
+          python revenue_fetch.py --panel-only > rev.log 2>&1 || { echo "::error title=月營收 panel::$(tail -12 rev.log | tr '\n' ' ' | cut -c1-900)"; exit 4; }
           python bt_dynexit.py --holdout
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
