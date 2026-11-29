@@ -184,7 +184,12 @@ function verdict(x){
   else tag=['','測不出來'];
   return {checks:c, tag:tag};
 }
-function gorder(){ var g=M.groups||{}; var o=S.dir==='L'?['XL','L','N','XS','S']:['XS','S','N','XL','L']; return o.filter(function(x){return g[x];}); }
+function gorder(){ var g=M.groups||{}; var o=S.dir==='L'?['XL','L','N']:['XS','S','N']; return o.filter(function(x){return g[x];}); }
+// 做多只列小哥多方＋偏多＋中性；做空只列小哥空方＋偏空＋中性（使用者 2026-11-29）
+function okG(c){ if(!M.groups) return true; return gorder().indexOf(GRP[c])>=0; }
+function fixSel(){ if(!M.groups) return; var first=M.conditions.filter(function(c){return okG(c[0]);})[0];
+  if(!S.c1||!okG(S.c1)) S.c1=first?first[0]:M.conditions[0][0]; if(S.c2&&!okG(S.c2)) S.c2='';
+  if(S.rg&&gorder().indexOf(S.rg)<0) S.rg=''; }
 function opts(sel,val,none){
   var g=M.groups;
   if(!g){ sel.innerHTML=(none?'<option value="">（不加）</option>':'')+M.conditions.map(function(c){ return '<option value="'+esc(c[0])+'"'+(c[0]===val?' selected':'')+'>'+esc(c[1])+'</option>'; }).join(''); return; }
@@ -193,7 +198,7 @@ function opts(sel,val,none){
       return '<option value="'+esc(c[0])+'"'+(c[0]===val?' selected':'')+'>'+esc(c[1].replace(/^小哥·/,''))+'</option>'; }).join('')+'</optgroup>'; }).join('');
 }
 function fillSel(){
-  opts($('c1'),S.c1,false); opts($('c2'),S.c2,true); opts($('c3'),$('c3').value,true);
+  fixSel(); opts($('c1'),S.c1,false); opts($('c2'),S.c2,true); opts($('c3'),$('c3').value,true);
   var g=M.groups;
   $('rkG').innerHTML='<option value="">全部分組</option>'+(g?gorder().map(function(k){ return '<option value="'+k+'"'+(S.rg===k?' selected':'')+'>'+esc(g[k])+'</option>'; }).join(''):'');
   $('rkG').parentNode.style.display=g?'':'none';
@@ -258,6 +263,7 @@ function rank(){
   var rows=[], cb=combos();
   Object.keys(cb).forEach(function(k){
     var ks=k.split('|'); if(S.kind!=='all'&&String(ks.length)!==S.kind) return;
+    if(!ks.every(okG)) return;
     if(S.rg&&!ks.some(function(z){ return GRP[z]===S.rg; })) return;
     var x=cb[k][S.dir]; if(x&&nn(x.t)) rows.push({k:k,x:x,name:ks.map(lab).join(' ＋ '),v:verdict(x)}); });
   var f=S.rk, sg=+S.rkd;
@@ -293,7 +299,7 @@ fetch('data/bt_explore.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
   }
   M.conditions.forEach(function(c){ LAB[c[0]]=c[1]; GRP[c[0]]=c[2]||''; });
   $('meta').textContent=M.start.slice(0,4)+'-'+M.start.slice(4,6)+' ～ '+M.end.slice(0,4)+'-'+M.end.slice(4,6)+'，'+M.days.toLocaleString('en-US')+' 天、'+M.conditions.length+' 個條件';
-  $('warn').textContent='共 '+M.n_combos+' 組、試過 '+M.tested.toLocaleString('en-US')+' 格（組合 × 持有天數 × 方向），純靠運氣約有 '+M.lucky+' 格看起來顯著（t ≥ 2）。'+(M.groups?'「偏多／偏空」只是照講義的直覺分類，不代表測過。':'');
+  $('warn').textContent='共 '+M.n_combos+' 組、試過 '+M.tested.toLocaleString('en-US')+' 格（組合 × 持有天數 × 方向），純靠運氣約有 '+M.lucky+' 格看起來顯著（t ≥ 2）。'+(M.groups?'「偏多／偏空」只是照講義的直覺分類，不代表測過；選做多只列多方與中性條件，選做空只列空方與中性條件。':'');
   if(!S.c1||!LAB[S.c1]) S.c1=M.conditions[0][0];
   if(S.c2&&!LAB[S.c2]) S.c2='';
   fillSel();
