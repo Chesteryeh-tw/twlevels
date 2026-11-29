@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "universe／prices／chips／revenue／daytrade／backtest／risk"
+        description: "universe／prices／chips／revenue／daytrade／backtest／risk／dynexit"
         default: "prices"
       limit:
         description: "最多幾檔（測試填 3；0＝全部）"
@@ -164,10 +164,10 @@ jobs:
       # 驗證回測（事先登記 preregistration/舊資料2016至2020驗證_事先登記_20261101.md；判定 holdout_judge.py）
       # 只 commit data/holdout/ 的統計結果；日線、籌碼、營收原始資料只在這趟 job 裡
       - name: 清掉 repo 的近期日線與籌碼
-        if: inputs.step == 'backtest'
+        if: inputs.step == 'backtest' || inputs.step == 'dynexit'
         run: rm -rf data/stock data/chip && mkdir -p data/stock data/chip
       - name: 還原舊資料日線（回測）
-        if: inputs.step == 'backtest'
+        if: inputs.step == 'backtest' || inputs.step == 'dynexit'
         uses: actions/cache/restore@v4
         with:
           path: data/stock
@@ -175,7 +175,7 @@ jobs:
           restore-keys: |
             holdout-hist-
       - name: 還原舊資料籌碼（回測）
-        if: inputs.step == 'backtest'
+        if: inputs.step == 'backtest' || inputs.step == 'dynexit'
         uses: actions/cache/restore@v4
         with:
           path: data/chip_fm
@@ -183,7 +183,7 @@ jobs:
           restore-keys: |
             holdout-chips-
       - name: 還原舊月營收（回測）
-        if: inputs.step == 'backtest'
+        if: inputs.step == 'backtest' || inputs.step == 'dynexit'
         uses: actions/cache/restore@v4
         with:
           path: data/revenue_raw
@@ -223,6 +223,30 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
           path: data/holdout/
+
+      # 2026-11-29：動態出場第一輪的舊資料檢查（事先登記 preregistration/動態出場第一輪_事先登記_20261129.md 第 6 節）
+      - name: 動態出場（舊資料）並推回
+        if: inputs.step == 'dynexit'
+        env:
+          REV_START: "2015-01"
+        run: |
+          pip install -q numpy
+          python finmind_chips.py --merge
+          python revenue_fetch.py --panel-only
+          python bt_dynexit.py --holdout
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/holdout/bt_dynexit_holdout.json
+          git commit -m "動態出場第一輪：舊資料（2015～2020）" && git stash -u -q || true
+          git pull --rebase && git push
+      - name: 動態出場逐筆清單（舊資料）
+        if: always() && inputs.step == 'dynexit'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dynexit-trades-holdout
+          retention-days: 30
+          if-no-files-found: warn
+          path: dynexit_trades_holdout.csv.gz
 
       # 軋空風險補測（2026-11-01）：開布林深度開口 7 格，先跑 2021 起主資料、再跑 2015～2020 舊資料；只描述風險、不改判定
       - name: 還原主資料日線（風險）

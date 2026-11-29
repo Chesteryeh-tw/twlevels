@@ -48,6 +48,10 @@ on:
         description: "葛蘭碧八大法則（含假突破／假跌破，32 格）＋開布林深度×開口×量（108 格）"
         type: boolean
         default: false
+      dynexit:
+        description: "動態出場第一輪（法人賣超／融資高檔收黑 vs 跌破月線，事先登記 20261129），存成 data/bt_dynexit.json"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -213,6 +217,22 @@ jobs:
         if: inputs.mode == 'full' && inputs.patexit
         run: python bt_patexit.py
 
+      # 2026-11-29：動態出場第一輪，事先登記 preregistration/動態出場第一輪_事先登記_20261129.md
+      - name: 動態出場回測
+        if: inputs.mode == 'full' && inputs.dynexit
+        run: |
+          pip install -q numpy
+          python bt_dynexit.py
+
+      - name: 動態出場逐筆清單
+        if: always() && inputs.mode == 'full' && inputs.dynexit
+        uses: actions/upload-artifact@v4
+        with:
+          name: dynexit-trades
+          path: dynexit_trades.csv.gz
+          retention-days: 30
+          if-no-files-found: warn
+
       # 只 commit 報告，不 commit 原始歷史 —— 那 110 MB 留在快取裡就好，
       # 進了 repo 之後每次 checkout 都要多下載一次，而且永遠刪不掉。
       - name: 推回報告
@@ -223,7 +243,7 @@ jobs:
           # 每一步失敗都把 git 的回應寫成註記（容器讀不到 Actions 日誌，只讀得到註記）
           run_git(){ out=$("$@" 2>&1) && rc=0 || rc=$?; if [ $rc -ne 0 ]; then echo "::error title=$1 $2 失敗::rc=$rc $(echo "$out" | tail -8 | tr '\n' ' ' | cut -c1-900)"; exit $rc; fi; }
           ls -la data/bt_series.json backtest.json data/bt_tags.json || true
-          run_git git add -f backtest.json backtest.html data/daily.txt data/bt_tags.json data/bt_series.json $(ls backtest_adj.json data/bt_series_adj.json data/bt_explore.json data/bt_explore_h1.json data/bt_explore_h5.json data/bt_explore_h10.json data/bt_explore_h20.json data/bt_explore_curve_1.json data/bt_explore_curve_5.json data/bt_explore_curve_10.json data/bt_explore_curve_20.json data/bt_patterns.json data/bt_smc.json data/bt_squeeze.json data/bt_patexit.json data/study_anatomy.json data/bt_pullback.json data/bt_granville.json data/bt_bopen2.json data/rev_flags.json 2>/dev/null)
+          run_git git add -f backtest.json backtest.html data/daily.txt data/bt_tags.json data/bt_series.json $(ls backtest_adj.json data/bt_series_adj.json data/bt_explore.json data/bt_explore_h1.json data/bt_explore_h5.json data/bt_explore_h10.json data/bt_explore_h20.json data/bt_explore_curve_1.json data/bt_explore_curve_5.json data/bt_explore_curve_10.json data/bt_explore_curve_20.json data/bt_patterns.json data/bt_smc.json data/bt_squeeze.json data/bt_patexit.json data/study_anatomy.json data/bt_pullback.json data/bt_granville.json data/bt_bopen2.json data/rev_flags.json data/bt_dynexit.json 2>/dev/null)
           if git diff --cached --quiet; then
             echo "沒有變動"
           else
