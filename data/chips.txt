@@ -1,4 +1,4 @@
-TWLVC1|20261130|202612010446|1897|code,fgn,fgnD,inv,invD,dlrH,mgn,mgnChg,shrt,sr,big,bigChg,small,smallChg,holders,holdersChg,mgnRate,mgnCost,mgnConf
+TWLVC1|20261130|202612011226|1897|code,fgn,fgnD,inv,invD,dlrH,mgn,mgnChg,shrt,sr,big,bigChg,small,smallChg,holders,holdersChg,mgnRate,mgnCost,mgnConf
 1101,,0,,0,,34415,-243,41,0.1,51.36,-0.14,35.31,0.07,508539,592,170.5,24.97,1.00
 1102,,0,,0,,943,296,2,0.2,80.64,-0.10,13.14,0.10,97519,442,161.3,33.90,1.00
 1103,,0,,0,,4761,23,20,0.4,76.54,-0.07,14.17,0.04,74502,108,155.5,13.29,1.00
