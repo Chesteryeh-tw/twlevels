@@ -1683,7 +1683,9 @@
 "20261204",
 "20261207",
 "20261208",
-"20261209"
+"20261209",
+"20261210",
+"20261211"
 ],
 "holidays": [
 "20260101",
@@ -1860,15 +1862,15 @@
 "FMTQIK_202609.json.gz": "dc712c7f16a9d732d9d4e21606e8927cd4d78039505c3256d697a005b17394d5",
 "FMTQIK_202610.json.gz": "23c2920bfdb3f891c6d5aed655262b5ea6d9c289752a7b0e2a434ac8d272bab9",
 "FMTQIK_202611.json.gz": "6fe4676f567f94625446768efb176d425a749a67b4294147f692a481323827bb",
-"FMTQIK_202612.json.gz": "0c6589b653c9c678db19904ece60e97d9bd48bdcdaa430418dca8273b69d8a41",
+"FMTQIK_202612.json.gz": "9d670c6d7ee20b0498426f35e1ff3e8958aaf7ec6242b7aef0ff997fe7bbb829",
 "holidaySchedule:holidaySchedule_2027.json.gz": "df6e0f8fac14030c1cd2d7fd49ee915f9365d49b9d833c588d121567d49c0281",
 "holidaySchedule:holiday_seed.json": "8a78a41df024c9a93079a0478dcbf6a4c8aacef51853a8dc5ca8409b71557561",
 "market_closures": "a278f9830496b143fbffda61316cee74d4412c1bde8bbaeda28da7a3da3576d6"
 },
-"built_at": "2026-12-10T05:40:57Z",
+"built_at": "2026-12-11T07:35:35Z",
 "sources_verified_at": {
-"FMTQIK_current": "2026-12-10T05:40:51Z",
-"holidaySchedule": "2026-12-10T05:40:57Z"
+"FMTQIK_current": "2026-12-11T07:35:29Z",
+"holidaySchedule": "2026-12-11T07:35:35Z"
 },
 "note": "built_at 只是重建時間；新鮮度看 sources_verified_at（必要來源最後一次成功抓到的時間）"
 }
