@@ -363,7 +363,8 @@ def main():
                        days=len(bmO), start=min(bmO) if bmO else None, end=max(bmO) if bmO else None)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
-        json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
+        json.dump(out, fh, ensure_ascii=False, separators=(",", ":"),
+                  default=lambda o: o.item() if hasattr(o, "item") else str(o))   # numpy 的 bool／數字
 
     # ---- 逐筆清單：r1～r20＝抱 n 天後隔天開盤出的報酬，b1～b20＝同一天母體基準；first＝出場條件第一次成立的天
     with gzip.open(TRADES_OUT, "wt", encoding="utf-8", newline="") as fh:
@@ -392,7 +393,7 @@ def main():
     print("::notice title=B 強勢拉回::" + "｜".join(
         "%s/%s %s" % (lb, hb, fmt(out["cells"].get("B|%s|%s|upper@20|judge" % (lb, hb))))
         for lb in ("any", "ge0") for hb in ("b1", "nob1")))
-    print("::notice title=判定::" + json.dumps(J, ensure_ascii=False))
+    print("::notice title=判定::" + json.dumps(J, ensure_ascii=False, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
 
 
 if __name__ == "__main__":
