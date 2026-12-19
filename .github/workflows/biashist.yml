@@ -1,0 +1,50 @@
+name: 乖離點位：產生舊乖離（一次性，手動）
+
+# 2026-12-19：用 finmind.yml 存的完整日線快取（2021 起），算 2022-07～2025-12 每天的月線／季線乖離，
+# 存成 data/biashist/（只有乖離數字，不含價格與成交量），乖離點位分頁接在 repo 日線前面，天花板／地板門檻才能用滿 750 天。
+# 舊日子的乖離不會變，跑一次就好。只推 data/biashist/，不動 data/stock/。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-market
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 先把 repo 的日線另存
+        run: cp -r data/stock /tmp/stock_repo
+      - name: 還原完整日線快取
+        id: hist
+        uses: actions/cache/restore@v4
+        with:
+          path: data/stock
+          key: finmind-hist-2021-01-01-
+          restore-keys: |
+            finmind-hist-2021-01-01-
+            finmind-hist-
+      - name: 算舊乖離
+        run: |
+          echo "::notice::完整日線快取命中：'${{ steps.hist.outputs.cache-matched-key }}'（空白＝沒命中）"
+          python biashist.py data/stock /tmp/stock_repo data/biashist
+      - name: 只推 data/biashist
+        run: |
+          rm -rf data/stock && git checkout -- data/stock
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/biashist
+          if git diff --staged --quiet; then echo "沒有變動"; else
+            git commit -m "乖離點位：舊乖離 2022-07～2025-12（一次性）"
+            git pull --rebase --autostash
+            git push
+          fi
