@@ -29,6 +29,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 
@@ -45,14 +46,15 @@ SOURCES = [
 ]
 STOP_HTTP = {401, 403, 407, 429, 451}
 A_HEAD = ["date", "market", "code", "name", "info"]
-D_HEAD = ["announced", "market", "code", "name", "start", "end", "reason", "match_min", "measure"]
+D_HEAD = ["announced", "market", "code", "name", "start", "end", "reason", "kind", "match_min", "measure"]
 
 K_CODE = ("Code", "SecuritiesCompanyCode", "證券代號", "StockNo")
 K_NAME = ("Name", "CompanyName", "證券名稱", "StockName")
 K_DATE = ("Date", "公布日期", "日期", "AnnouncementDate")
 K_PERIOD = ("DispositionPeriod", "處置起迄時間", "處置起訖時間", "處置期間")
 K_REASON = ("ReasonsOfDisposition", "DispositionReasons", "處置條件", "處置原因")
-K_MEASURE = ("DispositionMeasures", "DisposalCondition", "處置措施", "處置內容", "Detail")
+K_MEASURE = ("Detail", "DisposalCondition", "處置內容", "DispositionMeasures", "處置措施")
+K_KIND = ("DispositionMeasures", "處置措施")
 K_INFO = ("TradingInfoForAttention", "TradingInformation", "注意交易資訊", "TradingInfo")
 
 
@@ -112,9 +114,34 @@ def period(s, text=""):
     return "", ""
 
 
+CN = {"零": 0, "一": 1, "二": 2, "兩": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+
+
+def cn_num(s):
+    """'5'、'２０'、'五'、'二十'、'四十五'、'十' → 整數；看不懂回 None。"""
+    s = unicodedata.normalize("NFKC", s or "").strip()
+    if s.isdigit():
+        return int(s)
+    if not s or any(ch not in CN and ch != "十" for ch in s):
+        return None
+    if "十" in s:
+        a, _, b = s.partition("十")
+        return (CN[a] if a else 1) * 10 + (CN[b] if b else 0)
+    return CN.get(s)
+
+
 def match_min(text):
-    m = re.search(r"每\s*(\d+)\s*分鐘", text or "")
-    return int(m.group(1)) if m else None
+    t = unicodedata.normalize("NFKC", text or "")
+    m = re.search(r"每\s*([0-9零一二兩三四五六七八九十]+)\s*分鐘", t)
+    return cn_num(m.group(1)) if m else None
+
+
+def kind_of(r, text):
+    k = pick(r, K_KIND)
+    if re.fullmatch(r"第.{1,3}次處置", k):
+        return k
+    m = re.search(r"第[0-9一二三四五六七八九十]+次處置", unicodedata.normalize("NFKC", text or ""))
+    return m.group(0) if m else ""
 
 
 def clean_text(s):
@@ -145,6 +172,8 @@ def parse(kind, market, rows):
     for r in rows if isinstance(rows, list) else []:
         code = pick(r, K_CODE)
         name = pick(r, K_NAME)
+        if not code and not name:
+            continue                    # 證交所沒有公告的日子回一筆空白列（例：2026-12-19 週六）
         if kind == "attn":
             d = roc(pick(r, K_DATE))
             if not code or not d:
@@ -160,7 +189,8 @@ def parse(kind, market, rows):
                 continue
             mm = match_min(measure)
             out.append(dict(announced=a, market=market, code=code, name=name, start=s, end=e,
-                            reason=clean_text(pick(r, K_REASON)), match_min="" if mm is None else str(mm),
+                            reason=clean_text(pick(r, K_REASON)), kind=kind_of(r, measure),
+                            match_min="" if mm is None else str(mm),
                             measure=measure))
     return out, bad
 
@@ -222,6 +252,11 @@ def main():
         got[kind] += rows
         if probe and rows:
             print("::notice::probe 解析後 %s%s 第一筆：%s" % (market, kind, json.dumps(rows[0], ensure_ascii=False)[:400]))
+            if kind == "disp":
+                for x in rows[:8]:
+                    i = x["measure"].find("分鐘")
+                    print("::notice::probe 撮合 %s %s %s：%s｜%s" % (market, x["code"], x["kind"], x["match_min"] or "沒抓到",
+                                                                x["measure"][max(0, i - 40):i + 10] if i >= 0 else "全文沒有「分鐘」"))
     for p in problems:
         print("::warning::注意處置：" + p)
     if probe:
