@@ -4,9 +4,18 @@ name: 月營收（公開資訊觀測站）＋ 因子測試
 # 要開始累積「當時公布的版本」（11 日抓一次、更正後的舊版另存），以後才能從探索升級。
 # 台灣時間每月 11 日 19:30（避開 16:00、22:00 的台股更新）。
 # 原始檔只放 Actions 快取，不進 repo（歷史檔的授權範圍還沒確認）；只 commit 統計報告。
+#
+# 2026-12-19 只改排程（SUS 登記 v2.5、sus_study.py v4、revenue_fetch.py 都沒改）：
+# 12 月那次排在 12-11 19:30，GitHub 延到 12-12 12:24 才跑，錯過 SUS 正式快照時窗（M+1 月 11 日 19:30～12 日 09:00 台北）。
+# 改成時窗內每小時排一次（UTC 11 日 11:41～23:41、12 日 00:11、00:41＝台北 11 日 19:41～12 日 08:41，共 15 次；
+# 避開整點，整點的排程最常被延後）。是否在時窗內、能不能建快照，仍由 revenue_fetch.py 原本的規則判斷。
+# 「已有快照就不重抓」：排程觸發時，下面的 gate 先看 main 最新版有沒有 data/revenue_snapshots_meta/<營收月>.json，
+# 有就整輪跳過（不連公開資訊觀測站、不動快取、不推檔）；營收月用 revenue_fetch.months_to_fetch() 算，跟抓取程式同一個函式。
+# 手動觸發（workflow_dispatch）不受 gate 影響。
 on:
   schedule:
-    - cron: '30 11 11 * *'
+    - cron: '41 11-23 11 * *'
+    - cron: '11,41 0 12 * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -23,7 +32,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      # ref: main＝這個 job 開始時 main 的最新版（不是排程排進佇列那一刻的版本），前一輪剛推上去的快照 meta 也看得到
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: 這個營收月是否已有正式快照
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "手動觸發，不檢查"; echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          YM=$(python3 -c "import revenue_fetch as r; y, m = r.months_to_fetch()[-1]; print('%d%02d' % (y, m))")
+          if [ -f "data/revenue_snapshots_meta/${YM}.json" ]; then
+            echo "::notice::營收月 ${YM} 已有正式快照（data/revenue_snapshots_meta/${YM}.json），這一輪跳過"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::營收月 ${YM} 還沒有正式快照，照原流程跑"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
   run:
+    needs: gate
+    # gate 本身出錯時照原流程跑（寧可多抓一次，也不要錯過時窗）；只有明確查到已有快照才跳過
+    if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
