@@ -245,7 +245,7 @@ def main():
         rows, bad = parse(kind, market, j)
         if not isinstance(j, list):
             problems.append("%s%s 回傳不是清單" % (market, kind))
-        elif j and not rows:
+        elif bad and not rows:
             problems.append("%s%s 有 %d 筆但一筆都解析不了（欄位名稱可能變了）" % (market, kind, len(j)))
         elif bad:
             problems.append("%s%s 有 %d 筆解析不了" % (market, kind, bad))
