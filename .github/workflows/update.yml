@@ -105,6 +105,11 @@ jobs:
         continue-on-error: true
         run: python disposal_fetch.py
 
+      # 2026-12-19：重大事件層（注意、處置、除權息、月營收、財報）→ data/events/；要排在財報、注意處置之後
+      - name: 重大事件層
+        continue-on-error: true
+        run: python events_build.py
+
       - name: 有變動就存回倉庫
         run: |
           git config user.name  "github-actions[bot]"
