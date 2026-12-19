@@ -1,0 +1,48 @@
+name: 注意股與處置股公告（手動）
+
+# 2026-12-19：每天的抓取在 update.yml 裡（「注意與處置公告」那一步）；這支只給手動用：
+#   probe＝只印四個官方 OpenAPI 的欄位名稱與第一筆（不寫檔），欄位改名時用來查
+#   run＝抓一次、合併、推回 data/disposal/
+# 來源與輸出見 disposal_fetch.py 開頭。都是官方開放資料，可以進 repo。
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe（只看欄位）或 run（抓一次並推回）"
+        type: choice
+        options: [probe, run]
+        default: probe
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-market        # 跟 update.yml 同一組，不會同時推 data/
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 只看欄位
+        if: inputs.mode == 'probe'
+        run: python disposal_fetch.py --probe
+      - name: 抓一次
+        if: inputs.mode == 'run'
+        run: python disposal_fetch.py
+      - name: 推回
+        if: inputs.mode == 'run'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/disposal
+          if git diff --staged --quiet; then echo "沒有變動"; else
+            git commit -m "注意處置公告 $(TZ=Asia/Taipei date +%Y-%m-%d)"
+            git pull --rebase --autostash
+            git push
+          fi

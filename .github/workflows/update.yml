@@ -100,6 +100,11 @@ jobs:
         continue-on-error: true
         run: python fin_fetch.py
 
+      # 2026-12-19：注意股、處置股公告（官方 OpenAPI，開放授權可公開）→ data/disposal/；乖離點位分頁與重大事件層用
+      - name: 注意與處置公告
+        continue-on-error: true
+        run: python disposal_fetch.py
+
       - name: 有變動就存回倉庫
         run: |
           git config user.name  "github-actions[bot]"

@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""注意股、處置股公告（官方 OpenAPI，政府資料開放授權，可公開）→ data/disposal/（2026-12-19，使用者 12-18 要每天自動抓）。
+
+來源（都是官方 OpenAPI，不用 www 網頁）：
+  上市注意  https://openapi.twse.com.tw/v1/announcement/notice
+  上市處置  https://openapi.twse.com.tw/v1/announcement/punish
+  上櫃注意  https://www.tpex.org.tw/openapi/v1/tpex_trading_warning_information
+  上櫃處置  https://www.tpex.org.tw/openapi/v1/tpex_disposal_information
+每支只給最近幾天，所以每天跑、累積起來；重疊的日子用主鍵去重，漏跑一兩天下次會補到。
+處置的撮合間隔一律讀每筆公告文字（「約每 N 分鐘撮合一次」），不寫死（研究_EP86與處置股 第 3 節）。
+出關日用公告的起訖日；2026-12-18 起處置可以提前終止，提前終止公告這裡還沒抓（網站標「以官方公告為準」）。
+
+輸出（都可公開，只有官方公告內容）：
+  data/disposal/attention.csv   日期、市場、代號、名稱、注意交易資訊
+  data/disposal/disposal.csv    公布日、市場、代號、名稱、起日、迄日、處置原因、撮合分鐘、處置措施全文
+  data/disposal/events.json     網站用：{"updated", "attn": {代號: [日期...]}, "disp": {代號: [[起, 迄, 撮合分鐘, 公布日, 原因], ...]}}
+                                同一檔重疊或相連的處置期間合併成一段（撮合取最長、原因串起來）
+遇到網頁、驗證頁或 401／403／429 就停止該來源，不換位址、不偽裝。
+
+用法：
+  python disposal_fetch.py           抓四個來源、合併、寫檔
+  python disposal_fetch.py --probe   只印每個來源的欄位名稱與第一筆（::notice::），不寫檔
+"""
+import csv
+import datetime as dt
+import io
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+OUT = os.path.join("data", "disposal")
+ATTN = os.path.join(OUT, "attention.csv")
+DISP = os.path.join(OUT, "disposal.csv")
+EVENTS = os.path.join(OUT, "events.json")
+UA = "twlevels-disposal (GitHub Actions; once a day; https://github.com/Chesteryeh-tw/twlevels)"
+SOURCES = [
+    ("attn", "上市", "https://openapi.twse.com.tw/v1/announcement/notice"),
+    ("disp", "上市", "https://openapi.twse.com.tw/v1/announcement/punish"),
+    ("attn", "上櫃", "https://www.tpex.org.tw/openapi/v1/tpex_trading_warning_information"),
+    ("disp", "上櫃", "https://www.tpex.org.tw/openapi/v1/tpex_disposal_information"),
+]
+STOP_HTTP = {401, 403, 407, 429, 451}
+A_HEAD = ["date", "market", "code", "name", "info"]
+D_HEAD = ["announced", "market", "code", "name", "start", "end", "reason", "match_min", "measure"]
+
+K_CODE = ("Code", "SecuritiesCompanyCode", "證券代號", "StockNo")
+K_NAME = ("Name", "CompanyName", "證券名稱", "StockName")
+K_DATE = ("Date", "公布日期", "日期", "AnnouncementDate")
+K_PERIOD = ("DispositionPeriod", "處置起迄時間", "處置起訖時間", "處置期間")
+K_REASON = ("ReasonsOfDisposition", "DispositionReasons", "處置條件", "處置原因")
+K_MEASURE = ("DispositionMeasures", "DisposalCondition", "處置措施", "處置內容", "Detail")
+K_INFO = ("TradingInfoForAttention", "TradingInformation", "注意交易資訊", "TradingInfo")
+
+
+class Blocked(Exception):
+    pass
+
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            if r.geturl().split("?")[0] != url.split("?")[0]:
+                raise Blocked("被重新導向到 %s" % r.geturl()[:80])
+            body = r.read().decode("utf-8-sig")
+    except urllib.error.HTTPError as e:
+        if e.code in STOP_HTTP:
+            raise Blocked("HTTP %d" % e.code)
+        raise
+    s = body.lstrip()
+    if s.startswith("<") or "安全性考量" in s[:500]:
+        raise Blocked("回的是網頁，不是資料")
+    return json.loads(body)
+
+
+def pick(r, keys):
+    for k in keys:
+        if k in r and r[k] is not None and str(r[k]).strip() != "":
+            return str(r[k]).strip()
+    return ""
+
+
+def roc(s):
+    """'1151218'、'115/12/18'、'115年12月18日'、'2026-12-18' → '2026-12-18'；看不懂回空字串。"""
+    s = (s or "").strip()
+    m = re.match(r"^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$", s)
+    if m:
+        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    else:
+        m = re.match(r"^(\d{2,3})\D?(\d{2})\D?(\d{2})\D?$", s) or re.match(r"^(\d{2,3})年(\d{1,2})月(\d{1,2})日$", s)
+        if not m:
+            return ""
+        y, mo, d = int(m.group(1)) + 1911, int(m.group(2)), int(m.group(3))
+    try:
+        return dt.date(y, mo, d).isoformat()
+    except ValueError:
+        return ""
+
+
+def period(s, text=""):
+    """'1151221~1151228'、'115/12/21~115/12/28' → (起, 迄)；欄位沒有就從全文「(115年12月21日至115年12月28日)」找。"""
+    parts = re.split(r"\s*[~～至\-－]\s*", (s or "").strip()) if s else []
+    if len(parts) == 2 and roc(parts[0]) and roc(parts[1]):
+        return roc(parts[0]), roc(parts[1])
+    m = re.search(r"(\d{2,3}年\d{1,2}月\d{1,2}日)\s*至\s*(\d{2,3}年\d{1,2}月\d{1,2}日)", text or "")
+    if m:
+        return roc(m.group(1)), roc(m.group(2))
+    return "", ""
+
+
+def match_min(text):
+    m = re.search(r"每\s*(\d+)\s*分鐘", text or "")
+    return int(m.group(1)) if m else None
+
+
+def clean_text(s):
+    return re.sub(r"\s+", " ", re.sub(r"<br\s*/?>", " ", s or "")).strip()
+
+
+def read_csv(path, head):
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    return [{k: r.get(k, "") for k in head} for r in rows]
+
+
+def write_csv(path, head, rows):
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=head, lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="") as f:
+        f.write(buf.getvalue())
+    os.replace(tmp, path)
+
+
+def parse(kind, market, rows):
+    out, bad = [], 0
+    for r in rows if isinstance(rows, list) else []:
+        code = pick(r, K_CODE)
+        name = pick(r, K_NAME)
+        if kind == "attn":
+            d = roc(pick(r, K_DATE))
+            if not code or not d:
+                bad += 1
+                continue
+            out.append(dict(date=d, market=market, code=code, name=name, info=clean_text(pick(r, K_INFO))))
+        else:
+            measure = clean_text(pick(r, K_MEASURE))
+            a = roc(pick(r, K_DATE))
+            s, e = period(pick(r, K_PERIOD), measure)
+            if not code or not s or not e:
+                bad += 1
+                continue
+            mm = match_min(measure)
+            out.append(dict(announced=a, market=market, code=code, name=name, start=s, end=e,
+                            reason=clean_text(pick(r, K_REASON)), match_min="" if mm is None else str(mm),
+                            measure=measure))
+    return out, bad
+
+
+def merge_periods(disp):
+    """同一檔的處置期間：重疊或相連（下一段起日 ≤ 上一段迄日的隔天）合併。"""
+    by = {}
+    for r in disp:
+        by.setdefault(r["code"], []).append(r)
+    res = {}
+    for code, rs in by.items():
+        rs.sort(key=lambda x: (x["start"], x["end"]))
+        segs = []
+        for r in rs:
+            mm = int(r["match_min"]) if r["match_min"] else None
+            if segs:
+                last = segs[-1]
+                nxt = (dt.date.fromisoformat(last[1]) + dt.timedelta(days=1)).isoformat()
+                if r["start"] <= nxt:
+                    last[1] = max(last[1], r["end"])
+                    if mm is not None:
+                        last[2] = mm if last[2] is None else max(last[2], mm)
+                    if r["reason"] and r["reason"] not in last[4]:
+                        last[4] = (last[4] + "；" + r["reason"]).strip("；")
+                    continue
+            segs.append([r["start"], r["end"], mm, r["announced"], r["reason"]])
+        res[code] = segs
+    return res
+
+
+def main():
+    probe = "--probe" in sys.argv
+    got = {"attn": [], "disp": []}
+    problems = []
+    for kind, market, url in SOURCES:
+        try:
+            j = get(url)
+        except Blocked as e:
+            problems.append("%s%s 被擋（%s），已停止這個來源" % (market, "注意" if kind == "attn" else "處置", e))
+            continue
+        except Exception as e:
+            problems.append("%s%s 取得失敗：%s" % (market, "注意" if kind == "attn" else "處置", str(e)[:120]))
+            continue
+        finally:
+            time.sleep(1.5)
+        if probe:
+            first = j[0] if isinstance(j, list) and j else j
+            print("::notice::probe %s%s：%s 筆；欄位 %s；第一筆 %s" % (
+                market, kind, len(j) if isinstance(j, list) else "非清單",
+                list(first.keys()) if isinstance(first, dict) else type(first).__name__,
+                json.dumps(first, ensure_ascii=False)[:600]))
+        rows, bad = parse(kind, market, j)
+        if not isinstance(j, list):
+            problems.append("%s%s 回傳不是清單" % (market, kind))
+        elif j and not rows:
+            problems.append("%s%s 有 %d 筆但一筆都解析不了（欄位名稱可能變了）" % (market, kind, len(j)))
+        elif bad:
+            problems.append("%s%s 有 %d 筆解析不了" % (market, kind, bad))
+        got[kind] += rows
+        if probe and rows:
+            print("::notice::probe 解析後 %s%s 第一筆：%s" % (market, kind, json.dumps(rows[0], ensure_ascii=False)[:400]))
+    for p in problems:
+        print("::warning::注意處置：" + p)
+    if probe:
+        return
+
+    os.makedirs(OUT, exist_ok=True)
+    attn = {(r["date"], r["market"], r["code"]): r for r in read_csv(ATTN, A_HEAD)}
+    n0 = len(attn)
+    for r in got["attn"]:
+        attn[(r["date"], r["market"], r["code"])] = r
+    disp = {(r["market"], r["code"], r["start"], r["announced"]): r for r in read_csv(DISP, D_HEAD)}
+    m0 = len(disp)
+    for r in got["disp"]:
+        disp[(r["market"], r["code"], r["start"], r["announced"])] = r
+    arows = sorted(attn.values(), key=lambda r: (r["date"], r["market"], r["code"]))
+    drows = sorted(disp.values(), key=lambda r: (r["start"], r["market"], r["code"], r["announced"]))
+    write_csv(ATTN, A_HEAD, arows)
+    write_csv(DISP, D_HEAD, drows)
+
+    by_attn = {}
+    for r in arows:
+        by_attn.setdefault(r["code"], []).append(r["date"])
+    ev = dict(updated=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M"),
+              note="官方 OpenAPI 每日累積；處置迄日以公告為準，2026-12-18 起可提前終止（提前終止公告尚未串接）",
+              since=min([r["date"] for r in arows] + [r["start"] for r in drows] or [""]),
+              attn={c: sorted(set(v)) for c, v in by_attn.items()},
+              disp=merge_periods(drows))
+    tmp = EVENTS + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(ev, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, EVENTS)
+    print("::notice::注意處置：注意 %d 筆（新增 %d）、處置 %d 筆（新增 %d）；本次取得注意 %d、處置 %d%s" % (
+        len(arows), len(arows) - n0, len(drows), len(drows) - m0, len(got["attn"]), len(got["disp"]),
+        "；問題 %d 項" % len(problems) if problems else ""))
+    if not got["attn"] and not got["disp"]:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
