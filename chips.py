@@ -61,6 +61,10 @@ def day_path(dstr):
 # 低於這個數就代表證交所那份還沒出，寫出來的是半套檔。
 MIN_MARGIN_ROWS = 500
 
+# 上市＋上櫃股票正常約 1,800 檔以上有法人買賣超（不含權證）；只有上櫃那半約 900 檔。
+# 門檻設在兩者之間，少了上市或上櫃任一半都會被抓出來。
+MIN_INSTI_ROWS = 1200
+
 
 def have_day(dstr, min_ratio=0.9):
     """這天的籌碼抓齊了沒。
@@ -84,7 +88,13 @@ def have_day(dstr, min_ratio=0.9):
     # 那天的融資資料永遠補不回來 —— 2026-09-21 就是這樣掛的。
     # 所以這裡再檢查融資欄位實際有值的檔數。
     with_mgn = sum(1 for r in rows.values() if r.get("mgn") is not None)
-    return with_mgn >= MIN_MARGIN_ROWS
+    if with_mgn < MIN_MARGIN_ROWS:
+        return False
+    # 反過來也一樣：證交所 T86（上市三大法人）沒給、融資融券有給時，
+    # 每檔照樣有一列、融資也夠多，舊版會當成抓齊 —— 2026-11-30 就是這樣，
+    # 上市股整天沒有法人買賣超，之後也沒補。所以法人欄位也要數。
+    with_fgn = sum(1 for r in rows.values() if r.get("fgn") is not None)
+    return with_fgn >= MIN_INSTI_ROWS
 
 
 def write_day(dstr, rows):
@@ -133,10 +143,12 @@ def fetch_twse_insti(day):
            % day.strftime("%Y%m%d"))
     j = T.get_json(url)
     if not j or j.get("stat") != "OK":
+        print("      ⚠ T86（上市三大法人）沒給資料：%s" % ((j or {}).get("stat") or "連線失敗"))
         return {}
     fields = j.get("fields") or []
     data = j.get("data") or []
     if not data:
+        print("      ⚠ T86（上市三大法人）回了空表")
         return {}
 
     i_fgn = T.idx(fields, "外陸資買賣超股數(不含外資自營商)", "外陸資買賣超股數")
@@ -600,18 +612,19 @@ def run_latest():
     # 先回頭看最近 5 個已經抓過的日子有沒有半套的（通常是融資融券還沒出就跑了），
     # 有的話補抓。不補的話那幾天的融資維持率、券資比會永遠是空的。
     fixed = 0
-    for old in chip_days()[-5:]:
+    for old in chip_days()[-20:]:          # 11-30 漏掉超過 5 天才發現，改看 20 天
         if old == ds or have_day(old):
             continue
         d0 = datetime(int(old[:4]), int(old[4:6]), int(old[6:]), tzinfo=T.TPE)
         print("補抓 %s（之前只抓到一半）..." % old)
         r0 = fetch_chip_day(d0)
-        if r0 and sum(1 for r in r0.values() if r.get("mgn") is not None) >= MIN_MARGIN_ROWS:
+        if (r0 and sum(1 for r in r0.values() if r.get("mgn") is not None) >= MIN_MARGIN_ROWS
+                and sum(1 for r in r0.values() if r.get("fgn") is not None) >= MIN_INSTI_ROWS):
             write_day(old, r0)
             print("  補回 %d 檔" % len(r0))
             fixed += 1
         else:
-            print("  還是沒有融資資料，下次再試。")
+            print("  還是缺融資或法人資料，下次再試。")
 
     if have_day(ds):
         print("籌碼 %s 已經抓齊，不重抓。" % ds)
