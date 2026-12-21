@@ -10,8 +10,9 @@
 除權息附近兩邊會有小差異，網站註明）。只輸出 data/stock 有的代號（現行清單）。
 數字只有乖離（萬分之一的整數），不含價格與成交量，不是 FinMind 原始資料。
 
-格式：data/biashist/_dates.json＝所有代號聯集的交易日 [YYYYMMDD...]；
-      <代號>.json＝{"i0": 第一天在 _dates 的位置, "b20": [整數或 null...], "b60": [...]}，跟 _dates 從 i0 起逐日對齊，
+格式：data/biashist/dates.json＝所有代號聯集的交易日 [YYYYMMDD...]；
+      （檔名不用底線開頭：GitHub Pages 的 Jekyll 會略過「_」開頭的檔案，2026-12-21 因此改名）
+      <代號>.json＝{"i0": 第一天在 dates 的位置, "b20": [整數或 null...], "b60": [...]}，跟 dates 從 i0 起逐日對齊，
       那天沒交易（停牌、還沒上市）放 null；乖離 × 10000 四捨五入。
 用法：python biashist.py <完整日線資料夾> <repo 日線資料夾> <輸出資料夾>
 """
@@ -75,7 +76,7 @@ def main():
         cal.update(keep)
     dates = sorted(cal)
     pos = {d: i for i, d in enumerate(dates)}
-    with open(os.path.join(out, "_dates.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out, "dates.json"), "w", encoding="utf-8") as f:
         json.dump(dates, f, separators=(",", ":"))
     for code, keep in per.items():
         i0, i1 = pos[min(keep)], pos[max(keep)]

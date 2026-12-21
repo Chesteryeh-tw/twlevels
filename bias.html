@@ -181,7 +181,7 @@ function loadStock(code){
 }
 function loadEvents(){ return getJSON('data/events/events.json').catch(function(){ return null; }); }
 function loadCal(){ if(S.cal) return Promise.resolve(S.cal);
-  return getJSON('data/biashist/_dates.json').then(function(a){ S.cal=a; return a; }).catch(function(){ S.cal=[]; return []; }); }
+  return getJSON('data/biashist/dates.json').then(function(a){ S.cal=a; return a; }).catch(function(){ S.cal=[]; return []; }); }
 function loadHist(code){ return getJSON('data/biashist/'+encodeURIComponent(code)+'.json').catch(function(){ return null; }); }
 
 // ---------- 計算
