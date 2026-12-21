@@ -15,6 +15,7 @@
 用法：
   python disposal_hist.py --probe             每個來源只查 2021-01 一個月，印欄位與前兩筆，不寫檔
   python disposal_hist.py 2021-01 2026-12     逐月抓、合併、寫檔
+  python disposal_hist.py 2021-01,2023-07 x 上櫃   只補清單裡的月份、只抓一個市場（第二個參數不用）
 """
 import datetime as dt
 import json
@@ -37,7 +38,21 @@ TWSE_CAND = {
 EXTRA_DATE = ("公告日期", "公布日期", "日期")
 
 
-def get(url):
+def get(url, tries=3):
+    """5xx、連線中斷、逾時重試（2026-12-21 第一次回補，櫃買有 16 次 52x／中斷，都是暫時性）；被擋不重試。"""
+    for k in range(tries):
+        try:
+            return get_once(url)
+        except D.Blocked:
+            raise
+        except Exception as e:
+            transient = (isinstance(e, urllib.error.HTTPError) and e.code >= 500) or not isinstance(e, urllib.error.HTTPError)
+            if not transient or k == tries - 1:
+                raise
+            time.sleep(15 * (k + 1))
+
+
+def get_once(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
@@ -115,12 +130,17 @@ def main():
     if "--probe" in sys.argv:
         return probe()
     start, end = sys.argv[1], sys.argv[2]
+    mk = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] in ("上市", "上櫃") else ""
+    if "," in start or start == end:      # 補漏：start 可以是逗號分隔的月份清單
+        mlist = [m for x in start.split(",") if x.strip() for m in months(x.strip(), x.strip())]
+    else:
+        mlist = list(months(start, end))
     twse = {"attn": TWSE_CAND["attn"][0], "disp": TWSE_CAND["disp"][0]}
     got = {"attn": [], "disp": []}
     bad_total, n = 0, 0
-    for a, b in months(start, end):
+    for a, b in mlist:
         for kind in ("attn", "disp"):
-            for market in ("上市", "上櫃"):
+            for market in ([mk] if mk else ("上市", "上櫃")):
                 try:
                     rows, _ = fetch_month(kind, market, a, b, twse[kind])
                 except D.Blocked as e:

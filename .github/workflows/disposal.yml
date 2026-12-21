@@ -21,6 +21,9 @@ on:
       end:
         description: "hist 用：結束月份 YYYY-MM"
         default: "2026-12"
+      market:
+        description: "hist 用：只抓一個市場（上市／上櫃），空白＝兩個都抓；起始月份可填逗號分隔的清單"
+        default: ""
 
 permissions:
   contents: write
@@ -49,8 +52,12 @@ jobs:
         run: python disposal_hist.py --probe
       - name: 補歷史
         if: inputs.mode == 'hist'
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+          MARKET: ${{ inputs.market }}
         run: |
-          python disposal_hist.py "${{ inputs.start }}" "${{ inputs.end }}"
+          python disposal_hist.py "$START" "$END" "$MARKET"
           python events_build.py
       - name: 抓一次
         if: inputs.mode == 'run'
