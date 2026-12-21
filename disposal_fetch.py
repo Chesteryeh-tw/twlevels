@@ -261,7 +261,13 @@ def main():
         print("::warning::注意處置：" + p)
     if probe:
         return
+    save(got, problems)
+    if not got["attn"] and not got["disp"]:
+        sys.exit(1)
 
+
+def save(got, problems):
+    """把這次取得的注意、處置併進 CSV（主鍵去重），重建 events.json。disposal_hist.py 也用這個。"""
     os.makedirs(OUT, exist_ok=True)
     attn = {(r["date"], r["market"], r["code"]): r for r in read_csv(ATTN, A_HEAD)}
     n0 = len(attn)
@@ -291,8 +297,6 @@ def main():
     print("::notice::注意處置：注意 %d 筆（新增 %d）、處置 %d 筆（新增 %d）；本次取得注意 %d、處置 %d%s" % (
         len(arows), len(arows) - n0, len(drows), len(drows) - m0, len(got["attn"]), len(got["disp"]),
         "；問題 %d 項" % len(problems) if problems else ""))
-    if not got["attn"] and not got["disp"]:
-        sys.exit(1)
 
 
 if __name__ == "__main__":

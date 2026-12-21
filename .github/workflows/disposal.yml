@@ -4,6 +4,8 @@ name: 注意處置公告與重大事件（手動）
 #   probe＝只印四個官方 OpenAPI 的欄位名稱與第一筆（不寫檔），欄位改名時用來查
 #   run＝抓一次、合併、重建重大事件層，推回 data/disposal/、data/events/
 #   events_probe＝只印月營收、除權息預告四個 OpenAPI 的欄位（events_build.py --probe，不寫檔）
+#   hist_probe＝歷史查詢頁每個來源只查 2021-01，印欄位（disposal_hist.py --probe，不寫檔）
+#   hist＝逐月補歷史（起訖月份填在下面），併進同一份 CSV、重建重大事件層，推回（2026-12-21 加）
 # 來源與輸出見 disposal_fetch.py 開頭。都是官方開放資料，可以進 repo。
 on:
   workflow_dispatch:
@@ -11,8 +13,14 @@ on:
       mode:
         description: "probe（只看欄位）或 run（抓一次並推回）"
         type: choice
-        options: [probe, run, events_probe]
+        options: [probe, run, events_probe, hist_probe, hist]
         default: probe
+      start:
+        description: "hist 用：起始月份 YYYY-MM"
+        default: "2021-01"
+      end:
+        description: "hist 用：結束月份 YYYY-MM"
+        default: "2026-12"
 
 permissions:
   contents: write
@@ -24,7 +32,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,13 +44,21 @@ jobs:
       - name: 只看重大事件來源欄位
         if: inputs.mode == 'events_probe'
         run: python events_build.py --probe
+      - name: 歷史查詢頁只看欄位
+        if: inputs.mode == 'hist_probe'
+        run: python disposal_hist.py --probe
+      - name: 補歷史
+        if: inputs.mode == 'hist'
+        run: |
+          python disposal_hist.py "${{ inputs.start }}" "${{ inputs.end }}"
+          python events_build.py
       - name: 抓一次
         if: inputs.mode == 'run'
         run: |
           python disposal_fetch.py
           python events_build.py
       - name: 推回
-        if: inputs.mode == 'run'
+        if: inputs.mode == 'run' || inputs.mode == 'hist'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
