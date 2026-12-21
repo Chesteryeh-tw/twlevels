@@ -1,16 +1,16 @@
 {
- "date": "20261218",
- "fetched": "202612201645",
- "count": 1978,
- "listed": 1101,
- "otc": 877,
+ "date": "20261221",
+ "fetched": "202612212352",
+ "count": 1974,
+ "listed": 1099,
+ "otc": 875,
  "history": {
   "first": "20250814",
-  "last": "20261218",
-  "days": 328
+  "last": "20261221",
+  "days": 329
  },
  "marketCols": "code,name,mkt,high,low,close,chg,lot,wan,kshares,open",
  "stockCols": "date,open,high,low,close,lot,wan",
- "tradingDays": 328,
+ "tradingDays": 329,
  "nonTradingDays": 22
 }
