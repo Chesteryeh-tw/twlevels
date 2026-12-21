@@ -7,29 +7,8 @@
 <title>乖離點位</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="site.css">
 <style>
-:root{
-  --bg:#E9EDEF; --surface:#FFFFFF; --surface2:#F3F6F7; --sunk:#DFE6EA;
-  --text:#121A1F; --muted:#5C6E79; --line:#CFD9DF; --line2:#E4EAEE;
-  --accent:#155E7E; --accent-ink:#FFFFFF; --accent-soft:#DBEAF1;
-  --res:#C43A31; --res-bg:#F9E4E1; --mid:#9E7106; --mid-bg:#FAEFD6;
-  --sup:#0C8A61; --sup-bg:#DAF2E7; --warn:#8E5400; --warn-bg:#FAECD6;
-  --ev-attn:#7A4FB5; --ev-disp:#0C8A61; --ev-exd:#9E7106; --ev-rev:#155E7E; --ev-fin:#B5487A;
-  --dispband:rgba(12,138,97,.10);
-  --shadow:0 1px 2px rgba(18,26,31,.06), 0 6px 18px -12px rgba(18,26,31,.35);
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#0A1015; --surface:#131C22; --surface2:#17222A; --sunk:#0E161B;
-    --text:#E1EAF0; --muted:#8AA1AE; --line:#24323C; --line2:#1B262E;
-    --accent:#5DBEE3; --accent-ink:#07161D; --accent-soft:#11303E;
-    --res:#FF7C6C; --res-bg:#331A1A; --mid:#EFC257; --mid-bg:#322913;
-    --sup:#43CF91; --sup-bg:#0E2E23; --warn:#EFB55A; --warn-bg:#312512;
-    --ev-attn:#B49AF0; --ev-disp:#43CF91; --ev-exd:#EFC257; --ev-rev:#5DBEE3; --ev-fin:#F08DB8;
-    --dispband:rgba(67,207,145,.10);
-    --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 22px -14px rgba(0,0,0,.9);
-  }
-}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden;
@@ -39,7 +18,7 @@ button,input{font:inherit;color:inherit}
 a{color:var(--accent)}
 .r{color:var(--res)} .g{color:var(--sup)} .mu{color:var(--muted)}
 .top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 16px;
-  background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:var(--navh);z-index:20}
 .top h1{font-size:16px;margin:0 6px 0 0;font-weight:700;white-space:nowrap}
 .top .back{font-size:13px;text-decoration:none;white-space:nowrap}
 .q{display:flex;gap:6px;align-items:center}
@@ -52,6 +31,19 @@ a{color:var(--accent)}
 .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;align-items:start;gap:12px;padding:12px 16px;max-width:1500px;margin:0 auto}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
+.dm{grid-column:1;grid-row:2;padding:12px 14px}
+.wrap>section.card:first-child{grid-column:1;grid-row:1}
+.side{grid-column:2;grid-row:1 / span 2}
+@media (max-width:900px){ .side,.dm,.wrap>section.card:first-child{grid-column:auto;grid-row:auto} }
+.dm h2{display:flex;align-items:center;gap:8px}
+.dmmeta{font-size:12px;font-weight:400;margin-left:auto}
+.dmtw{overflow-x:auto}
+.dm table{border-collapse:collapse;width:100%;font-size:13px}
+.dm th,.dm td{padding:6px 8px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+.dm th{color:var(--muted);font-weight:500}
+.dm th.l,.dm td.l{text-align:left}
+.dm td a{color:var(--accent);text-decoration:none}
+.dm .ok{color:var(--res);font-weight:600}
 .info{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--line2)}
 .info b{font-size:16px}
 #chart{height:560px;width:100%}
@@ -93,10 +85,8 @@ details ul{padding-left:18px;margin:4px 0}
 </style>
 </head>
 <body>
+<nav class="sitenav" data-page="bias"></nav>
 <header class="top">
-  <h1>乖離點位</h1>
-  <a class="back" href="./">← 三線點位</a>
-  <a class="back" id="toChips" href="chips.html">籌碼看板</a>
   <form class="q" id="qf" autocomplete="off">
     <input id="q" list="names" placeholder="代號或名稱" aria-label="股票代號或名稱">
     <datalist id="names"></datalist>
@@ -136,6 +126,15 @@ details ul{padding-left:18px;margin:4px 0}
       </details>
     </div>
   </aside>
+  <section class="card dm" id="dmon">
+    <h2>處置監測 <span class="tag unv">未驗證</span> <span class="mu dmmeta" id="dmmeta"></span></h2>
+    <div class="dmtw"><table id="dmtb"></table></div>
+    <details class="info"><summary>欄位怎麼看</summary><div>
+      全市場正在處置中的股票（官方公告；出關日以公告為準，12-18 起可能提前終止）。<b>剩天</b>＝明天起到出關日的交易日數；
+      <b>累幅</b>＝現價比進處置前一天收盤；<b>處置後跌 10%／20%</b> 用同一個基準。<b>浪子回頭</b>＝處置中、月線向上（單日斜率 &gt; 0）、位階 ≤ 5，
+      另標 ≤ 3（處置神器的兩種寫法）；月線斜率的主要門檻還沒定（研究_EP86與處置股 2b）。回測要等處置策略事先登記後再跑。
+    </div></details>
+  </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
@@ -306,6 +305,23 @@ function draw(){
 function tradingDaysBetween(a,b){ // a 之後到 b（含）的平日數；只排除週末，國定假日以公告為準
   var d=new Date(a+'T00:00:00'), e=new Date(b+'T00:00:00'), k=0;
   while(d<e){ d.setDate(d.getDate()+1); var w=d.getDay(); if(w&&w<6) k++; } return k; }
+function renderMonitor(){
+  getJSON('data/monitor.json').then(function(m){
+    var L=m.disp||[];
+    $('dmmeta').textContent='資料日 '+m.date+'｜'+L.length+' 檔處置中';
+    if(!L.length){ $('dmtb').innerHTML='<tr><td class="l mu">目前沒有處置中的股票</td></tr>'; return; }
+    var h='<thead><tr><th class="l">代號</th><th class="l">名稱</th><th>出關</th><th>剩天</th><th>撮合</th><th>收</th><th>累幅</th><th>位階</th><th>月斜</th><th class="l">訊號</th></tr></thead><tbody>';
+    L.forEach(function(d){
+      var sig=[]; if(d.cum!=null&&d.cum<=-20) sig.push('處置後跌 20%'); else if(d.cum!=null&&d.cum<=-10) sig.push('處置後跌 10%');
+      if(d.comeback3) sig.push('<span class="ok">浪子回頭（位階≤3）</span>'); else if(d.comeback) sig.push('<span class="ok">浪子回頭（位階≤5）</span>');
+      if(d.left===0) sig.push('今天出關');
+      h+='<tr><td class="l"><a href="#'+d.code+'" data-code="'+d.code+'">'+d.code+'</a></td><td class="l">'+esc(d.name)+'</td><td>'+d.end.slice(5)+'</td><td>'+d.left+'</td>'+
+        '<td>'+(d.mm?d.mm+' 分':'—')+'</td><td>'+(+d.close).toFixed(2)+'</td><td class="'+(d.cum>0?'r':(d.cum<0?'g':''))+'">'+(d.cum==null?'—':(d.cum>0?'+':'')+d.cum.toFixed(1)+'%')+'</td>'+
+        '<td>'+(d.pos==null?'—':d.pos.toFixed(1))+'</td><td>'+(d.s20==null?'—':d.s20.toFixed(2)+'%')+'</td><td class="l">'+(sig.join('、')||'—')+'</td></tr>';
+    });
+    $('dmtb').innerHTML=h+'</tbody>';
+  }).catch(function(){ $('dmmeta').textContent='讀不到 data/monitor.json'; });
+}
 function renderCards(K){
   var R=S.rows, n=R.length, i=n-1, r=R[i], pc=i?R[i-1].c:null;
   var vm=K.vprev[i]?r.v/K.vprev[i]:null, burst=vm!=null&&vm>2;
@@ -354,7 +370,7 @@ function renderCards(K){
         exd:tr.exd||'—',rev:'本站首次看到的日子，'+(tr.rev||'—')+' 起記錄',fin:'本站首次看到的日子，'+(tr.fin||'—')+' 起記錄'}[k];
       return '<li><span class="dot" style="background:'+css(EVT[k][1])+'"></span><span class="t"><b>'+EVT[k][0]+'</b> <span class="mu">'+esc(t)+'</span></span></li>'; }).join('')+
     PENDING.map(function(x){ return '<li><span class="dot" style="background:'+css('--line')+'"></span><span class="t"><b>'+x[0]+'</b> <span class="mu">'+x[1]+'：待串接</span></span></li>'; }).join('')+'</ul>';
-  eh+='<p class="note">注意、處置的 2021 起歷史等官方資料回補後補上；營收、財報不是公司申報時間。</p>';
+  eh+='<p class="note">注意、處置 2021 起的歷史已從官方歷史查詢補齊；營收、財報記的是本站第一次看到的日子，不是公司申報時間。</p>';
   $('evlayer').innerHTML=eh;
 }
 
@@ -363,7 +379,7 @@ function renderInfo(){
   var R=S.rows, n=R.length; if(!n){ $('info').innerHTML='<span class="mu">找不到這檔的日線</span>'; return; }
   var r=R[n-1], pc=n>1?R[n-2].c:null, ch=pc?r.c/pc-1:null;
   $('info').innerHTML='<b>'+esc(S.code+' '+(S.names[S.code]||''))+'</b><span class="mono '+(ch>0?'r':ch<0?'g':'')+'">'+fmtP(r.c)+' '+pct(ch,2)+'</span><span class="mu mono">'+esc(r.t)+'</span>';
-  $('toChips').href='chips.html#'+encodeURIComponent(S.code);
+  if($('toChips')) $('toChips').href='chips.html#'+encodeURIComponent(S.code);
 }
 function syncSeg(){
   Array.prototype.forEach.call($('mode').children,function(b){ b.classList.toggle('on',b.dataset.m===S.mode); });
@@ -389,9 +405,12 @@ $('pct').addEventListener('click',function(e){ var b=e.target.closest('button');
 window.addEventListener('hashchange',function(){ var c=decodeURIComponent(location.hash.slice(1)); if(c&&c!==S.code) open(c); });
 if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ draw(); });
 syncSeg();
+renderMonitor();
+document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[data-code]'); if(a) window.scrollTo({top:0,behavior:'smooth'}); });
 Promise.all([loadNames(),loadEvents()]).then(function(a){ S.ev=a[1];
   var c=decodeURIComponent(location.hash.slice(1)); open(c||S.code); });
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

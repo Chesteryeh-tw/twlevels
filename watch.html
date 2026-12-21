@@ -7,30 +7,8 @@
 <title>今日名單</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="site.css">
 <style>
-:root{
-  --bg:#E9EDEF; --surface:#FFFFFF; --surface2:#F3F6F7; --sunk:#DFE6EA;
-  --text:#121A1F; --muted:#5C6E79; --line:#CFD9DF; --line2:#E4EAEE;
-  --accent:#155E7E; --accent-ink:#FFFFFF; --accent-soft:#DBEAF1;
-  --res:#C43A31; --res-bg:#F9E4E1; --mid:#9E7106; --mid-bg:#FAEFD6; --sup:#0C8A61; --sup-bg:#DAF2E7;
-  --shadow:0 1px 2px rgba(18,26,31,.06), 0 6px 18px -12px rgba(18,26,31,.35);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0A1015; --surface:#131C22; --surface2:#17222A; --sunk:#0E161B;
-    --text:#E1EAF0; --muted:#8AA1AE; --line:#24323C; --line2:#1B262E;
-    --accent:#5DBEE3; --accent-ink:#07161D; --accent-soft:#11303E;
-    --res:#FF7C6C; --res-bg:#331A1A; --mid:#EFC257; --mid-bg:#322913; --sup:#43CF91; --sup-bg:#0E2E23;
-    --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 22px -14px rgba(0,0,0,.9);
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0A1015; --surface:#131C22; --surface2:#17222A; --sunk:#0E161B;
-  --text:#E1EAF0; --muted:#8AA1AE; --line:#24323C; --line2:#1B262E;
-  --accent:#5DBEE3; --accent-ink:#07161D; --accent-soft:#11303E;
-  --res:#FF7C6C; --res-bg:#331A1A; --mid:#EFC257; --mid-bg:#322913; --sup:#43CF91; --sup-bg:#0E2E23;
-  --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 22px -14px rgba(0,0,0,.9);
-}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "Noto Sans TC",system-ui,-apple-system,"Microsoft JhengHei",sans-serif}
@@ -97,11 +75,9 @@ dl.vd dd{margin:0;color:var(--muted)}
 </style>
 </head>
 <body>
+<nav class="sitenav" data-page="watch"></nav>
 <header class="top">
   <h1>今日名單</h1>
-  <a href="./">← 三線點位</a>
-  <a href="chips.html">籌碼看板</a>
-  <a href="bt.html">回測工具</a>
   <span class="note" id="meta"></span>
 </header>
 <main class="wrap">
@@ -131,5 +107,6 @@ fetch('data/watch.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!
 }).catch(function(){ document.getElementById('list').innerHTML='<div class="note">名單還沒產生（每月 11 日營收旗標更新、每天收盤後產生名單）。</div>'; });
 })();
 </script>
+<script src="site.js"></script>
 </body>
 </html>

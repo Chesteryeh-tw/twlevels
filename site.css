@@ -1,0 +1,68 @@
+/* twlevels 全站共用樣式（2026-12-21 改版）。顏色、字、頂列、卡片、標籤都改這裡，全站一起變。
+   各頁的 <style> 只放那頁自己的版面，不要再定義顏色變數。 */
+:root{
+  --bg:#E9EDEF; --surface:#FFFFFF; --surface2:#F3F6F7; --sunk:#DFE6EA;
+  --text:#121A1F; --muted:#5C6E79; --line:#CFD9DF; --line2:#E4EAEE;
+  --accent:#155E7E; --accent-ink:#FFFFFF; --accent-soft:#DBEAF1;
+  --res:#C43A31; --res-bg:#F9E4E1; --mid:#9E7106; --mid-bg:#FAEFD6; --sup:#0C8A61; --sup-bg:#DAF2E7;
+  --warn:#8E5400; --warn-bg:#FAECD6;
+  --band:rgba(21,94,126,.09); --c1:#155E7E; --c2:#9E7106; --c3:#7A4FB5; --c4:#B5487A; --c5:#2F8F9D;
+  --ev-attn:#7A4FB5; --ev-disp:#0C8A61; --ev-exd:#9E7106; --ev-rev:#155E7E; --ev-fin:#B5487A; --dispband:rgba(12,138,97,.10);
+  --shadow:0 1px 2px rgba(18,26,31,.06), 0 6px 18px -12px rgba(18,26,31,.35);
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans:"Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --navh:44px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1015; --surface:#131C22; --surface2:#17222A; --sunk:#0E161B;
+    --text:#E1EAF0; --muted:#8AA1AE; --line:#24323C; --line2:#1B262E;
+    --accent:#5DBEE3; --accent-ink:#07161D; --accent-soft:#11303E;
+    --res:#FF7C6C; --res-bg:#331A1A; --mid:#EFC257; --mid-bg:#322913; --sup:#43CF91; --sup-bg:#0E2E23;
+    --warn:#EFB55A; --warn-bg:#312512;
+    --band:rgba(93,190,227,.10); --c1:#5DBEE3; --c2:#EFC257; --c3:#B49AF0; --c4:#F08DB8; --c5:#6FD3DF;
+    --ev-attn:#B49AF0; --ev-disp:#43CF91; --ev-exd:#EFC257; --ev-rev:#5DBEE3; --ev-fin:#F08DB8; --dispband:rgba(67,207,145,.10);
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 22px -14px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1015; --surface:#131C22; --surface2:#17222A; --sunk:#0E161B;
+  --text:#E1EAF0; --muted:#8AA1AE; --line:#24323C; --line2:#1B262E;
+  --accent:#5DBEE3; --accent-ink:#07161D; --accent-soft:#11303E;
+  --res:#FF7C6C; --res-bg:#331A1A; --mid:#EFC257; --mid-bg:#322913; --sup:#43CF91; --sup-bg:#0E2E23;
+  --warn:#EFB55A; --warn-bg:#312512;
+  --band:rgba(93,190,227,.10); --c1:#5DBEE3; --c2:#EFC257; --c3:#B49AF0; --c4:#F08DB8; --c5:#6FD3DF;
+  --ev-attn:#B49AF0; --ev-disp:#43CF91; --ev-exd:#EFC257; --ev-rev:#5DBEE3; --ev-fin:#F08DB8; --dispband:rgba(67,207,145,.10);
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 22px -14px rgba(0,0,0,.9);
+}
+
+/* 全站頂列：網站名＋固定頁籤（site.js 產生） */
+.sitenav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;height:var(--navh);
+  padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line);font-family:var(--sans)}
+.sitenav .brand{font:600 13px/1 var(--mono);letter-spacing:.12em;color:var(--text);text-decoration:none;white-space:nowrap}
+.sitenav .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.sitenav .tabs::-webkit-scrollbar{display:none}
+.sitenav .tabs a{padding:7px 11px;border-radius:7px;font-size:14px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.sitenav .tabs a:hover{color:var(--text);background:var(--surface2)}
+.sitenav .tabs a.on{color:var(--accent);background:var(--accent-soft);font-weight:600}
+@media (max-width:640px){
+  .sitenav{gap:8px;padding:0 8px}
+  .sitenav .brand{display:none}
+  .sitenav .tabs a{padding:7px 8px;font-size:13.5px}
+}
+
+/* 判定標籤：全站只用這四種（加一種「探索」）*/
+.tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:12px;line-height:18px;white-space:nowrap;
+  border:1px solid var(--line);color:var(--muted);background:var(--surface2)}
+.tag.pass{color:var(--sup);border-color:var(--sup);background:var(--sup-bg)}
+.tag.filter{color:var(--mid);border-color:var(--mid);background:var(--mid-bg)}
+.tag.anti{color:var(--res);border-color:var(--res);background:var(--res-bg)}
+.tag.unv{color:var(--muted);border-style:dashed;background:transparent}
+
+/* 說明收合：長句一律收進這裡 */
+details.info{margin:12px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details.info>summary{cursor:pointer;padding:9px 12px;font-size:13px;color:var(--muted);list-style:none}
+details.info>summary::-webkit-details-marker{display:none}
+details.info>summary::before{content:"ⓘ  ";}
+details.info[open]>summary{border-bottom:1px solid var(--line2)}
+details.info>div,details.info>.foot{padding:10px 12px;font-size:13px;line-height:1.7;color:var(--muted)}

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四季</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+/* 四季與未驗證策略名單（2026-12-21）。資料：data/monitor.json（monitor.py，update.yml 每天產生）。顏色在 site.css。 */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 40px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:4px 0 12px}
+.head h1{font-size:18px;margin:0}
+.mu{color:var(--muted)}
+.num{font-family:var(--mono)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;box-shadow:var(--shadow)}
+.card h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);color:var(--muted);padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;border-right:1px solid var(--line2);white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.seg button .n{font-family:var(--mono);font-size:12px;margin-left:4px;opacity:.8}
+input.s{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);padding:6px 9px;font:inherit;font-size:13px;width:150px}
+label.ck{font-size:13px;color:var(--muted);display:inline-flex;gap:4px;align-items:center}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:500;cursor:pointer;user-select:none}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+td a,.st a{color:var(--accent);text-decoration:none}
+.up{color:var(--res)} .dn{color:var(--sup)}
+.sea{display:inline-block;padding:0 6px;border-radius:5px;font-size:12px;margin-left:3px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.sea.spring{color:var(--sup);border-color:var(--sup)}
+.sea.early,.sea.summer{color:var(--res);border-color:var(--res)}
+.sea.autumn{color:var(--mid);border-color:var(--mid)}
+.sea.winter{color:var(--c1);border-color:var(--c1)}
+.fl{font-size:12px;color:var(--muted);margin-left:4px}
+.fl.w{color:var(--mid)}
+.more{margin-top:8px;text-align:center}
+.more button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.st .cond{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.st ul{list-style:none;margin:0;padding:0;max-height:260px;overflow-y:auto}
+.st li{display:flex;gap:8px;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.st li:last-child{border-bottom:0}
+.dir{font-size:12px;padding:0 6px;border-radius:5px}
+.dir.long{color:var(--res);background:var(--res-bg)} .dir.short{color:var(--sup);background:var(--sup-bg)}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+@media (max-width:640px){ .seg button{padding:6px 8px} .wrap{padding:10px 10px 30px} input.s{width:110px} .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<nav class="sitenav" data-page="seasons"></nav>
+<div class="wrap">
+  <div class="head"><h1>四季</h1><span class="mu" id="meta">讀取中…</span><span class="tag unv">未驗證</span></div>
+
+  <section class="card">
+    <h2>個股季節</h2>
+    <div class="bar">
+      <div class="seg" id="sea"></div>
+    </div>
+    <div class="bar">
+      <div class="seg" id="flg"></div>
+      <label class="ck"><input type="checkbox" id="noetf" checked> 不含 ETF</label>
+      <input class="s" id="q" placeholder="代號或名稱">
+    </div>
+    <div class="tw"><table id="tb"></table></div>
+    <div class="more" id="more"></div>
+    <details class="info"><summary>季節怎麼判斷</summary><div>
+      《四季投資法》講義的選股參數，只取價量條件（月斜、上下軌斜率都是單日 %）：
+      <b>春</b> 月斜 −1～1 且帶寬 &lt; 10%；<b>立夏</b> 量 &gt; 500 張、月斜 &lt; 0.5、上軌斜 &gt; 1、位階 &gt; 8、年線乖離 &lt; 30%；
+      <b>盛夏</b> 月斜 &gt; 0.5 且上軌斜 &gt; 1；<b>秋</b> 月斜 −1～0 且年線乖離 &gt; 30%；<b>冬</b> 月斜、上軌斜、下軌斜都 &lt; −0.5。
+      五季不互斥，可能同時符合兩季，也可能都不符合。<br>
+      講義另要求主力 5／10／20 日籌碼（春、盛夏 &gt; 0；秋、冬 &lt; 0），要分點資料，這頁沒有算 → 到籌碼看板匯入分點後看「主力動向」。
+      春的殖利率 &gt; 5% 也還沒納入。<br>
+      <b>入秋警訊</b>＝近 20 天收盤跌破月線 ≥ 2 次、月線或季線下彎，而且還在高檔（年線乖離 &gt; 10%，Claude 加的前提）；<b>紀律退出</b>＝今天是跌破月線第 3 天還沒站回；
+      <b>空頭排列</b>＝收 &lt; 10MA &lt; 20MA &lt; 60MA；<b>量窒息</b>＝量 &lt; 前 20 天均量 × 0.8。<br>
+      全部都還沒回測：長樣本裡「立夏」很像往上帶量開布林首日（隔天追是反指標），「盛夏」接近貼上軌強勢走（目前唯一賺錢的一條）。
+    </div></details>
+  </section>
+
+  <section class="card">
+    <h2>策略名單 <span class="tag unv">未驗證</span></h2>
+    <p class="mu" style="margin:0 0 10px;font-size:13px">講義、課程寫明但還沒回測的規則，每天照定義列出符合的股票。只是觀察名單，不是買賣建議；回測過才會改標籤。</p>
+    <div class="grid" id="strat"></div>
+  </section>
+</div>
+<script src="site.js"></script>
+<script>
+(function(){
+var $=function(i){ return document.getElementById(i); };
+var SEA=[['all','全部'],['spring','春'],['early','立夏'],['summer','盛夏'],['autumn','秋'],['winter','冬'],['none','未定']];
+var SNAME={spring:'春',early:'立夏',summer:'盛夏',autumn:'秋',winter:'冬'};
+var FLG=[['','不限'],['fallwarn','入秋警訊'],['exit3','紀律退出'],['bear','空頭排列'],['quiet','量窒息']];
+var FNAME={fallwarn:'入秋警訊',exit3:'紀律退出',bear:'空頭排列',quiet:'量窒息'};
+var STRAT=[
+  ['bigrun','飆股前置','long','近 60 天漲過 20% 以上、站在上升的季線上，量縮（近 5 天均量 < 20 天均量 7 成），收在關鍵支撐價區內或上方 2%。等帶量突破才算表態，跌破價區停損。'],
+  ['firstPB','創高後第一次回檔到上升月線','long','近 20 天創 60 天新高，月線向上，今天最低碰到月線（1% 內）、收在月線上，而且是創高後第一次碰。第二次回檔不算。'],
+  ['lowburst','低檔橫盤爆量大紅K','long','昨天位階 ≤ 0、帶寬 ≤ 10%，今天量 ≥ 20 天均量 2 倍、漲 ≥ 5%、收紅。'],
+  ['chanTop','平行通道碰上軌','short','上下軌單日斜率都在 ±0.3% 內、帶寬 ≥ 10%，今天最高碰到上軌。課程：碰上軌空、跌到下軌補。'],
+  ['autumn2','秋天連兩根紅K','short','季節是秋（月斜 −1～0、年線乖離 > 30%），今天和昨天都收紅。課程：秋天兩根紅K是空點。']
+];
+var S={d:null,sea:'all',flg:'',sort:'code',dir:1,shown:150};
+function n2(x){ return x==null?'—':(+x).toFixed(2); }
+function pc(x){ return x==null?'—':(x>0?'+':'')+(+x).toFixed(2)+'%'; }
+function cls(x){ return x==null?'':(x>0?'up':(x<0?'dn':'')); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function rows(){
+  var R=S.d.rows, q=$('q').value.trim(), out=[];
+  Object.keys(R).forEach(function(c){ var r=R[c];
+    if($('noetf').checked&&c.slice(0,2)==='00') return;
+    if(S.sea==='none'){ if(r[10].length) return; } else if(S.sea!=='all'&&r[10].indexOf(S.sea)<0) return;
+    if(S.flg&&r[11].indexOf(S.flg)<0) return;
+    if(q&&c.indexOf(q)!==0&&String(r[0]).indexOf(q)<0) return;
+    out.push([c].concat(r)); });
+  var k={code:0,name:1,close:2,chg:3,s20:4,su:5,pos:7,bw:8,by:9,vr:10}[S.sort]||0;
+  out.sort(function(a,b){ var x=a[k],y=b[k]; if(x==null) return 1; if(y==null) return -1; return (x<y?-1:x>y?1:0)*S.dir; });
+  return out;
+}
+function counts(){
+  var c={all:0,none:0}, f={'':0}; SEA.forEach(function(s){ c[s[0]]=c[s[0]]||0; });
+  Object.keys(S.d.rows).forEach(function(k){ if($('noetf').checked&&k.slice(0,2)==='00') return; var r=S.d.rows[k]; c.all++; if(!r[10].length) c.none++;
+    r[10].forEach(function(s){ c[s]++; }); r[11].forEach(function(x){ f[x]=(f[x]||0)+1; }); f['']++; });
+  $('sea').innerHTML=SEA.map(function(s){ return '<button data-s="'+s[0]+'"'+(S.sea===s[0]?' class="on"':'')+'>'+s[1]+'<span class="n">'+(c[s[0]]||0)+'</span></button>'; }).join('');
+  $('flg').innerHTML=FLG.map(function(s){ return '<button data-f="'+s[0]+'"'+(S.flg===s[0]?' class="on"':'')+'>'+s[1]+(s[0]?'<span class="n">'+(f[s[0]]||0)+'</span>':'')+'</button>'; }).join('');
+}
+function table(){
+  var R=rows(), H=[['code','代號'],['name','名稱'],['close','收'],['chg','漲跌'],['sea','季節'],['s20','月斜'],['su','上軌斜'],['pos','位階'],['bw','帶寬'],['by','年線乖離'],['vr','量比'],['fl','旗標']];
+  var h='<thead><tr>'+H.map(function(x){ return '<th data-k="'+x[0]+'"'+(x[0]==='name'||x[0]==='sea'||x[0]==='fl'?' class="l"':'')+'>'+x[1]+(S.sort===x[0]?(S.dir>0?' ▲':' ▼'):'')+'</th>'; }).join('')+'</tr></thead><tbody>';
+  R.slice(0,S.shown).forEach(function(r){
+    h+='<tr><td><a href="chips.html#'+r[0]+'">'+r[0]+'</a></td><td class="l">'+esc(r[1])+'</td><td class="num">'+n2(r[2])+'</td>'+
+      '<td class="num '+cls(r[3])+'">'+pc(r[3])+'</td><td class="l">'+r[11].map(function(s){ return '<span class="sea '+s+'">'+SNAME[s]+'</span>'; }).join('')+'</td>'+
+      '<td class="num '+cls(r[4])+'">'+n2(r[4])+'</td><td class="num '+cls(r[5])+'">'+n2(r[5])+'</td><td class="num">'+n2(r[7])+'</td>'+
+      '<td class="num">'+(r[8]==null?'—':(+r[8]).toFixed(1)+'%')+'</td><td class="num">'+(r[9]==null?'—':(+r[9]).toFixed(1)+'%')+'</td><td class="num">'+n2(r[10])+'</td>'+
+      '<td class="l">'+r[12].map(function(x){ return '<span class="fl'+(x==='fallwarn'||x==='exit3'?' w':'')+'">'+FNAME[x]+'</span>'; }).join('')+'</td></tr>';
+  });
+  $('tb').innerHTML=h+'</tbody>';
+  $('more').innerHTML=R.length>S.shown?'<button id="mb">再顯示 150 檔（共 '+R.length+' 檔）</button>':(R.length?'<span class="mu" style="font-size:12px">共 '+R.length+' 檔</span>':'<span class="mu">沒有符合的股票</span>');
+}
+function strat(){
+  $('strat').innerHTML=STRAT.map(function(s){
+    var L=(S.d.strat[s[0]]||[]).map(function(c){ var r=S.d.rows[c]||[]; return '<li><span><a href="chips.html#'+c+'">'+c+'</a> '+esc(r[0]||'')+'</span><span class="num">'+n2(r[1])+' <span class="'+cls(r[2])+'">'+pc(r[2])+'</span></span></li>'; });
+    return '<div class="card st" style="margin:0;box-shadow:none"><h2>'+s[1]+' <span class="dir '+s[2]+'">'+(s[2]==='long'?'多':'空')+'</span> <span class="mu num" style="font-size:12px;margin-left:auto">'+L.length+' 檔</span></h2>'+
+      '<p class="cond">'+s[3]+'</p>'+(L.length?'<ul>'+L.join('')+'</ul>':'<div class="empty">今天沒有</div>')+'</div>';
+  }).join('');
+}
+function all(){ counts(); table(); }
+document.addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) { var th=e.target.closest('th[data-k]'); if(th&&th.dataset.k!=='sea'&&th.dataset.k!=='fl'){ var k=th.dataset.k; S.dir=S.sort===k?-S.dir:(k==='code'||k==='name'?1:-1); S.sort=k; table(); } return; }
+  if(b.dataset.s!=null){ S.sea=b.dataset.s; S.shown=150; all(); }
+  else if(b.dataset.f!=null){ S.flg=b.dataset.f; S.shown=150; all(); }
+  else if(b.id==='mb'){ S.shown+=150; table(); }
+});
+$('q').addEventListener('input',function(){ S.shown=150; table(); });
+$('noetf').addEventListener('change',all);
+fetch('data/monitor.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+  S.d=d; $('meta').textContent='資料日 '+d.date+'　共 '+Object.keys(d.rows).length+' 檔'; all(); strat();
+}).catch(function(){ $('meta').textContent='讀不到 data/monitor.json'; });
+})();
+</script>
+</body>
+</html>

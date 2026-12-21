@@ -110,6 +110,10 @@ jobs:
         continue-on-error: true
         run: python events_build.py
 
+      - name: 四季、策略名單、處置監測、關鍵價位
+        continue-on-error: true
+        run: python monitor.py
+
       - name: 有變動就存回倉庫
         run: |
           git config user.name  "github-actions[bot]"
