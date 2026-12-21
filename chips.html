@@ -1345,7 +1345,8 @@ function renderSeason(code){
       .then(function(a){ MON=a[0]; KLV=a[1]; renderSeason(S.code); })
       .catch(function(){ box.innerHTML='<span class="sub">讀不到季節資料</span>'; }); return; }
   var r=MON.rows[code]; $('seaDate').textContent=MON.date||'';
-  if(!r){ box.innerHTML='<span class="sub">這檔沒有資料（上市櫃未滿 60 天或停牌）</span>'; return; }
+  if(!r){ var st=MON.stale&&MON.stale[code];
+    box.innerHTML='<span class="sub">'+(st?'今天沒有成交（停牌、下市或沒人買賣），最後一筆是 '+st[1]+'，不判斷季節。':'這檔沒有資料（上市櫃未滿 60 天）。')+'</span>'; return; }
   var SN={spring:'春',early:'立夏',summer:'盛夏',autumn:'秋',winter:'冬'}, FN={fallwarn:'入秋警訊',exit3:'紀律退出（跌破月線第 3 天）',bear:'空頭排列',quiet:'量窒息'};
   var f=function(x,d){ return x==null?'—':(+x).toFixed(d==null?2:d); };
   var seas=r[10].length?r[10].map(function(s){ return '<b>'+SN[s]+'</b>'; }).join('、'):'<span class="sub">都不符合（盤整未定）</span>';
@@ -1354,8 +1355,15 @@ function renderSeason(code){
     '<div>月斜／上軌斜／下軌斜</div><div class="mono">'+f(r[3])+'／'+f(r[4])+'／'+f(r[5])+' %</div>'+
     '<div>位階／帶寬</div><div class="mono">'+f(r[6],1)+'／'+f(r[7],1)+'%</div>'+
     '<div>年線乖離</div><div class="mono">'+f(r[8],1)+'%</div>'+
+    '<div>殖利率／產業</div><div><span class="mono">'+(r[12]==null?'—':f(r[12],1)+'%')+'</span>／'+(r[13]||'—')+'</div>'+
     (r[11].length?'<div>旗標</div><div>'+r[11].map(function(x){ return FN[x]; }).join('、')+'</div>':'')+
     '</div><p class="sub" style="margin:6px 0 8px">講義還要主力 5／10／20 日籌碼同方向（春、夏 &gt; 0；秋、冬 &lt; 0），看下面「主力動向」（要匯入分點）。季節定義見<a href="seasons.html">四季</a>頁。</p>';
+  var k=r[14];
+  if(k){ var hit=[k[0],k[1],k[2]>=2,(k[3]+k[4])>=3||k[4]>0], nh=hit.filter(Boolean).length;
+    var li=function(on,t){ return '<div>'+(on?'●':'○')+'</div><div'+(on?'':' class="sub"')+'>'+t+'</div>'; };
+    h+='<div style="margin:2px 0 4px"><b>入秋檢查 '+nh+'／4</b></div><div class="kvs" style="margin-bottom:8px">'+
+      li(hit[0],'利多不漲'+(k[0]?'：營收創 12 個月新高，股價沒高過 20 天前':''))+li(hit[1],'月線下彎')+
+      li(hit[2],'月線跌破兩次（近 20 天 '+k[2]+' 次）')+li(hit[3],'頻繁注意或處置（近 30 天注意 '+k[3]+'、處置 '+k[4]+'）')+'</div>'; }
   var L=(KLV.kl&&KLV.kl[code])||[], c=r[1];
   var R=L.filter(function(z){ return z[3]==='R'; }), Sp=L.filter(function(z){ return z[3]==='S'; });
   var row=function(z,k){ return '<div>'+k+'</div><div class="mono">'+f(z[0])+'～'+f(z[1])+' <span class="sub">碰 '+z[2]+' 天、'+(z[3]==='R'?'+':'')+((z[3]==='R'?z[0]:z[1])/c*100-100).toFixed(1)+'%</span></div>'; };

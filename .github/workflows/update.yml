@@ -110,6 +110,10 @@ jobs:
         continue-on-error: true
         run: python events_build.py
 
+      - name: 公司簡稱、產業別、殖利率
+        continue-on-error: true
+        run: python company_fetch.py
+
       - name: 四季、策略名單、處置監測、關鍵價位
         continue-on-error: true
         run: python monitor.py

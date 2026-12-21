@@ -33,8 +33,7 @@ a{color:var(--accent)}
 .lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline}
 .head b{font-size:16px}
-.tag{border-radius:6px;padding:2px 8px;font-size:12px;font-weight:500;background:var(--surface2);color:var(--muted)}
-.tag.p{background:var(--res-bg);color:var(--res)} .tag.n{background:var(--sup-bg);color:var(--sup)} .tag.w{background:var(--mid-bg);color:var(--mid)}
+
 .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
 .kpi div{background:var(--surface2);border-radius:8px;padding:6px 10px;min-width:0}
 .kpi small{display:block;font-size:11px;color:var(--muted)}
@@ -105,11 +104,11 @@ dl.vd dd{margin:0;color:var(--muted)}
     <div class="tw" id="rank"></div>
     <details style="margin-top:8px"><summary>「判斷」是什麼意思</summary>
     <dl class="vd">
-      <dt><span class="tag p">兩段都成立</span></dt><dd>扣成本後有賺、贏大盤且 t ≥ 2，而且 2021-02～2025-08 也成立。</dd>
-      <dt><span class="tag w">只在部分期間</span></dt><dd>全期間有賺也贏大盤，但 2021-02～2025-08 那段不成立，多半只是近一年好。</dd>
-      <dt><span class="tag w">贏大盤但賠錢</span></dt><dd>比同一天全市場平均好（超額 &gt; 0、t ≥ 2），但扣掉手續費和稅後是賠的。常見於大盤跌的時候：大家跌 3%、它跌 1%，贏大盤，但你照做還是賠。只能當「不要反方向做」的參考，不能拿來進場。</dd>
-      <dt><span class="tag n">反指標</span></dt><dd>t ≤ −2：照這個方向做，穩定比大盤差，反過來想才有意義。</dd>
-      <dt><span class="tag">測不出來</span></dt><dd>跟大盤差不多，或差距不穩定（t 不到 2）。</dd>
+      <dt><span class="tag pass">兩段都成立</span></dt><dd>扣成本後有賺、贏大盤且 t ≥ 2，而且 2021-02～2025-08 也成立。</dd>
+      <dt><span class="tag filter">只在部分期間</span></dt><dd>全期間有賺也贏大盤，但 2021-02～2025-08 那段不成立，多半只是近一年好。</dd>
+      <dt><span class="tag filter">贏大盤但賠錢</span></dt><dd>比同一天全市場平均好（超額 &gt; 0、t ≥ 2），但扣掉手續費和稅後是賠的。常見於大盤跌的時候：大家跌 3%、它跌 1%，贏大盤，但你照做還是賠。只能當「不要反方向做」的參考，不能拿來進場。</dd>
+      <dt><span class="tag anti">反指標</span></dt><dd>t ≤ −2：照這個方向做，穩定比大盤差，反過來想才有意義。</dd>
+      <dt><span class="tag unv">測不出來</span></dt><dd>跟大盤差不多，或差距不穩定（t 不到 2）。</dd>
     </dl></details>
   </section>
 
@@ -153,11 +152,11 @@ function verdict(x){
   var preOk = x.pre && x.pre[0]>=30 && nn(x.pre[1]) && x.pre[1]>0 && nn(x.pre[2]) && x.pre[2]>=2;
   var c=[{ok:x.net>0,t:'淨 > 0'},{ok:nn(x.t)&&x.t>=2&&x.ex>0,t:'贏大盤且 t ≥ 2'},{ok:preOk,t:'2021-02～2025-08 也成立'}];
   var tag;
-  if(c[0].ok&&c[1].ok&&c[2].ok) tag=['p','兩段都成立'];
-  else if(c[1].ok&&!c[0].ok) tag=['w','贏大盤但賠錢'];
-  else if(nn(x.t)&&x.t<=-2) tag=['n','反指標'];
-  else if(c[0].ok&&c[1].ok) tag=['w','只在部分期間'];
-  else tag=['','測不出來'];
+  if(c[0].ok&&c[1].ok&&c[2].ok) tag=['pass','兩段都成立'];
+  else if(c[1].ok&&!c[0].ok) tag=['filter','贏大盤但賠錢'];
+  else if(nn(x.t)&&x.t<=-2) tag=['anti','反指標'];
+  else if(c[0].ok&&c[1].ok) tag=['filter','只在部分期間'];
+  else tag=['unv','測不出來'];
   return {checks:c, tag:tag};
 }
 function gorder(){ var g=M.groups||{}; var o=S.dir==='L'?['XL','L','N']:['XS','S','N']; return o.filter(function(x){return g[x];}); }
@@ -184,7 +183,7 @@ function render(){
   var k=key(S.c1,S.c2), cb=combos(), x=cb[k]&&cb[k][S.dir];
   var name=lab(S.c1)+(S.c2&&S.c2!==S.c1?' ＋ '+lab(S.c2):'');
   var dn=S.dir==='L'?'做多':'做空';
-  if(!x){ $('res').innerHTML='<div class="head"><b>'+esc(name)+'</b><span class="tag">樣本不足</span></div><p class="note">這個組合少於 '+M.min_trades+' 筆、或同時成立的日子太少（例如互相矛盾的條件），不顯示。</p>'; codeOut(); return; }
+  if(!x){ $('res').innerHTML='<div class="head"><b>'+esc(name)+'</b><span class="tag unv">樣本不足</span></div><p class="note">這個組合少於 '+M.min_trades+' 筆、或同時成立的日子太少（例如互相矛盾的條件），不顯示。</p>'; codeOut(); return; }
   var v=verdict(x), yrs=Object.keys(x.yr||{});
   var h=['<div class="head"><b>'+esc(name)+'</b><span class="tag '+v.tag[0]+'">'+v.tag[1]+'</span></div>',
     '<p class="note">'+dn+'、抱 '+S.h+' 天｜'+x.n.toLocaleString('en-US')+' 筆、'+x.nd+' 個進場日</p>',

@@ -58,10 +58,6 @@ a{color:var(--accent)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px}
 .kv .k{color:var(--muted);white-space:nowrap}
 .kv .v{text-align:right;min-width:0;overflow-wrap:anywhere}
-.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;margin:2px 4px 2px 0;border:1px solid var(--line)}
-.tag.exp{background:var(--warn-bg);color:var(--warn);border-color:transparent}
-.tag.obs{background:var(--surface2);color:var(--muted)}
-.tag.disp{background:var(--sup-bg);color:var(--sup);border-color:transparent}
 .note{font-size:12px;color:var(--muted);margin:6px 0 0}
 ul.ev{list-style:none;margin:0;padding:0;font-size:13px}
 ul.ev li{display:flex;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line2);min-width:0}
@@ -132,7 +128,7 @@ details ul{padding-left:18px;margin:4px 0}
     <details class="info"><summary>欄位怎麼看</summary><div>
       全市場正在處置中的股票（官方公告；出關日以公告為準，12-18 起可能提前終止）。<b>剩天</b>＝明天起到出關日的交易日數；
       <b>累幅</b>＝現價比進處置前一天收盤；<b>處置後跌 10%／20%</b> 用同一個基準。<b>浪子回頭</b>＝處置中、月線向上（單日斜率 &gt; 0）、位階 ≤ 5，
-      另標 ≤ 3（處置神器的兩種寫法）；月線斜率的主要門檻還沒定（研究_EP86與處置股 2b）。回測要等處置策略事先登記後再跑。
+      另標 ≤ 3（處置神器的兩種寫法）；<b>月線</b>欄把單日斜率分四級：≥ 1% 強、0.4～1% 陡、0～0.4% 走平、≤ 0 下彎。課程說走平的不是月線買點、要看下軌；正式門檻還沒定，所以走平的先照列。回測要等處置策略事先登記後再跑。
     </div></details>
   </section>
 </main>
@@ -305,19 +301,20 @@ function draw(){
 function tradingDaysBetween(a,b){ // a 之後到 b（含）的平日數；只排除週末，國定假日以公告為準
   var d=new Date(a+'T00:00:00'), e=new Date(b+'T00:00:00'), k=0;
   while(d<e){ d.setDate(d.getDate()+1); var w=d.getDay(); if(w&&w<6) k++; } return k; }
+function slopeWord(s){ return s==null?'—':(s>=1?'強':(s>=0.4?'陡':(s>0?'走平':'下彎'))); }
 function renderMonitor(){
   getJSON('data/monitor.json').then(function(m){
     var L=m.disp||[];
     $('dmmeta').textContent='資料日 '+m.date+'｜'+L.length+' 檔處置中';
     if(!L.length){ $('dmtb').innerHTML='<tr><td class="l mu">目前沒有處置中的股票</td></tr>'; return; }
-    var h='<thead><tr><th class="l">代號</th><th class="l">名稱</th><th>出關</th><th>剩天</th><th>撮合</th><th>收</th><th>累幅</th><th>位階</th><th>月斜</th><th class="l">訊號</th></tr></thead><tbody>';
+    var h='<thead><tr><th class="l">代號</th><th class="l">名稱</th><th>出關</th><th>剩天</th><th>撮合</th><th>收</th><th>累幅</th><th>位階</th><th>月斜</th><th class="l">月線</th><th class="l">訊號</th></tr></thead><tbody>';
     L.forEach(function(d){
       var sig=[]; if(d.cum!=null&&d.cum<=-20) sig.push('處置後跌 20%'); else if(d.cum!=null&&d.cum<=-10) sig.push('處置後跌 10%');
       if(d.comeback3) sig.push('<span class="ok">浪子回頭（位階≤3）</span>'); else if(d.comeback) sig.push('<span class="ok">浪子回頭（位階≤5）</span>');
       if(d.left===0) sig.push('今天出關');
       h+='<tr><td class="l"><a href="#'+d.code+'" data-code="'+d.code+'">'+d.code+'</a></td><td class="l">'+esc(d.name)+'</td><td>'+d.end.slice(5)+'</td><td>'+d.left+'</td>'+
         '<td>'+(d.mm?d.mm+' 分':'—')+'</td><td>'+(+d.close).toFixed(2)+'</td><td class="'+(d.cum>0?'r':(d.cum<0?'g':''))+'">'+(d.cum==null?'—':(d.cum>0?'+':'')+d.cum.toFixed(1)+'%')+'</td>'+
-        '<td>'+(d.pos==null?'—':d.pos.toFixed(1))+'</td><td>'+(d.s20==null?'—':d.s20.toFixed(2)+'%')+'</td><td class="l">'+(sig.join('、')||'—')+'</td></tr>';
+        '<td>'+(d.pos==null?'—':d.pos.toFixed(1))+'</td><td>'+(d.s20==null?'—':d.s20.toFixed(2)+'%')+'</td><td class="l">'+slopeWord(d.s20)+'</td><td class="l">'+(sig.join('、')||'—')+'</td></tr>';
     });
     $('dmtb').innerHTML=h+'</tbody>';
   }).catch(function(){ $('dmmeta').textContent='讀不到 data/monitor.json'; });
@@ -339,9 +336,9 @@ function renderCards(K){
     rows.push(['乖離', ma?pct(r.c/ma-1):'—']);
     if(th) rows.push(['門檻（正／負）', pct(th[0])+'／'+pct(-th[1])]);
     rows.push(['用了幾天', (L.used[i]||0)+' 天 <span class="mu">（最多 750）</span>']);
-    if(ce!=null&&r.c>ce&&burst) tags.push('<span class="tag exp" title="回測：之後 10 天反而比大盤強；不是事先登記的假設">天花板＋爆量・探索・未驗證</span>');
-    else if(ce!=null&&r.c>ce) tags.push('<span class="tag obs">在天花板上方・觀察</span>');
-    if(fl!=null&&r.c<fl) tags.push('<span class="tag obs" title="回測：地板＋爆量做多測不出來">'+(burst?'地板＋爆量':'在地板下方')+'・觀察</span>');
+    if(ce!=null&&r.c>ce&&burst) tags.push('<span class="tag unv" title="回測：之後 10 天反而比大盤強；不是事先登記的假設">天花板＋爆量・未驗證</span>');
+    else if(ce!=null&&r.c>ce) tags.push('<span class="tag unv">在天花板上方・觀察</span>');
+    if(fl!=null&&r.c<fl) tags.push('<span class="tag unv" title="回測：地板＋爆量做多測不出來">'+(burst?'地板＋爆量':'在地板下方')+'・觀察</span>');
   }
   rows.push(['量能倍數', vm==null?'—':(vm.toFixed(2)+' 倍'+(burst?' <span class="r">爆量</span>':''))]);
   rows.push(['位階', posv==null?'—':posv.toFixed(1)]);

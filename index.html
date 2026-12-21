@@ -106,6 +106,13 @@ button,input,select,textarea{font:inherit;color:inherit}
   border-top:1px solid var(--line2);font-size:13px;color:var(--muted)}
 .metrics b{font-family:"IBM Plex Mono",monospace;color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
 .metrics.sub{border-top:0;padding-top:4px;margin-top:6px}
+/* 查詢卡分組（12-22）：左欄組名、右欄數字 */
+.grps{margin-top:14px;border-top:1px solid var(--line2)}
+.grp{display:grid;grid-template-columns:72px 1fr;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line2)}
+.grp:last-child{border-bottom:0}
+.grp>.gt{font-size:12.5px;color:var(--muted);padding-top:2px}
+.grp>.metrics,.grp>.metrics.sub{margin:0;padding:0;border:0}
+@media (max-width:640px){ .grp{grid-template-columns:1fr;gap:3px} .grp>.gt{padding-top:0;font-weight:600} }
 .verdict{margin-top:11px;font-size:13.5px;padding:8px 12px;border-radius:7px;border-left:3px solid var(--muted);
   background:var(--surface2)}
 .verdict.bull{border-left-color:var(--res);background:var(--res-bg);color:var(--res)}
@@ -283,7 +290,7 @@ details.manual[open]{padding-bottom:16px}
 .mbar svg{flex:1 1 100%;height:34px;display:block}
 .mbar details{flex:1 1 100%;font-size:12.5px;color:var(--muted)}
 .mbar summary{cursor:pointer;min-height:28px;display:flex;align-items:center}
-.tagnv{background:var(--surface2);color:var(--muted);border-radius:6px;padding:1px 8px;font-size:12px;white-space:nowrap}
+.tagnv{border:1px dashed var(--line);color:var(--muted);border-radius:999px;padding:1px 7px;font-size:12px;white-space:nowrap}
 .evhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:10px}
 .evhead .lg{display:flex;gap:12px;font-size:12px;color:var(--muted)}
 .evhead .lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
@@ -1087,7 +1094,7 @@ function klLine(code,c){
   if(R.length) bits.push('關鍵壓力 <b>'+z2(R[0])+'</b>');
   if(S.length) bits.push('關鍵支撐 <b>'+z2(S[0])+'</b>');
   if(R.length&&S.length&&c){ var up=R[0][0]/c-1, dn=1-S[0][0]/c; if(dn>0) bits.push('空間÷風險 <b>'+(up/dn).toFixed(2)+'</b>'); }
-  bits.push('<span class="chip note" title="日線價區：近 60 天在 ±1% 內碰到 2 天以上；風險＝跌破最近支撐價區下緣">未驗證</span>');
+  bits.push('<span class="tag unv" title="日線價區：近 60 天在 ±1% 內碰到 2 天以上；風險＝跌破最近支撐價區下緣">未驗證</span>');
   return '<div class="metrics sub">'+bits.map(function(s){return '<span>'+s+'</span>';}).join('')+'</div>';
 }
 fetch('data/keylevels.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
@@ -1098,7 +1105,9 @@ fetch('data/keylevels.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ 
 function chipLine(code){
   var k=chip(code);
   if(!k) return '';
-  var bits=[];
+  var out='', bits=[];
+  // 12-22：法人、資券、集保分三組，不再串成一長行
+  var flush=function(t){ if(bits.length) out+=grp(t,'<div class="metrics sub">'+bits.map(function(s){return '<span>'+s+'</span>';}).join('')+'</div>'); bits=[]; };
   var strk=function(n){
     if(!n) return '';
     return ' <span class="chip '+(n>0?'hot':'cool')+'">'+(n>0?'連買 '+n+' 天':'連賣 '+(-n)+' 天')+'</span>';
@@ -1106,6 +1115,7 @@ function chipLine(code){
   if(nn(k.inv)) bits.push('投信 <b class="'+(k.inv>0?'r':'s')+'">'+n0(k.inv)+'</b> 張'+strk(k.invD));
   if(nn(k.fgn)) bits.push('外資 <b class="'+(k.fgn>0?'r':'s')+'">'+n0(k.fgn)+'</b> 張'+strk(k.fgnD));
   if(nn(k.dlrH)) bits.push('自營避險 <b class="'+(k.dlrH>0?'r':'s')+'">'+n0(k.dlrH)+'</b> 張');
+  flush('法人');
   if(nn(k.mgn)) bits.push('融資 <b>'+Math.round(k.mgn)+'</b> 張'+
     (nn(k.mgnChg)?(' <span class="'+(k.mgnChg>0?'r':'s')+'">'+n0(k.mgnChg)+'</span>'):''));
   if(nn(k.mgnRate)) bits.push('<span title="'+esc(mrTip(k.mgnRate))+'">融資維持率 '+
@@ -1114,14 +1124,16 @@ function chipLine(code){
     (nn(k.mgnCost)?('（估計成本 '+n2(k.mgnCost)+'）'):'')+'</span>');
   if(nn(k.sr)) bits.push('券資比 <b>'+n1(k.sr)+'%</b>'+
     (k.sr>20?' <span class="chip note">空單多</span>':''));
+  flush('資券');
   if(nn(k.big)) bits.push('大戶(千張↑) <b>'+n1(k.big)+'%</b>'+
     (nn(k.bigChg)?(' <span class="'+(k.bigChg>0?'r':'s')+'">'+pc1(k.bigChg)+'</span>'):''));
   if(nn(k.small)) bits.push('散戶(百張↓) <b>'+n1(k.small)+'%</b>');
   if(nn(k.holders)) bits.push('集保戶數 <b>'+Math.round(k.holders).toLocaleString('en-US')+'</b>');
-  if(!bits.length) return '';
-  return '<div class="metrics sub">'+bits.map(function(s){return '<span>'+s+'</span>';}).join('')+'</div>';
+  flush('集保');
+  return out;
 }
 
+function grp(title,html){ return html?'<div class="grp"><div class="gt">'+title+'</div>'+html+'</div>':''; }
 function railHTML(r,o,isExample){
   var lo=o.sup, hi=o.res, span=hi-lo;
   var pmid = span>0 ? (o.mid-lo)/span*100 : 50;
@@ -1158,17 +1170,17 @@ function railHTML(r,o,isExample){
       '<div class="tickmk dash row2" style="left:'+clPos.toFixed(2)+'%">'+
         '<span class="lab">昨收</span><span class="val">'+n2(r.c)+'</span></div>'+
       '<div class="tickmk r t-res"><span class="lab">壓力位</span><span class="val">'+n2(o.res)+'</span></div></div>'+
-    '<div class="metrics">'+
+    '<div class="grps">'+grp('價量','<div class="metrics">'+
       '<span>振幅 <b>'+n2(o.amp)+'</b>（<b>'+n1(o.ampPct)+'%</b>）</span>'+
       '<span>三線帶寬 <b>'+n1(o.width)+'%</b></span>'+
       '<span>收盤位置 <b>'+o.pos.toFixed(2)+'</b></span>'+
       (r.vol!==null?'<span>成交 <b>'+Math.round(r.vol)+'</b> 張</span>':'')+
       (o.turn!==null?'<span>週轉率 <b>'+n2(o.turn)+'%</b></span>':'')+
       (o.valE!==null?'<span>金額 <b>'+n1(o.valE)+'</b> 億</span>':'')+
-      '<span>漲跌停 <b>'+n2(o.up)+'</b> / <b>'+n2(o.down)+'</b></span></div>'+
-    indLine(r.code)+
-    klLine(r.code,r.c)+
-    chipLine(r.code)+
+      '<span>漲跌停 <b>'+n2(o.up)+'</b> / <b>'+n2(o.down)+'</b></span></div>')+
+    grp('均線布林',indLine(r.code))+
+    grp('關鍵價位',klLine(r.code,r.c))+
+    chipLine(r.code)+'</div>'+
     biasBlock(r,o)+
     '<div class="verdict '+vcls+'">'+vtxt+'</div>'+
     (isExample?'':'<div class="rail-act"><button class="btn xs" data-trend="'+esc(r.code)+'">看走勢圖</button></div>')+

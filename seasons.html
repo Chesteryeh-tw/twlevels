@@ -24,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .seg button .n{font-family:var(--mono);font-size:12px;margin-left:4px;opacity:.8}
-input.s{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);padding:6px 9px;font:inherit;font-size:13px;width:150px}
+select.s,input.s{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);padding:6px 9px;font:inherit;font-size:13px;width:150px}
 label.ck{font-size:13px;color:var(--muted);display:inline-flex;gap:4px;align-items:center}
 .tw{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13px}
@@ -66,20 +66,32 @@ td a,.st a{color:var(--accent);text-decoration:none}
     <div class="bar">
       <div class="seg" id="flg"></div>
       <label class="ck"><input type="checkbox" id="noetf" checked> 不含 ETF</label>
+      <select class="s" id="ind" aria-label="產業"></select>
       <input class="s" id="q" placeholder="代號或名稱">
     </div>
     <div class="tw"><table id="tb"></table></div>
     <div class="more" id="more"></div>
     <details class="info"><summary>季節怎麼判斷</summary><div>
       《四季投資法》講義的選股參數，只取價量條件（月斜、上下軌斜率都是單日 %）：
-      <b>春</b> 月斜 −1～1 且帶寬 &lt; 10%；<b>立夏</b> 量 &gt; 500 張、月斜 &lt; 0.5、上軌斜 &gt; 1、位階 &gt; 8、年線乖離 &lt; 30%；
+      <b>春</b> 月斜 −1～1、帶寬 &lt; 10%、殖利率 &gt; 5%；<b>立夏</b> 量 &gt; 500 張、月斜 &lt; 0.5、上軌斜 &gt; 1、位階 &gt; 8、年線乖離 &lt; 30%；
       <b>盛夏</b> 月斜 &gt; 0.5 且上軌斜 &gt; 1；<b>秋</b> 月斜 −1～0 且年線乖離 &gt; 30%；<b>冬</b> 月斜、上軌斜、下軌斜都 &lt; −0.5。
       五季不互斥，可能同時符合兩季，也可能都不符合。<br>
       講義另要求主力 5／10／20 日籌碼（春、盛夏 &gt; 0；秋、冬 &lt; 0），要分點資料，這頁沒有算 → 到籌碼看板匯入分點後看「主力動向」。
-      春的殖利率 &gt; 5% 也還沒納入。<br>
+      講義只寫「斜率」「帶寬」的數字，沒寫算法，這裡用同一位老師其他課程的算法（斜率＝今 ÷ 昨 − 1，帶寬＝上軌 ÷ 下軌 − 1）。
+      殖利率、產業別是證交所、櫃買的官方資料。今天沒成交、停牌的股票不列。<br>
       <b>入秋警訊</b>＝近 20 天收盤跌破月線 ≥ 2 次、月線或季線下彎，而且還在高檔（年線乖離 &gt; 10%，Claude 加的前提）；<b>紀律退出</b>＝今天是跌破月線第 3 天還沒站回；
       <b>空頭排列</b>＝收 &lt; 10MA &lt; 20MA &lt; 60MA；<b>量窒息</b>＝量 &lt; 前 20 天均量 × 0.8。<br>
       全部都還沒回測：長樣本裡「立夏」很像往上帶量開布林首日（隔天追是反指標），「盛夏」接近貼上軌強勢走（目前唯一賺錢的一條）。
+    </div></details>
+  </section>
+
+  <section class="card">
+    <h2>族群 <span class="tag unv">未驗證</span></h2>
+    <p class="mu" style="margin:0 0 8px;font-size:13px">照近 20 天漲跌中位數排序。點產業名稱，上面的表就只看那個產業。</p>
+    <div class="tw"><table id="gt"></table></div>
+    <details class="info"><summary>欄位怎麼看</summary><div>
+      講義用族群確認季節：夏天要「同產業齊漲」，入秋要看「龍頭股頻繁被注意或處置」。這裡用證交所、櫃買的<b>官方產業別</b>（至少 5 檔才列），
+      不是 AI、散熱這種題材分類。<b>秋／警訊</b>＝符合秋或入秋警訊的檔數；<b>處置中</b>、<b>近 30 天注意</b>是檔數。
     </div></details>
   </section>
 
@@ -104,7 +116,7 @@ var STRAT=[
   ['chanTop','平行通道碰上軌','short','上下軌單日斜率都在 ±0.3% 內、帶寬 ≥ 10%，今天最高碰到上軌。課程：碰上軌空、跌到下軌補。'],
   ['autumn2','秋天連兩根紅K','short','季節是秋（月斜 −1～0、年線乖離 > 30%），今天和昨天都收紅。課程：秋天兩根紅K是空點。']
 ];
-var S={d:null,sea:'all',flg:'',sort:'code',dir:1,shown:150};
+var S={d:null,sea:'all',flg:'',ind:'',sort:'code',dir:1,shown:150};
 function n2(x){ return x==null?'—':(+x).toFixed(2); }
 function pc(x){ return x==null?'—':(x>0?'+':'')+(+x).toFixed(2)+'%'; }
 function cls(x){ return x==null?'':(x>0?'up':(x<0?'dn':'')); }
@@ -115,27 +127,29 @@ function rows(){
     if($('noetf').checked&&c.slice(0,2)==='00') return;
     if(S.sea==='none'){ if(r[10].length) return; } else if(S.sea!=='all'&&r[10].indexOf(S.sea)<0) return;
     if(S.flg&&r[11].indexOf(S.flg)<0) return;
+    if(S.ind&&r[13]!==S.ind) return;
     if(q&&c.indexOf(q)!==0&&String(r[0]).indexOf(q)<0) return;
     out.push([c].concat(r)); });
-  var k={code:0,name:1,close:2,chg:3,s20:4,su:5,pos:7,bw:8,by:9,vr:10}[S.sort]||0;
+  var k={code:0,name:1,close:2,chg:3,s20:4,su:5,pos:7,bw:8,by:9,vr:10,yl:13,ind:14}[S.sort]||0;
   out.sort(function(a,b){ var x=a[k],y=b[k]; if(x==null) return 1; if(y==null) return -1; return (x<y?-1:x>y?1:0)*S.dir; });
   return out;
 }
 function counts(){
   var c={all:0,none:0}, f={'':0}; SEA.forEach(function(s){ c[s[0]]=c[s[0]]||0; });
-  Object.keys(S.d.rows).forEach(function(k){ if($('noetf').checked&&k.slice(0,2)==='00') return; var r=S.d.rows[k]; c.all++; if(!r[10].length) c.none++;
+  Object.keys(S.d.rows).forEach(function(k){ if($('noetf').checked&&k.slice(0,2)==='00') return; var r=S.d.rows[k]; if(S.ind&&r[13]!==S.ind) return; c.all++; if(!r[10].length) c.none++;
     r[10].forEach(function(s){ c[s]++; }); r[11].forEach(function(x){ f[x]=(f[x]||0)+1; }); f['']++; });
   $('sea').innerHTML=SEA.map(function(s){ return '<button data-s="'+s[0]+'"'+(S.sea===s[0]?' class="on"':'')+'>'+s[1]+'<span class="n">'+(c[s[0]]||0)+'</span></button>'; }).join('');
   $('flg').innerHTML=FLG.map(function(s){ return '<button data-f="'+s[0]+'"'+(S.flg===s[0]?' class="on"':'')+'>'+s[1]+(s[0]?'<span class="n">'+(f[s[0]]||0)+'</span>':'')+'</button>'; }).join('');
 }
 function table(){
-  var R=rows(), H=[['code','代號'],['name','名稱'],['close','收'],['chg','漲跌'],['sea','季節'],['s20','月斜'],['su','上軌斜'],['pos','位階'],['bw','帶寬'],['by','年線乖離'],['vr','量比'],['fl','旗標']];
-  var h='<thead><tr>'+H.map(function(x){ return '<th data-k="'+x[0]+'"'+(x[0]==='name'||x[0]==='sea'||x[0]==='fl'?' class="l"':'')+'>'+x[1]+(S.sort===x[0]?(S.dir>0?' ▲':' ▼'):'')+'</th>'; }).join('')+'</tr></thead><tbody>';
+  var R=rows(), H=[['code','代號'],['name','名稱'],['close','收'],['chg','漲跌'],['sea','季節'],['s20','月斜'],['su','上軌斜'],['pos','位階'],['bw','帶寬'],['by','年線乖離'],['vr','量比'],['yl','殖利率'],['ind','產業'],['fl','旗標']];
+  var h='<thead><tr>'+H.map(function(x){ return '<th data-k="'+x[0]+'"'+(x[0]==='name'||x[0]==='sea'||x[0]==='ind'||x[0]==='fl'?' class="l"':'')+'>'+x[1]+(S.sort===x[0]?(S.dir>0?' ▲':' ▼'):'')+'</th>'; }).join('')+'</tr></thead><tbody>';
   R.slice(0,S.shown).forEach(function(r){
     h+='<tr><td><a href="chips.html#'+r[0]+'">'+r[0]+'</a></td><td class="l">'+esc(r[1])+'</td><td class="num">'+n2(r[2])+'</td>'+
       '<td class="num '+cls(r[3])+'">'+pc(r[3])+'</td><td class="l">'+r[11].map(function(s){ return '<span class="sea '+s+'">'+SNAME[s]+'</span>'; }).join('')+'</td>'+
       '<td class="num '+cls(r[4])+'">'+n2(r[4])+'</td><td class="num '+cls(r[5])+'">'+n2(r[5])+'</td><td class="num">'+n2(r[7])+'</td>'+
       '<td class="num">'+(r[8]==null?'—':(+r[8]).toFixed(1)+'%')+'</td><td class="num">'+(r[9]==null?'—':(+r[9]).toFixed(1)+'%')+'</td><td class="num">'+n2(r[10])+'</td>'+
+      '<td class="num">'+(r[13]==null?'—':(+r[13]).toFixed(1)+'%')+'</td><td class="l">'+esc(r[14]||'')+'</td>'+
       '<td class="l">'+r[12].map(function(x){ return '<span class="fl'+(x==='fallwarn'||x==='exit3'?' w':'')+'">'+FNAME[x]+'</span>'; }).join('')+'</td></tr>';
   });
   $('tb').innerHTML=h+'</tbody>';
@@ -148,17 +162,27 @@ function strat(){
       '<p class="cond">'+s[3]+'</p>'+(L.length?'<ul>'+L.join('')+'</ul>':'<div class="empty">今天沒有</div>')+'</div>';
   }).join('');
 }
+function groups(){
+  var G=S.d.inds||[], H=['產業','檔數','今天','近 20 天','站上月線','盛夏','秋／警訊','處置中','近 30 天注意'];
+  $('ind').innerHTML='<option value="">全部產業</option>'+G.map(function(g){ return g[0]; }).sort().map(function(g){ return '<option'+(S.ind===g?' selected':'')+'>'+esc(g)+'</option>'; }).join('');
+  if(!G.length){ $('gt').innerHTML='<tr><td class="l mu">產業別資料還沒抓到</td></tr>'; return; }
+  $('gt').innerHTML='<thead><tr>'+H.map(function(x,i){ return '<th'+(i?'':' class="l"')+'>'+x+'</th>'; }).join('')+'</tr></thead><tbody>'+G.map(function(g){
+    return '<tr><td class="l"><a href="#" data-g="'+esc(g[0])+'">'+esc(g[0])+'</a></td><td class="num">'+g[1]+'</td><td class="num '+cls(g[2])+'">'+pc(g[2])+'</td><td class="num '+cls(g[3])+'">'+pc(g[3])+'</td>'+
+      '<td class="num">'+g[4]+'%</td>'+[5,6,7,8].map(function(i){ return '<td class="num">'+(g[i]||'—')+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody>';
+}
 function all(){ counts(); table(); }
 document.addEventListener('click',function(e){
-  var b=e.target.closest('button'); if(!b) { var th=e.target.closest('th[data-k]'); if(th&&th.dataset.k!=='sea'&&th.dataset.k!=='fl'){ var k=th.dataset.k; S.dir=S.sort===k?-S.dir:(k==='code'||k==='name'?1:-1); S.sort=k; table(); } return; }
+  var b=e.target.closest('button'); if(!b) { var th=e.target.closest('th[data-k]'); if(th&&th.dataset.k!=='sea'&&th.dataset.k!=='fl'){ var k=th.dataset.k; S.dir=S.sort===k?-S.dir:(k==='code'||k==='name'||k==='ind'?1:-1); S.sort=k; table(); } return; }
   if(b.dataset.s!=null){ S.sea=b.dataset.s; S.shown=150; all(); }
   else if(b.dataset.f!=null){ S.flg=b.dataset.f; S.shown=150; all(); }
   else if(b.id==='mb'){ S.shown+=150; table(); }
 });
 $('q').addEventListener('input',function(){ S.shown=150; table(); });
 $('noetf').addEventListener('change',all);
+$('ind').addEventListener('change',function(){ S.ind=this.value; S.shown=150; all(); });
+$('gt').addEventListener('click',function(e){ var a=e.target.closest('a[data-g]'); if(!a) return; e.preventDefault(); S.ind=a.dataset.g; $('ind').value=S.ind; S.sea='all'; S.flg=''; S.shown=150; all(); $('sea').scrollIntoView({behavior:'smooth',block:'center'}); });
 fetch('data/monitor.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-  S.d=d; $('meta').textContent='資料日 '+d.date+'　共 '+Object.keys(d.rows).length+' 檔'; all(); strat();
+  S.d=d; $('meta').textContent='資料日 '+d.date+'　共 '+Object.keys(d.rows).length+' 檔'+(d.stale?'，今天沒交易 '+Object.keys(d.stale).length+' 檔不列':'')+(d.hasy?'':'（殖利率還沒抓到，春沒套這條）'); all(); groups(); strat();
 }).catch(function(){ $('meta').textContent='讀不到 data/monitor.json'; });
 })();
 </script>
