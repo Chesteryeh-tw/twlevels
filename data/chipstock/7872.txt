@@ -1,6 +1,7 @@
 # chip date,fgn,inv,dlrSelf,dlrHedge,mgn,shrt
 20261218,3,0,0,0,,
 20261221,6.079,0,0,0,,
+20261222,2.921,0,0,0,,
 # tdcc date,big,small,holders
 20260918,61.32,20.42,1211
 20260924,61.32,20.43,1200
