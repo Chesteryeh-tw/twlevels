@@ -1,10 +1,10 @@
 /* twlevels 全站頂列（2026-12-21 改版）。頁籤只改這裡。
    用法：<nav class="sitenav" data-page="chips"></nav> ＋ <script src="site.js"></script>
-   籌碼看板、乖離點位互相切換時，網址後面的 #代號 會跟著帶過去。 */
+   籌碼看板、乖離點位、四季互相切換時，網址後面的 #代號 會跟著帶過去。 */
 (function(){
   var PAGES=[['./','三線點位','index'],['chips.html','籌碼看板','chips'],['bias.html','乖離點位','bias'],
              ['seasons.html','四季','seasons'],['bt.html','回測','bt'],['watch.html','今日名單','watch']];
-  var CARRY={chips:1,bias:1};
+  var CARRY={chips:1,bias:1,seasons:1};
   function code(){ var h=(location.hash||'').replace('#',''); return /^[0-9A-Z]{4,6}$/.test(h)?h:''; }
   function render(nav){
     var cur=nav.getAttribute('data-page')||'', c=code();

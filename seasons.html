@@ -40,6 +40,17 @@ td a,.st a{color:var(--accent);text-decoration:none}
 .sea.winter{color:var(--c1);border-color:var(--c1)}
 .fl{font-size:12px;color:var(--muted);margin-left:4px}
 .fl.w{color:var(--mid)}
+#tb tbody tr{cursor:pointer} #tb tbody tr:hover{background:var(--surface2)} #tb tbody tr.cur{background:var(--accent-soft)}
+/* 走勢圖卡（12-22） */
+#cc{scroll-margin-top:calc(var(--navh) + 8px)}
+#cc .top1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:6px}
+#cc .top1 b{font-size:16px} #cc .top1 .r{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+#cc .b{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:8px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap}
+#cc .b:disabled{opacity:.4;cursor:default}
+#cc .rd{font-size:12.5px;color:var(--muted);min-height:20px;display:flex;flex-wrap:wrap;gap:2px 12px} #cc .rd b{color:var(--text);font-weight:500;font-family:var(--mono)}
+#cc .lg{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:6px}
+#cc .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle} #cc .lg i.q{height:10px;width:10px}
+#kc{height:520px}
 .more{margin-top:8px;text-align:center}
 #bsync .btn{border:1px solid var(--accent);background:var(--surface2);color:var(--text);border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
 #bsync .ok{color:var(--sup)} #bsync .bad{color:var(--res)}
@@ -52,7 +63,7 @@ td a,.st a{color:var(--accent);text-decoration:none}
 .dir{font-size:12px;padding:0 6px;border-radius:5px}
 .dir.long{color:var(--res);background:var(--res-bg)} .dir.short{color:var(--sup);background:var(--sup-bg)}
 .empty{color:var(--muted);font-size:13px;padding:6px 0}
-@media (max-width:640px){ .seg button{padding:6px 8px} .wrap{padding:10px 10px 30px} input.s{width:110px} .grid{grid-template-columns:1fr} }
+@media (max-width:640px){ #kc{height:420px} #cc .top1 .r{margin-left:0} .seg button{padding:6px 8px} .wrap{padding:10px 10px 30px} input.s{width:110px} .grid{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -60,8 +71,18 @@ td a,.st a{color:var(--accent);text-decoration:none}
 <div class="wrap">
   <div class="head"><h1>四季</h1><span class="mu" id="meta">讀取中…</span><span class="tag unv">未驗證</span></div>
 
+  <section class="card" id="cc" hidden>
+    <div class="top1"><b id="ct"></b><span id="cs"></span>
+      <span class="r"><button class="b" id="pv">‹ 上一檔</button><button class="b" id="nx">下一檔 ›</button>
+        <span class="seg" id="rg"><button data-r="63">3 月</button><button data-r="126" class="on">6 月</button><button data-r="250">1 年</button></span>
+        <a class="b" id="l1">籌碼看板</a><a class="b" id="l2">乖離點位</a><button class="b" id="cx" aria-label="關閉走勢圖">關閉</button></span></div>
+    <div class="rd" id="rd"></div>
+    <div id="kc"></div>
+    <div class="lg" id="lg"></div>
+  </section>
+
   <section class="card">
-    <h2>個股季節</h2>
+    <h2>個股季節 <span class="mu" style="font-weight:400;font-size:12.5px">點任一列看走勢圖</span></h2>
     <div class="bar">
       <div class="seg" id="sea"></div>
     </div>
@@ -107,6 +128,7 @@ td a,.st a{color:var(--accent);text-decoration:none}
   </section>
 </div>
 <script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="branchsync.js"></script>
 <script>
 (function(){
@@ -189,7 +211,7 @@ function table(){
   var R=rows(), H=[['code','代號'],['name','名稱'],['close','收'],['chg','漲跌'],['sea','季節'],['s20','月斜'],['su','上軌斜'],['pos','位階'],['bw','帶寬'],['by','年線乖離'],['vr','量比'],['mn','主力 5／10／20'],['yl','殖利率'],['ind','產業'],['fl','旗標']];
   var h='<thead><tr>'+H.map(function(x){ return '<th data-k="'+x[0]+'"'+(x[0]==='name'||x[0]==='sea'||x[0]==='ind'||x[0]==='fl'?' class="l"':'')+'>'+x[1]+(S.sort===x[0]?(S.dir>0?' ▲':' ▼'):'')+'</th>'; }).join('')+'</tr></thead><tbody>';
   R.slice(0,S.shown).forEach(function(r){
-    h+='<tr><td><a href="chips.html#'+r[0]+'">'+r[0]+'</a></td><td class="l">'+esc(r[1])+'</td><td class="num">'+n2(r[2])+'</td>'+
+    h+='<tr data-c="'+r[0]+'"'+(r[0]===CH.code?' class="cur"':'')+'><td><a href="chips.html#'+r[0]+'">'+r[0]+'</a></td><td class="l">'+esc(r[1])+'</td><td class="num">'+n2(r[2])+'</td>'+
       '<td class="num '+cls(r[3])+'">'+pc(r[3])+'</td><td class="l">'+seaOf(r[0],S.d.rows[r[0]]).map(function(s){ return '<span class="sea '+s+'">'+SNAME[s]+'</span>'; }).join('')+'</td>'+
       '<td class="num '+cls(r[4])+'">'+n2(r[4])+'</td><td class="num '+cls(r[5])+'">'+n2(r[5])+'</td><td class="num">'+n2(r[7])+'</td>'+
       '<td class="num">'+(r[8]==null?'—':(+r[8]).toFixed(1)+'%')+'</td><td class="num">'+(r[9]==null?'—':(+r[9]).toFixed(1)+'%')+'</td><td class="num">'+n2(r[10])+'</td><td class="num">'+mainCell(r[0])+'</td>'+
@@ -215,6 +237,90 @@ function groups(){
       '<td class="num">'+g[4]+'%</td>'+[5,6,7,8].map(function(i){ return '<td class="num">'+(g[i]||'—')+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody>';
 }
 function all(){ counts(); table(); }
+/* ---------- 走勢圖（12-22）：K 線、月季年線、布林、關鍵價位、每天的季節、量；匯入過分點的再加主力 ---------- */
+var CH={code:'',chart:null,days:126,kl:null,list:[],tok:0,R:null};
+var SCOL={early:'--c3',summer:'--res',autumn:'--mid',winter:'--c1',spring:'--sup'};
+function cv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function ma(a,n){ var s=0; return a.map(function(x,i){ s+=x; if(i>=n) s-=a[i-n]; return i>=n-1?s/n:null; }); }
+function calc(R){                                         // 定義同 monitor.py；季節只看價量（不含主力、殖利率）
+  var C=R.map(function(r){ return r.c; }), K={m20:ma(C,20),m60:ma(C,60),m240:ma(C,240),up:[],lo:[],pos:[],sl:[],sea:[]};
+  C.forEach(function(c,i){ var m=K.m20[i]; if(m==null){ K.up.push(null); K.lo.push(null); K.pos.push(null); K.sl.push(null); K.sea.push([]); return; }
+    var v=0; for(var j=i-19;j<=i;j++) v+=(C[j]-m)*(C[j]-m); var sd=Math.sqrt(v/20), U=m+2*sd, L=m-2*sd; K.up.push(U); K.lo.push(L); K.pos.push(sd?(c-m)/sd*5:null);
+    var p=K.m20[i-1], g=function(a,b){ return b>0?(a/b-1)*100:null; }, s=p==null?null:g(m,p), su=p==null?null:g(U,K.up[i-1]), sl=p==null?null:g(L,K.lo[i-1]),
+      bw=g(U,L), by=K.m240[i]==null?null:g(c,K.m240[i]), o=[]; K.sl.push(s);
+    if(s!=null){
+      if(R[i].v>500&&s<0.5&&su>1&&K.pos[i]!=null&&K.pos[i]>8&&by!=null&&by<30) o.push('early');
+      if(s>0.5&&su>1) o.push('summer');
+      if(s>=-1&&s<=0&&by!=null&&by>30) o.push('autumn');
+      if(s<-0.5&&su<-0.5&&sl!=null&&sl<-0.5) o.push('winter');
+      if(s>=-1&&s<=1&&bw!=null&&bw<10) o.push('spring'); }
+    K.sea.push(o); });
+  return K; }
+function mainDaily(c){ if(!MN.m) return Promise.resolve(null); return new Promise(function(res){ var q=indexedDB.open('twlvBroker',2); q.onerror=function(){ res(null); };
+  q.onsuccess=function(){ var g=q.result.transaction('stk').objectStore('stk').get(c); g.onerror=function(){ res(null); };
+    g.onsuccess=function(){ var bk=g.result&&g.result.bk, o={}; if(!bk) return res(null);
+      Object.keys(bk).forEach(function(d){ var s=0; bk[d].forEach(function(x){ var v=Array.isArray(x)?x[5]:x.net_lots; if(v!==''&&v!=null&&!isNaN(+v)) s+=+v; }); o[d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6)]=s; }); res(o); }; }; }); }
+function range(){ if(!CH.chart||!CH.R) return; var n=CH.R.length; CH.chart.timeScale().setVisibleLogicalRange({from:Math.max(-1,n-CH.days),to:n+2}); }
+function closeC(){ CH.code=''; CH.tok++; if(CH.chart){ CH.chart.remove(); CH.chart=null; } $('cc').hidden=true; history.replaceState(null,'',location.pathname+location.search); table(); }
+function openC(c,scroll){
+  c=String(c).toUpperCase(); if(!/^[0-9A-Z]{4,6}$/.test(c)) return;
+  CH.code=c; var tok=++CH.tok, r=S.d.rows[c]; history.replaceState(null,'','#'+c);
+  $('cc').hidden=false; $('ct').textContent=c+' '+((r&&r[0])||(S.d.stale&&S.d.stale[c]&&S.d.stale[c][0])||'');
+  $('cs').innerHTML=r?seaOf(c,r).map(function(s){ return '<span class="sea '+s+'">'+SNAME[s]+'</span>'; }).join('')+r[11].map(function(x){ return '<span class="fl'+(x==='fallwarn'||x==='exit3'?' w':'')+'">'+FNAME[x]+'</span>'; }).join(''):'<span class="mu">今天沒交易</span>';
+  $('l1').href='chips.html#'+c; $('l2').href='bias.html#'+c; $('rd').textContent='讀取中…';
+  var i=CH.list.indexOf(c); $('pv').disabled=i<=0; $('nx').disabled=i<0||i>=CH.list.length-1;
+  document.querySelectorAll('#tb tr[data-c]').forEach(function(t){ t.classList.toggle('cur',t.dataset.c===c); });
+  if(scroll) $('cc').scrollIntoView({behavior:'smooth',block:'start'});
+  Promise.all([fetch('data/stock/'+c+'.txt?t='+S.d.date).then(function(x){ if(!x.ok) throw 0; return x.text(); }),
+    CH.kl||fetch('data/keylevels.json?t='+S.d.date).then(function(x){ return x.json(); }).catch(function(){ return {kl:{}}; }), mainDaily(c)]).then(function(v){
+    if(tok!==CH.tok) return; CH.kl=v[1];
+    var R=v[0].split(/\r?\n/).filter(function(l){ return /^\d{8},/.test(l); }).map(function(l){ var p=l.split(','); return {t:p[0].slice(0,4)+'-'+p[0].slice(4,6)+'-'+p[0].slice(6),o:+p[1],h:+p[2],l:+p[3],c:+p[4],v:+p[5]}; }).filter(function(x){ return x.c>0&&x.o>0; });
+    draw(c,R,v[2]);
+  }).catch(function(){ if(tok===CH.tok){ if(CH.chart){ CH.chart.remove(); CH.chart=null; } $('rd').textContent='讀不到這檔的日線'; $('lg').innerHTML=''; } });
+}
+function draw(c,R,M){
+  var LC=window.LightweightCharts; if(CH.chart){ CH.chart.remove(); CH.chart=null; }
+  if(!LC){ $('rd').textContent='圖表元件沒有載入（網路問題），重新整理再試。'; return; }
+  var K=calc(R), up=cv('--res'), dn=cv('--sup'), ln=cv('--line2'); CH.R=R;
+  var ch=CH.chart=LC.createChart($('kc'),{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:cv('--muted'),panes:{separatorColor:cv('--line')}},
+    grid:{vertLines:{color:ln},horzLines:{color:ln}},rightPriceScale:{borderColor:cv('--line')},crosshair:{mode:0},localization:{locale:'zh-TW',dateFormat:'yyyy-MM-dd'},
+    timeScale:{borderColor:cv('--line'),minBarSpacing:1,tickMarkFormatter:function(t,ty){ var s=typeof t==='string'?t:(t.year+'-'+String(t.month).padStart(2,'0')+'-'+String(t.day).padStart(2,'0')); return ty===0?s.slice(0,4):ty===1?(+s.slice(5,7))+'月':String(+s.slice(8,10)); }}});
+  var k=ch.addSeries(LC.CandlestickSeries,{upColor:up,downColor:dn,borderUpColor:up,borderDownColor:dn,wickUpColor:up,wickDownColor:dn,priceLineVisible:false},0);
+  k.setData(R.map(function(r){ return {time:r.t,open:r.o,high:r.h,low:r.l,close:r.c}; })); k.priceScale().applyOptions({scaleMargins:{top:0.04,bottom:0.28}});
+  function line(a,col,w,st){ ch.addSeries(LC.LineSeries,{color:cv(col),lineWidth:w,lineStyle:st||0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false},0).setData(R.map(function(r,i){ return a[i]==null?{time:r.t}:{time:r.t,value:a[i]}; })); }
+  line(K.up,'--muted',1,2); line(K.lo,'--muted',1,2); line(K.m20,'--mid',2); line(K.m60,'--c5',1); line(K.m240,'--c4',1);
+  var Z=(CH.kl.kl&&CH.kl.kl[c])||[];                       // 最近的一個壓力區、一個支撐區，各畫上下緣
+  ['R','S'].forEach(function(t){ var z=Z.filter(function(x){ return x[3]===t; })[0]; if(!z) return;
+    [z[0],z[1]].forEach(function(p,i){ if(i&&z[0]===z[1]) return; k.createPriceLine({price:p,color:t==='R'?up:dn,lineWidth:1,lineStyle:1,axisLabelVisible:i===(t==='R'?0:1)||z[0]===z[1],title:''}); }); });
+  var se=ch.addSeries(LC.HistogramSeries,{priceScaleId:'sea',priceLineVisible:false,lastValueVisible:false,base:0},0); se.priceScale().applyOptions({scaleMargins:{top:0.745,bottom:0.23},visible:false});
+  se.setData(R.map(function(r,i){ var s=K.sea[i][0]; return s?{time:r.t,value:1,color:cv(SCOL[s])}:{time:r.t}; }));
+  var vo=ch.addSeries(LC.HistogramSeries,{priceScaleId:'vol',priceLineVisible:false,lastValueVisible:false,priceFormat:{type:'volume'}},0); vo.priceScale().applyOptions({scaleMargins:{top:0.8,bottom:0},visible:false});
+  vo.setData(R.map(function(r){ return {time:r.t,value:r.v,color:(r.c>=r.o?up:dn)+'88'}; }));
+  var hasM=M&&R.some(function(r){ return M[r.t]!=null; });
+  if(hasM){ var mm=ch.addSeries(LC.HistogramSeries,{priceLineVisible:false,lastValueVisible:false,base:0,priceFormat:{type:'custom',minMove:1,formatter:function(v){ return Math.round(v).toLocaleString('en-US'); }}},1);
+    mm.setData(R.map(function(r){ var x=M[r.t]; return x==null?{time:r.t}:{time:r.t,value:x,color:x>=0?up:dn}; })); var P=ch.panes(); P[0].setStretchFactor(4); P[1].setStretchFactor(1); }
+  var at={}; R.forEach(function(r,i){ at[r.t]=i; });
+  function read(i){ var r=R[i], p=i?R[i-1].c:null, g=p?(r.c/p-1)*100:null, x=function(a,b){ return '<span>'+a+' <b>'+b+'</b></span>'; };
+    $('rd').innerHTML='<span><b>'+r.t+'</b></span>'+x('開',r.o)+x('高',r.h)+x('低',r.l)+x('收',r.c)+'<span class="num '+cls(g)+'">'+pc(g)+'</span>'+x('量',r.v.toLocaleString('en-US'))+x('月斜',n2(K.sl[i]))+x('位階',n2(K.pos[i]))+
+      (hasM?x('主力',M[r.t]==null?'—':Math.round(M[r.t]).toLocaleString('en-US')):'')+'<span>'+(K.sea[i].map(function(s){ return '<span class="sea '+s+'">'+SNAME[s]+'</span>'; }).join('')||'季節未定')+'</span>'; }
+  read(R.length-1);
+  ch.subscribeCrosshairMove(function(e){ var t=e.time; if(t&&typeof t!=='string') t=t.year+'-'+String(t.month).padStart(2,'0')+'-'+String(t.day).padStart(2,'0'); read(t&&at[t]!=null?at[t]:R.length-1); });
+  var L=function(c2,t,q){ return '<span><i'+(q?' class="q"':'')+' style="background:var('+c2+')"></i>'+t+'</span>'; };
+  $('lg').innerHTML=L('--mid','月線')+L('--c5','季線')+L('--c4','年線')+L('--muted','布林上下軌')+Z.filter(function(z,i){ return Z.findIndex(function(q){ return q[3]===z[3]; })===i; }).map(function(z){ return '<span>｜'+(z[3]==='R'?'<span class="up">關鍵壓力':'<span class="dn">關鍵支撐')+' <span class="num">'+z[0]+(z[1]!==z[0]?'～'+z[1]:'')+'</span></span>（碰 '+z[2]+' 天）</span>'; }).join('')+'<span>｜色條＝當天的季節（只看價量）：</span>'+['spring','early','summer','autumn','winter'].map(function(s){ return L(SCOL[s],SNAME[s],1); }).join('')+(hasM?'<span>｜最下面：主力買賣超（張）</span>':'');
+  range();
+}
+$('pv').onclick=function(){ var i=CH.list.indexOf(CH.code); if(i>0) openC(CH.list[i-1]); };
+$('nx').onclick=function(){ var i=CH.list.indexOf(CH.code); if(i>=0&&i<CH.list.length-1) openC(CH.list[i+1]); };
+$('cx').onclick=closeC;
+$('rg').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; CH.days=+b.dataset.r; this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===b); }); range(); };
+window.addEventListener('hashchange',function(){ var h=location.hash.slice(1); if(h&&h!==CH.code) openC(h,true); });
+try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ if(CH.code) openC(CH.code); }); }catch(e){}
+document.addEventListener('click',function(e){
+  if(e.ctrlKey||e.metaKey||e.shiftKey) return;              // 按 Ctrl 點代號仍可另開籌碼看板
+  var a=e.target.closest('#strat a'), tr=e.target.closest('#tb tr[data-c]');
+  if(a){ e.preventDefault(); CH.list=[].map.call(a.closest('ul').querySelectorAll('a'),function(x){ return x.textContent; }); openC(a.textContent,true); }
+  else if(tr){ e.preventDefault(); CH.list=rows().map(function(r){ return r[0]; }); openC(tr.dataset.c,true); }
+});
 document.addEventListener('click',function(e){
   var b=e.target.closest('button'); if(!b) { var th=e.target.closest('th[data-k]'); if(th&&th.dataset.k!=='sea'&&th.dataset.k!=='fl'&&th.dataset.k!=='mn'){ var k=th.dataset.k; S.dir=S.sort===k?-S.dir:(k==='code'||k==='name'||k==='ind'?1:-1); S.sort=k; table(); } return; }
   if(b.dataset.s!=null){ S.sea=b.dataset.s; S.shown=150; all(); }
@@ -233,7 +339,8 @@ fetch('data/monitor.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ re
     MN=v; $('mainOn').disabled=false; $('mainOn').checked=true;
     $('mainNote').textContent='主力用你匯入的分點算，資料到 '+v.last.slice(0,4)+'-'+v.last.slice(4,6)+'-'+v.last.slice(6)+(v.last!==d.date.replace(/-/g,'')?'（價量是 '+d.date+'，兩邊差幾天，主力偏舊）':'')+'。單位張；* 是缺 1 天，缺 2 天以上不判斷。';
     all(); }); }
-  showMain().then(function(){ BranchSync.start('bsync',showMain); });
+  CH.list=rows().map(function(r){ return r[0]; }); if(/^#[0-9A-Z]{4,6}$/.test(location.hash)) openC(location.hash.slice(1));
+  showMain().then(function(){ if(CH.code&&MN.m) openC(CH.code); BranchSync.start('bsync',showMain); });
 }).catch(function(){ $('meta').textContent='讀不到 data/monitor.json'; });
 })();
 </script>
