@@ -66,9 +66,11 @@ td a,.st a{color:var(--accent);text-decoration:none}
     <div class="bar">
       <div class="seg" id="flg"></div>
       <label class="ck"><input type="checkbox" id="noetf" checked> 不含 ETF</label>
+      <label id="mainL" title="講義條件：春、夏 5／10／20 日主力都 > 0；秋、冬都 < 0；立夏再加 1 日"><input type="checkbox" id="mainOn" disabled> 加主力條件</label>
       <select class="s" id="ind" aria-label="產業"></select>
       <input class="s" id="q" placeholder="代號或名稱">
     </div>
+    <p class="mu" id="mainNote" style="margin:0 0 8px;font-size:12.5px"></p>
     <div class="tw"><table id="tb"></table></div>
     <div class="more" id="more"></div>
     <details class="info"><summary>季節怎麼判斷</summary><div>
@@ -76,7 +78,7 @@ td a,.st a{color:var(--accent);text-decoration:none}
       <b>春</b> 月斜 −1～1、帶寬 &lt; 10%、殖利率 &gt; 5%；<b>立夏</b> 量 &gt; 500 張、月斜 &lt; 0.5、上軌斜 &gt; 1、位階 &gt; 8、年線乖離 &lt; 30%；
       <b>盛夏</b> 月斜 &gt; 0.5 且上軌斜 &gt; 1；<b>秋</b> 月斜 −1～0 且年線乖離 &gt; 30%；<b>冬</b> 月斜、上軌斜、下軌斜都 &lt; −0.5。
       五季不互斥，可能同時符合兩季，也可能都不符合。<br>
-      講義另要求主力 5／10／20 日籌碼（春、盛夏 &gt; 0；秋、冬 &lt; 0），要分點資料，這頁沒有算 → 到籌碼看板匯入分點後看「主力動向」。
+      講義另要求主力 5／10／20 日籌碼（春、盛夏 &gt; 0；秋、冬 &lt; 0），立夏再加 1 日。主力＝前 15 大買超加前 15 大賣超分點的淨張數，用你在籌碼看板匯入的分點、<b>在你的瀏覽器裡算</b>，不會上傳；沒匯入就只套價量條件。
       講義只寫「斜率」「帶寬」的數字，沒寫算法，這裡用同一位老師其他課程的算法（斜率＝今 ÷ 昨 − 1，帶寬＝上軌 ÷ 下軌 − 1）。
       殖利率、產業別是證交所、櫃買的官方資料。今天沒成交、停牌的股票不列。<br>
       <b>入秋警訊</b>＝近 20 天收盤跌破月線 ≥ 2 次、月線或季線下彎，而且還在高檔（年線乖離 &gt; 10%，Claude 加的前提）；<b>紀律退出</b>＝今天是跌破月線第 3 天還沒站回；
@@ -116,6 +118,43 @@ var STRAT=[
   ['chanTop','平行通道碰上軌','short','上下軌單日斜率都在 ±0.3% 內、帶寬 ≥ 10%，今天最高碰到上軌。課程：碰上軌空、跌到下軌補。'],
   ['autumn2','秋天連兩根紅K','short','季節是秋（月斜 −1～0、年線乖離 > 30%），今天和昨天都收紅。課程：秋天兩根紅K是空點。']
 ];
+/* 主力 N 日（12-22）：讀籌碼看板匯入在這台瀏覽器的分點（IndexedDB twlvBroker），只在本機算、不上傳。
+   主力＝前 15 大買超分點 + 前 15 大賣超分點的淨張數，跟籌碼看板同一個算法。算好存回 kv 'seamain'，同一批資料不重算。 */
+var MN={m:null,last:'',n:0};
+var NEED={spring:[1,[1,2,3]],early:[1,[0,1,2,3]],summer:[1,[1,2,3]],autumn:[-1,[1,2,3]],winter:[-1,[1,2,3]]};
+function mainOK(c,s){ var m=MN.m&&MN.m[c]; if(!m) return false; var q=NEED[s];
+  return q[1].every(function(i){ return m[i][1]<=1&&m[i][0]*q[0]>0; }); }      // 缺 1 天以內才判斷
+function seaOf(c,r){ return $('mainOn').checked?r[10].filter(function(s){ return mainOK(c,s); }):r[10]; }
+function mainCell(c){ var m=MN.m&&MN.m[c]; if(!m) return '—';
+  return [1,2,3].map(function(i){ var x=m[i]; return x[1]>1?'<span class="mu">缺</span>':'<span class="'+cls(x[0])+'">'+Math.round(x[0]).toLocaleString('en-US')+(x[1]?'*':'')+'</span>'; }).join('／'); }
+function loadMain(){
+  return new Promise(function(res){
+    var rq; try{ rq=indexedDB.open('twlvBroker',2); }catch(e){ return res(null); }
+    rq.onupgradeneeded=function(){ var d=rq.result; ['kv','stk'].forEach(function(s){ if(!d.objectStoreNames.contains(s)) d.createObjectStore(s); }); };
+    rq.onerror=function(){ res(null); };
+    rq.onsuccess=function(){ var db=rq.result, tx=db.transaction('kv'), a=tx.objectStore('kv').get('meta'), b=tx.objectStore('kv').get('seamain');
+      tx.onerror=function(){ res(null); };
+      tx.oncomplete=function(){
+        var sum=a.result&&a.result.sum; if(!sum||!(sum.dates||[]).length) return res(null);
+        var days=sum.dates.slice(-20), key=days.map(function(d){ return d+':'+((sum.dayRows||{})[d]||0); }).join();
+        if(b.result&&b.result.key===key) return res(b.result);
+        $('mainNote').textContent='正在用你匯入的分點算主力，第一次約需一分鐘…';
+        var out={}, cur=db.transaction('stk').objectStore('stk').openCursor();
+        cur.onerror=function(){ res(null); };
+        cur.onsuccess=function(){ var k=cur.result;
+          if(!k){ var v={key:key,last:days[days.length-1],n:sum.dates.length,m:out};
+            try{ db.transaction('kv','readwrite').objectStore('kv').put(v,'seamain'); }catch(e){} return res(v); }
+          var bk=k.value.bk||{}, st=k.value.st||{};
+          out[k.key]=[1,5,10,20].map(function(n){ var s=0, miss=0, w=days.slice(-n);
+            w.forEach(function(d){ var R=bk[d];
+              if(R&&R.length) R.forEach(function(x){ var v=Array.isArray(x)?x[5]:x.net_lots; if(v!==''&&v!=null&&!isNaN(+v)) s+=+v; });
+              else if(!(st[d]&&/no_trade/.test(st[d].branch_missing_reason||''))) miss++;   // 來源註明當天沒成交＝0，其他沒資料＝缺
+              });
+            return [s,miss+Math.max(0,n-w.length)]; });
+          k.continue(); };
+      }; };
+  });
+}
 var S={d:null,sea:'all',flg:'',ind:'',sort:'code',dir:1,shown:150};
 function n2(x){ return x==null?'—':(+x).toFixed(2); }
 function pc(x){ return x==null?'—':(x>0?'+':'')+(+x).toFixed(2)+'%'; }
@@ -125,7 +164,8 @@ function rows(){
   var R=S.d.rows, q=$('q').value.trim(), out=[];
   Object.keys(R).forEach(function(c){ var r=R[c];
     if($('noetf').checked&&c.slice(0,2)==='00') return;
-    if(S.sea==='none'){ if(r[10].length) return; } else if(S.sea!=='all'&&r[10].indexOf(S.sea)<0) return;
+    var se=seaOf(c,r);
+    if(S.sea==='none'){ if(se.length) return; } else if(S.sea!=='all'&&se.indexOf(S.sea)<0) return;
     if(S.flg&&r[11].indexOf(S.flg)<0) return;
     if(S.ind&&r[13]!==S.ind) return;
     if(q&&c.indexOf(q)!==0&&String(r[0]).indexOf(q)<0) return;
@@ -136,19 +176,19 @@ function rows(){
 }
 function counts(){
   var c={all:0,none:0}, f={'':0}; SEA.forEach(function(s){ c[s[0]]=c[s[0]]||0; });
-  Object.keys(S.d.rows).forEach(function(k){ if($('noetf').checked&&k.slice(0,2)==='00') return; var r=S.d.rows[k]; if(S.ind&&r[13]!==S.ind) return; c.all++; if(!r[10].length) c.none++;
-    r[10].forEach(function(s){ c[s]++; }); r[11].forEach(function(x){ f[x]=(f[x]||0)+1; }); f['']++; });
+  Object.keys(S.d.rows).forEach(function(k){ if($('noetf').checked&&k.slice(0,2)==='00') return; var r=S.d.rows[k]; if(S.ind&&r[13]!==S.ind) return; var se=seaOf(k,r); c.all++; if(!se.length) c.none++;
+    se.forEach(function(s){ c[s]++; }); r[11].forEach(function(x){ f[x]=(f[x]||0)+1; }); f['']++; });
   $('sea').innerHTML=SEA.map(function(s){ return '<button data-s="'+s[0]+'"'+(S.sea===s[0]?' class="on"':'')+'>'+s[1]+'<span class="n">'+(c[s[0]]||0)+'</span></button>'; }).join('');
   $('flg').innerHTML=FLG.map(function(s){ return '<button data-f="'+s[0]+'"'+(S.flg===s[0]?' class="on"':'')+'>'+s[1]+(s[0]?'<span class="n">'+(f[s[0]]||0)+'</span>':'')+'</button>'; }).join('');
 }
 function table(){
-  var R=rows(), H=[['code','代號'],['name','名稱'],['close','收'],['chg','漲跌'],['sea','季節'],['s20','月斜'],['su','上軌斜'],['pos','位階'],['bw','帶寬'],['by','年線乖離'],['vr','量比'],['yl','殖利率'],['ind','產業'],['fl','旗標']];
+  var R=rows(), H=[['code','代號'],['name','名稱'],['close','收'],['chg','漲跌'],['sea','季節'],['s20','月斜'],['su','上軌斜'],['pos','位階'],['bw','帶寬'],['by','年線乖離'],['vr','量比'],['mn','主力 5／10／20'],['yl','殖利率'],['ind','產業'],['fl','旗標']];
   var h='<thead><tr>'+H.map(function(x){ return '<th data-k="'+x[0]+'"'+(x[0]==='name'||x[0]==='sea'||x[0]==='ind'||x[0]==='fl'?' class="l"':'')+'>'+x[1]+(S.sort===x[0]?(S.dir>0?' ▲':' ▼'):'')+'</th>'; }).join('')+'</tr></thead><tbody>';
   R.slice(0,S.shown).forEach(function(r){
     h+='<tr><td><a href="chips.html#'+r[0]+'">'+r[0]+'</a></td><td class="l">'+esc(r[1])+'</td><td class="num">'+n2(r[2])+'</td>'+
-      '<td class="num '+cls(r[3])+'">'+pc(r[3])+'</td><td class="l">'+r[11].map(function(s){ return '<span class="sea '+s+'">'+SNAME[s]+'</span>'; }).join('')+'</td>'+
+      '<td class="num '+cls(r[3])+'">'+pc(r[3])+'</td><td class="l">'+seaOf(r[0],S.d.rows[r[0]]).map(function(s){ return '<span class="sea '+s+'">'+SNAME[s]+'</span>'; }).join('')+'</td>'+
       '<td class="num '+cls(r[4])+'">'+n2(r[4])+'</td><td class="num '+cls(r[5])+'">'+n2(r[5])+'</td><td class="num">'+n2(r[7])+'</td>'+
-      '<td class="num">'+(r[8]==null?'—':(+r[8]).toFixed(1)+'%')+'</td><td class="num">'+(r[9]==null?'—':(+r[9]).toFixed(1)+'%')+'</td><td class="num">'+n2(r[10])+'</td>'+
+      '<td class="num">'+(r[8]==null?'—':(+r[8]).toFixed(1)+'%')+'</td><td class="num">'+(r[9]==null?'—':(+r[9]).toFixed(1)+'%')+'</td><td class="num">'+n2(r[10])+'</td><td class="num">'+mainCell(r[0])+'</td>'+
       '<td class="num">'+(r[13]==null?'—':(+r[13]).toFixed(1)+'%')+'</td><td class="l">'+esc(r[14]||'')+'</td>'+
       '<td class="l">'+r[12].map(function(x){ return '<span class="fl'+(x==='fallwarn'||x==='exit3'?' w':'')+'">'+FNAME[x]+'</span>'; }).join('')+'</td></tr>';
   });
@@ -172,17 +212,23 @@ function groups(){
 }
 function all(){ counts(); table(); }
 document.addEventListener('click',function(e){
-  var b=e.target.closest('button'); if(!b) { var th=e.target.closest('th[data-k]'); if(th&&th.dataset.k!=='sea'&&th.dataset.k!=='fl'){ var k=th.dataset.k; S.dir=S.sort===k?-S.dir:(k==='code'||k==='name'||k==='ind'?1:-1); S.sort=k; table(); } return; }
+  var b=e.target.closest('button'); if(!b) { var th=e.target.closest('th[data-k]'); if(th&&th.dataset.k!=='sea'&&th.dataset.k!=='fl'&&th.dataset.k!=='mn'){ var k=th.dataset.k; S.dir=S.sort===k?-S.dir:(k==='code'||k==='name'||k==='ind'?1:-1); S.sort=k; table(); } return; }
   if(b.dataset.s!=null){ S.sea=b.dataset.s; S.shown=150; all(); }
   else if(b.dataset.f!=null){ S.flg=b.dataset.f; S.shown=150; all(); }
   else if(b.id==='mb'){ S.shown+=150; table(); }
 });
 $('q').addEventListener('input',function(){ S.shown=150; table(); });
 $('noetf').addEventListener('change',all);
+$('mainOn').addEventListener('change',function(){ S.shown=150; all(); });
 $('ind').addEventListener('change',function(){ S.ind=this.value; S.shown=150; all(); });
 $('gt').addEventListener('click',function(e){ var a=e.target.closest('a[data-g]'); if(!a) return; e.preventDefault(); S.ind=a.dataset.g; $('ind').value=S.ind; S.sea='all'; S.flg=''; S.shown=150; all(); $('sea').scrollIntoView({behavior:'smooth',block:'center'}); });
 fetch('data/monitor.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
   S.d=d; $('meta').textContent='資料日 '+d.date+'　共 '+Object.keys(d.rows).length+' 檔'+(d.stale?'，今天沒交易 '+Object.keys(d.stale).length+' 檔不列':'')+(d.hasy?'':'（殖利率還沒抓到，春沒套這條）'); all(); groups(); strat();
+  loadMain().then(function(v){
+    if(!v){ $('mainNote').innerHTML='主力欄要先在<a href="chips.html">籌碼看板</a>匯入分點檔（只存在你的瀏覽器，不會上傳）。'; return; }
+    MN=v; $('mainOn').disabled=false; $('mainOn').checked=true;
+    $('mainNote').textContent='主力用你匯入的分點算，資料到 '+v.last.slice(0,4)+'-'+v.last.slice(4,6)+'-'+v.last.slice(6)+(v.last!==d.date.replace(/-/g,'')?'（價量是 '+d.date+'，兩邊差幾天，主力偏舊）':'')+'。單位張；* 是缺 1 天，缺 2 天以上不判斷。';
+    all(); });
 }).catch(function(){ $('meta').textContent='讀不到 data/monitor.json'; });
 })();
 </script>
