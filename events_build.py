@@ -5,7 +5,7 @@
 
 各類事件的日期與來源：
   注意、處置   data/disposal/events.json（disposal_fetch.py，官方 OpenAPI 每天累積）；處置標首日，另給起訖區間畫背景帶
-  除權息       歷史＝data/corporate_actions.csv（corporate.yml 建的官方事件表，目前到 2026-10-27）；
+  除權息       歷史＝data/corporate_actions.csv（corporate.yml 建的官方事件表，要手動跑，2026-12-22 補到當天）；
                往後＝官方「除權除息預告表」每天累積（上市 TWT48U_ALL、上櫃 tpex_exright_prepost）
   月營收       官方月營收彙總表（上市 t187ap05_L、上櫃 mopsfin_t187ap05_O）每天讀一次，
                **某公司某月營收第一次出現在表上的那個交易日**＝事件日（「本站首次看到」，不是公司申報時間）
@@ -185,11 +185,14 @@ def main():
 
     seen_x = set()
     ca = os.path.join("data", "corporate_actions.csv")
+    ca_last = ""                                        # 官方事件表建到哪天（不超過資料日），給頁面顯示
     if os.path.exists(ca):
         with open(ca, encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 d = r["effective_date"]
                 d = "%s-%s-%s" % (d[:4], d[4:6], d[6:8])
+                if d <= today:
+                    ca_last = max(ca_last, d)
                 if d < SINCE or r["type"] not in CA_KIND:
                     continue
                 txt = CA_KIND[r["type"]]
@@ -220,7 +223,7 @@ def main():
         ev[code].sort()
     os.makedirs(OUT_DIR, exist_ok=True)
     out = dict(updated=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M"), asof=today,
-               tracking=dict(attn=de.get("since") or "", disp=de.get("since") or "", exd="歷史到 2026-10-27；預告 " +
+               tracking=dict(attn=de.get("since") or "", disp=de.get("since") or "", exd="歷史到 %s；預告 " % (ca_last or "—") +
                              st["tracking"]["exd"] + " 起累積", rev=st["tracking"]["rev"], fin=st["tracking"]["fin"]),
                ev=ev, band=band)
     for path, obj in ((STATE, st), (OUT, out)):
