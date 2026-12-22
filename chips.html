@@ -169,7 +169,7 @@ table.rt th:first-child,table.rt td:first-child{text-align:left}
     <button class="btn" id="paneBtn" aria-haspopup="true">副圖 ▾</button>
     <div class="pop" id="panePop"></div>
   </div>
-  <button class="btn" id="impBtn">匯入分點資料</button>
+  <button class="btn" id="impBtn">更新分點</button>
   <input type="file" id="impFile" multiple accept=".csv" hidden>
 </header>
 
@@ -269,16 +269,18 @@ table.rt th:first-child,table.rt td:first-child{text-align:left}
     <section class="card sec">
       <h2>分點資料 <span class="badge">只存在這個瀏覽器，不會上傳</span></h2>
       <div id="impStat" class="note" style="margin-top:0"></div>
+      <div id="bsync" class="note"></div>
       <div class="imp" style="margin-top:8px">
-        <button class="btn" id="impBtn2">選擇檔案</button>
+        <button class="btn" id="impBtn2">手動選檔案</button>
         <button class="btn" id="clrBtn">清除</button>
       </div>
-      <div class="note">把 GPT 整理包解壓縮後，資料夾裡的 CSV 可以全選：看板讀 <code>branch_clean_*</code>、<code>broker_class</code>、<code>stock_status_*</code>，其他（<code>mainprofit</code> 損益排行、<code>branch_row_qc</code> 品質紀錄）自動略過。同一天重新匯入會整天取代。</div>
+      <div class="note">手動時：把 GPT 整理包解壓縮後，資料夾裡的 CSV 可以全選：看板讀 <code>branch_clean_*</code>、<code>broker_class</code>、<code>stock_status_*</code>，其他（<code>mainprofit</code> 損益排行、<code>branch_row_qc</code> 品質紀錄）自動略過。同一天重新匯入會整天取代。</div>
     </section>
   </aside>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="branchsync.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1478,9 +1480,10 @@ function onFiles(files){
   }
   step();
 }
-$('impBtn').onclick=$('impBtn2').onclick=function(){ $('impFile').click(); };
+$('impBtn2').onclick=function(){ $('impFile').click(); };
+$('impBtn').onclick=function(){ if(!BranchSync.run()) $('impFile').click(); };   // 電腦版 Chrome／Edge 走資料夾，其他走手動選檔
 $('impFile').onchange=function(){ if(this.files&&this.files.length) onFiles(this.files); this.value=''; };
-$('clrBtn').onclick=function(){ idbClear().then(function(){ S.bk={}; S.cls={}; S.status={}; S.mpRows=0; S.sum=null; S.track=[]; impStat(); renderTrack(); buildChart(); renderSide(); }); };
+$('clrBtn').onclick=function(){ idbClear().then(function(){ location.reload(); }); };   // 連資料夾的連結也一起清掉
 
 /* ---------- 切換 ---------- */
 function bindSeg(id,attr,fn){
@@ -1532,6 +1535,10 @@ Promise.all([loadNames(),loadShares(),migrate()]).then(function(r){
   if(meta){ S.cls=meta.cls||{}; S.mpRows=meta.mpRows||0; S.sum=meta.sum||null; }
   impStat();
   open((location.hash||'').slice(1)||'1101');
+  // 12-22：連結過資料夾就自動讀新分點；讀完重新載入目前這檔
+  BranchSync.start('bsync',function(){ idbGet('meta').then(function(m){ if(m){ S.cls=m.cls||{}; S.sum=m.sum||null; }
+    return loadBk(S.code); }).then(function(){ impStat(); var bk=S.bk[S.code], ds=bk?Object.keys(bk).sort():[]; if(ds.length&&!bk[S.sel]) S.sel=ds[ds.length-1];
+    fillData(); renderSide(); renderTrack(); drawBand(); renderRange(); }); });
 });
 })();
 </script>

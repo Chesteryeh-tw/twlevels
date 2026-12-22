@@ -41,6 +41,8 @@ td a,.st a{color:var(--accent);text-decoration:none}
 .fl{font-size:12px;color:var(--muted);margin-left:4px}
 .fl.w{color:var(--mid)}
 .more{margin-top:8px;text-align:center}
+#bsync .btn{border:1px solid var(--accent);background:var(--surface2);color:var(--text);border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+#bsync .ok{color:var(--sup)} #bsync .bad{color:var(--res)}
 .more button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
 .st .cond{font-size:12.5px;color:var(--muted);margin:0 0 8px}
@@ -70,6 +72,7 @@ td a,.st a{color:var(--accent);text-decoration:none}
       <select class="s" id="ind" aria-label="產業"></select>
       <input class="s" id="q" placeholder="代號或名稱">
     </div>
+    <p id="bsync" style="margin:0 0 4px;font-size:12.5px"></p>
     <p class="mu" id="mainNote" style="margin:0 0 8px;font-size:12.5px"></p>
     <div class="tw"><table id="tb"></table></div>
     <div class="more" id="more"></div>
@@ -104,6 +107,7 @@ td a,.st a{color:var(--accent);text-decoration:none}
   </section>
 </div>
 <script src="site.js"></script>
+<script src="branchsync.js"></script>
 <script>
 (function(){
 var $=function(i){ return document.getElementById(i); };
@@ -224,11 +228,12 @@ $('ind').addEventListener('change',function(){ S.ind=this.value; S.shown=150; al
 $('gt').addEventListener('click',function(e){ var a=e.target.closest('a[data-g]'); if(!a) return; e.preventDefault(); S.ind=a.dataset.g; $('ind').value=S.ind; S.sea='all'; S.flg=''; S.shown=150; all(); $('sea').scrollIntoView({behavior:'smooth',block:'center'}); });
 fetch('data/monitor.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
   S.d=d; $('meta').textContent='資料日 '+d.date+'　共 '+Object.keys(d.rows).length+' 檔'+(d.stale?'，今天沒交易 '+Object.keys(d.stale).length+' 檔不列':'')+(d.hasy?'':'（殖利率還沒抓到，春沒套這條）'); all(); groups(); strat();
-  loadMain().then(function(v){
-    if(!v){ $('mainNote').innerHTML='主力欄要先在<a href="chips.html">籌碼看板</a>匯入分點檔（只存在你的瀏覽器，不會上傳）。'; return; }
+  function showMain(){ return loadMain().then(function(v){
+    if(!v){ $('mainNote').textContent='連結分點資料夾後，這裡會多出主力 5／10／20 日，季節也會套主力條件。'; return; }
     MN=v; $('mainOn').disabled=false; $('mainOn').checked=true;
     $('mainNote').textContent='主力用你匯入的分點算，資料到 '+v.last.slice(0,4)+'-'+v.last.slice(4,6)+'-'+v.last.slice(6)+(v.last!==d.date.replace(/-/g,'')?'（價量是 '+d.date+'，兩邊差幾天，主力偏舊）':'')+'。單位張；* 是缺 1 天，缺 2 天以上不判斷。';
-    all(); });
+    all(); }); }
+  showMain().then(function(){ BranchSync.start('bsync',showMain); });
 }).catch(function(){ $('meta').textContent='讀不到 data/monitor.json'; });
 })();
 </script>
