@@ -1,5 +1,6 @@
 # chip date,fgn,inv,dlrSelf,dlrHedge,mgn,shrt
 20261222,18,0,0,0,,
+20261223,-11,0,0,0,,
 # tdcc date,big,small,holders
 20261113,100.00,0.00,1
 20261120,66.42,3.00,51
@@ -10,3 +11,4 @@
 # qfii date,ratio,held
 20261221,0,0
 20261222,27.26,8355
+20261223,27.23,8344
