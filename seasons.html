@@ -24,6 +24,9 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .seg button .n{font-family:var(--mono);font-size:12px;margin-left:4px;opacity:.8}
+#snote{font-size:12.5px;margin:0 0 8px} #iv{font-size:12.5px;color:var(--muted);margin-top:6px} #iv div{margin-top:2px} #iv b{color:var(--text);font-weight:500}
+.wn{font-size:12px;color:var(--mid);margin-left:4px}
+select.s#fwN{width:auto}
 select.s,input.s{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);padding:6px 9px;font:inherit;font-size:13px;width:150px}
 label.ck{font-size:13px;color:var(--muted);display:inline-flex;gap:4px;align-items:center}
 .tw{overflow-x:auto}
@@ -79,6 +82,7 @@ td a,.st a{color:var(--accent);text-decoration:none}
     <div class="rd" id="rd"></div>
     <div id="kc"></div>
     <div class="lg" id="lg"></div>
+    <div id="iv"></div>
   </section>
 
   <section class="card">
@@ -88,11 +92,14 @@ td a,.st a{color:var(--accent);text-decoration:none}
     </div>
     <div class="bar">
       <div class="seg" id="flg"></div>
+      <select class="s" id="fwN" aria-label="入秋算法" title="波段新高用幾天算">
+        <option value="fw60">入秋：60 日新高起算</option><option value="fw20">入秋：20 日新高起算</option><option value="fallwarn">入秋：原本（20 天內跌破 2 次）</option></select>
       <label class="ck"><input type="checkbox" id="noetf" checked> 不含 ETF</label>
       <label id="mainL" title="講義條件：春、夏 5／10／20 日主力都 > 0；秋、冬都 < 0；立夏再加 1 日"><input type="checkbox" id="mainOn" disabled> 加主力條件</label>
       <select class="s" id="ind" aria-label="產業"></select>
       <input class="s" id="q" placeholder="代號或名稱">
     </div>
+    <p id="snote" class="mu"></p>
     <p id="bsync" style="margin:0 0 4px;font-size:12.5px"></p>
     <p class="mu" id="mainNote" style="margin:0 0 8px;font-size:12.5px"></p>
     <div class="tw"><table id="tb"></table></div>
@@ -103,10 +110,13 @@ td a,.st a{color:var(--accent);text-decoration:none}
       <b>盛夏</b> 月斜 &gt; 0.5 且上軌斜 &gt; 1；<b>秋</b> 月斜 −1～0 且年線乖離 &gt; 30%；<b>冬</b> 月斜、上軌斜、下軌斜都 &lt; −0.5。
       五季不互斥，可能同時符合兩季，也可能都不符合。<br>
       講義另要求主力 5／10／20 日籌碼（春、盛夏 &gt; 0；秋、冬 &lt; 0），立夏再加 1 日。主力＝前 15 大買超加前 15 大賣超分點的淨張數，用你在籌碼看板匯入的分點、<b>在你的瀏覽器裡算</b>，不會上傳；沒匯入就只套價量條件。
-      講義只寫「斜率」「帶寬」的數字，沒寫算法，這裡用同一位老師其他課程的算法（斜率＝今 ÷ 昨 − 1，帶寬＝上軌 ÷ 下軌 − 1）。
+      講義只寫「斜率」「帶寬」的數字，沒寫算法，這裡用同一位老師其他課程的算法（斜率＝今 ÷ 昨 − 1，帶寬＝上軌 ÷ 下軌 − 1），已用課程影片 2026-01-30 的選股畫面三檔核對過。
+      斜率、布林、年線乖離、跌破月線都用<b>還原權息價</b>算，避免除息日被當成下跌；K 線圖仍畫原始價格。
       殖利率、產業別是證交所、櫃買的官方資料。今天沒成交、停牌的股票不列。<br>
-      <b>入秋警訊</b>＝近 20 天收盤跌破月線 ≥ 2 次、月線或季線下彎，而且還在高檔（年線乖離 &gt; 10%，Claude 加的前提）；<b>紀律退出</b>＝今天是跌破月線第 3 天還沒站回；
-      <b>空頭排列</b>＝收 &lt; 10MA &lt; 20MA &lt; 60MA；<b>量窒息</b>＝量 &lt; 前 20 天均量 × 0.8。<br>
+      <b>入秋警訊</b>＝創波段新高後，收盤跌破月線兩次、月線走平或下彎，而且還在高檔（年線乖離 &gt; 10%，Claude 加的前提）；<b>再創新高就歸零</b>。波段新高可選 60 日或 20 日，也可切回原本的算法（近 20 天內跌破 ≥ 2 次，不歸零）；<b>紀律退出</b>＝今天是跌破月線第 3 天還沒站回；
+      <b>空頭排列</b>＝收 &lt; 10MA &lt; 20MA &lt; 60MA；<b>量窒息</b>＝量 &lt; 前 20 天均量 × 0.8；<b>無量下跌</b>＝月線下、5 天跌 3% 以上而且量縮（課程：不要接刀）；
+      <b>無量假跌破</b>＝1～3 天前收破前 20 天低點、那天量縮，今天收回；<b>20 天沒破底</b>＝進過冬天、低點已 20 天沒再破、月線不再下彎、量回溫；<b>極端乖離</b>＝年線乖離 ≥ 200%。<br>
+      <b>春的提醒</b>（只標示，不剔除）：殖利率 &gt; 15% 可能是一次性配息、營建股、股價淨值比 &gt; 3、近 5 年有年份沒配息、近 5 年配息最多是最少的 3 倍以上（最後兩個門檻是 Claude 訂的）。<br>
       全部都還沒回測：長樣本裡「立夏」很像往上帶量開布林首日（隔天追是反指標），「盛夏」接近貼上軌強勢走（目前唯一賺錢的一條）。
       <br>圖表元件：<a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™
     </div></details>
@@ -136,8 +146,18 @@ td a,.st a{color:var(--accent);text-decoration:none}
 var $=function(i){ return document.getElementById(i); };
 var SEA=[['all','全部'],['spring','春'],['early','立夏'],['summer','盛夏'],['autumn','秋'],['winter','冬'],['none','未定']];
 var SNAME={spring:'春',early:'立夏',summer:'盛夏',autumn:'秋',winter:'冬'};
-var FLG=[['','不限'],['fallwarn','入秋警訊'],['exit3','紀律退出'],['bear','空頭排列'],['quiet','量窒息']];
-var FNAME={fallwarn:'入秋警訊',exit3:'紀律退出',bear:'空頭排列',quiet:'量窒息'};
+var FLG=[['','不限'],['FW','入秋警訊'],['exit3','紀律退出'],['hot','極端乖離'],['bear','空頭排列'],['nobid','無量下跌'],['base20','20 天沒破底'],['fake','無量假跌破'],['quiet','量窒息'],['WN','春的提醒']];
+var FNAME={FW:'入秋警訊',exit3:'紀律退出',hot:'極端乖離',bear:'空頭排列',nobid:'無量下跌',base20:'20 天沒破底',fake:'無量假跌破',quiet:'量窒息'};
+var WNAME={hy:'殖利率>15%',con:'營建',pb:'淨值比>3',div0:'有年份沒配息',divv:'配息忽高忽低'}, WARNF={FW:1,exit3:1,hot:1,nobid:1};
+var SNOTE={early:['anti','反指標','幾乎就是「往上帶量開布林」：1,356 天回測，隔天開盤追會穩定小賠。加上主力條件能不能救回來，還沒測。'],
+  summer:['unv','未驗證','接近「貼上軌強勢走」（目前唯一通過回測的一條），但條件不完全一樣，還沒單獨測。'],
+  spring:['unv','未驗證','課程當存股、打底用。黃字是提醒：先確認配息是不是一次性、忽高忽低。'],
+  autumn:['unv','未驗證','課程：停止逢低買進。條件較嚴，常常檔數很少，搭配「入秋警訊」一起看。'],
+  winter:['unv','未驗證','課程：空頭離場；下跌沒量不要接刀。']};
+var fwKey='fw60'; try{ var _f=localStorage.getItem('twlv_fw'); if(_f==='fw20'||_f==='fallwarn') fwKey=_f; }catch(e){}
+function flagsOf(r){ var o=[]; r[11].forEach(function(x){ if(x===fwKey) o.unshift('FW'); else if(FNAME[x]) o.push(x); }); return o; }      // 三種入秋算法只顯示選到的那種
+function warnsOf(r,se){ return se.indexOf('spring')>=0?(r[16]||[]):[]; }
+function flHTML(r,se){ return flagsOf(r).map(function(x){ return '<span class="fl'+(WARNF[x]?' w':'')+'">'+FNAME[x]+'</span>'; }).join('')+warnsOf(r,se).map(function(x){ return '<span class="wn">⚠ '+WNAME[x]+'</span>'; }).join(''); }
 var STRAT=[
   ['bigrun','飆股前置','long','近 60 天漲過 20% 以上、站在上升的季線上，量縮（近 5 天均量 < 20 天均量 7 成），收在關鍵支撐價區內或上方 2%。等帶量突破才算表態，跌破價區停損。'],
   ['firstPB','創高後第一次回檔到上升月線','long','近 20 天創 60 天新高，月線向上，今天最低碰到月線（1% 內）、收在月線上，而且是創高後第一次碰。第二次回檔不算。'],
@@ -193,7 +213,7 @@ function rows(){
     if($('noetf').checked&&c.slice(0,2)==='00') return;
     var se=seaOf(c,r);
     if(S.sea==='none'){ if(se.length) return; } else if(S.sea!=='all'&&se.indexOf(S.sea)<0) return;
-    if(S.flg&&r[11].indexOf(S.flg)<0) return;
+    if(S.flg==='WN'){ if(!warnsOf(r,se).length) return; } else if(S.flg&&flagsOf(r).indexOf(S.flg)<0) return;
     if(S.ind&&r[13]!==S.ind) return;
     if(q&&c.indexOf(q)!==0&&String(r[0]).indexOf(q)<0) return;
     out.push([c].concat(r)); });
@@ -204,7 +224,8 @@ function rows(){
 function counts(){
   var c={all:0,none:0}, f={'':0}; SEA.forEach(function(s){ c[s[0]]=c[s[0]]||0; });
   Object.keys(S.d.rows).forEach(function(k){ if($('noetf').checked&&k.slice(0,2)==='00') return; var r=S.d.rows[k]; if(S.ind&&r[13]!==S.ind) return; var se=seaOf(k,r); c.all++; if(!se.length) c.none++;
-    se.forEach(function(s){ c[s]++; }); r[11].forEach(function(x){ f[x]=(f[x]||0)+1; }); f['']++; });
+    se.forEach(function(s){ c[s]++; }); flagsOf(r).forEach(function(x){ f[x]=(f[x]||0)+1; }); if(warnsOf(r,se).length) f.WN=(f.WN||0)+1; });
+  var sn=SNOTE[S.sea]; $('snote').innerHTML=sn?'<span class="tag '+sn[0]+'">'+sn[1]+'</span> '+sn[2]:''; $('snote').hidden=!sn;
   $('sea').innerHTML=SEA.map(function(s){ return '<button data-s="'+s[0]+'"'+(S.sea===s[0]?' class="on"':'')+'>'+s[1]+'<span class="n">'+(c[s[0]]||0)+'</span></button>'; }).join('');
   $('flg').innerHTML=FLG.map(function(s){ return '<button data-f="'+s[0]+'"'+(S.flg===s[0]?' class="on"':'')+'>'+s[1]+(s[0]?'<span class="n">'+(f[s[0]]||0)+'</span>':'')+'</button>'; }).join('');
 }
@@ -217,7 +238,7 @@ function table(){
       '<td class="num '+cls(r[4])+'">'+n2(r[4])+'</td><td class="num '+cls(r[5])+'">'+n2(r[5])+'</td><td class="num">'+n2(r[7])+'</td>'+
       '<td class="num">'+(r[8]==null?'—':(+r[8]).toFixed(1)+'%')+'</td><td class="num">'+(r[9]==null?'—':(+r[9]).toFixed(1)+'%')+'</td><td class="num">'+n2(r[10])+'</td><td class="num">'+mainCell(r[0])+'</td>'+
       '<td class="num">'+(r[13]==null?'—':(+r[13]).toFixed(1)+'%')+'</td><td class="l">'+esc(r[14]||'')+'</td>'+
-      '<td class="l">'+r[12].map(function(x){ return '<span class="fl'+(x==='fallwarn'||x==='exit3'?' w':'')+'">'+FNAME[x]+'</span>'; }).join('')+'</td></tr>';
+      '<td class="l">'+flHTML(S.d.rows[r[0]],seaOf(r[0],S.d.rows[r[0]]))+'</td></tr>';
   });
   $('tb').innerHTML=h+'</tbody>';
   $('more').innerHTML=R.length>S.shown?'<button id="mb">再顯示 150 檔（共 '+R.length+' 檔）</button>':(R.length?'<span class="mu" style="font-size:12px">共 '+R.length+' 檔</span>':'<span class="mu">沒有符合的股票</span>');
@@ -239,12 +260,13 @@ function groups(){
 }
 function all(){ counts(); table(); }
 /* ---------- 走勢圖（12-22）：K 線、月季年線、布林、關鍵價位、每天的季節、量；匯入過分點的再加主力 ---------- */
-var CH={code:'',chart:null,days:126,kl:null,list:[],tok:0,R:null};
+var CH={code:'',chart:null,days:126,kl:null,adj:null,ev:null,list:[],tok:0,R:null};
 var SCOL={early:'--c3',summer:'--res',autumn:'--mid',winter:'--c1',spring:'--sup'};
 function cv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 function ma(a,n){ var s=0; return a.map(function(x,i){ s+=x; if(i>=n) s-=a[i-n]; return i>=n-1?s/n:null; }); }
-function calc(R){                                         // 定義同 monitor.py；季節只看價量（不含主力、殖利率）
-  var C=R.map(function(r){ return r.c; }), K={m20:ma(C,20),m60:ma(C,60),m240:ma(C,240),up:[],lo:[],pos:[],sl:[],sea:[]};
+function calc(R,F){                                       // 定義同 monitor.py；季節只看價量（不含主力、殖利率）；F＝除權息因子 [[日期,因子]..]
+  var cum=[], q=0, mul=1; R.forEach(function(r){ var d=r.t.replace(/-/g,''); while(F&&q<F.length&&F[q][0]<=d){ mul*=F[q][1]; q++; } cum.push(mul); });
+  var C=R.map(function(r,i){ return r.c*cum[i]; }), K={m20:ma(C,20),m60:ma(C,60),m240:ma(C,240),up:[],lo:[],pos:[],sl:[],sea:[]};
   C.forEach(function(c,i){ var m=K.m20[i]; if(m==null){ K.up.push(null); K.lo.push(null); K.pos.push(null); K.sl.push(null); K.sea.push([]); return; }
     var v=0; for(var j=i-19;j<=i;j++) v+=(C[j]-m)*(C[j]-m); var sd=Math.sqrt(v/20), U=m+2*sd, L=m-2*sd; K.up.push(U); K.lo.push(L); K.pos.push(sd?(c-m)/sd*5:null);
     var p=K.m20[i-1], g=function(a,b){ return b>0?(a/b-1)*100:null; }, s=p==null?null:g(m,p), su=p==null?null:g(U,K.up[i-1]), sl=p==null?null:g(L,K.lo[i-1]),
@@ -256,6 +278,10 @@ function calc(R){                                         // 定義同 monitor.p
       if(s<-0.5&&su<-0.5&&sl!=null&&sl<-0.5) o.push('winter');
       if(s>=-1&&s<=1&&bw!=null&&bw<10) o.push('spring'); }
     K.sea.push(o); });
+  K.cum=cum; K.N=fwKey==='fw20'?20:60; K.hi=null; K.brk=[];                       // 波段：N 日新高歸零，收盤跌破月線加 1
+  for(var i=K.N;i<R.length;i++){ var mx=0; for(var j=i-K.N;j<i;j++) mx=Math.max(mx,R[j].h*cum[j]);
+    if(R[i].h*cum[i]>=mx*(1-1e-5)){ K.hi=i; K.brk=[]; } else if(K.hi!=null&&K.m20[i-1]!=null&&C[i-1]>=K.m20[i-1]*(1-1e-5)&&C[i]<K.m20[i]*(1-1e-5)) K.brk.push(i); }
+  ['m20','m60','m240','up','lo'].forEach(function(k){ K[k]=K[k].map(function(x,i){ return x==null?null:x/cum[i]; }); });   // 換回當天的原始價格基準再畫
   return K; }
 function mainDaily(c){ if(!MN.m) return Promise.resolve(null); return new Promise(function(res){ var q=indexedDB.open('twlvBroker',2); q.onerror=function(){ res(null); };
   q.onsuccess=function(){ var g=q.result.transaction('stk').objectStore('stk').get(c); g.onerror=function(){ res(null); };
@@ -267,22 +293,24 @@ function openC(c,scroll){
   c=String(c).toUpperCase(); if(!/^[0-9A-Z]{4,6}$/.test(c)) return;
   CH.code=c; var tok=++CH.tok, r=S.d.rows[c]; history.replaceState(null,'','#'+c);
   $('cc').hidden=false; $('ct').textContent=c+' '+((r&&r[0])||(S.d.stale&&S.d.stale[c]&&S.d.stale[c][0])||'');
-  $('cs').innerHTML=r?seaOf(c,r).map(function(s){ return '<span class="sea '+s+'">'+SNAME[s]+'</span>'; }).join('')+r[11].map(function(x){ return '<span class="fl'+(x==='fallwarn'||x==='exit3'?' w':'')+'">'+FNAME[x]+'</span>'; }).join(''):'<span class="mu">今天沒交易</span>';
+  $('cs').innerHTML=r?seaOf(c,r).map(function(s){ return '<span class="sea '+s+'">'+SNAME[s]+'</span>'; }).join('')+flHTML(r,seaOf(c,r)):'<span class="mu">今天沒交易</span>';
   $('l1').href='chips.html#'+c; $('l2').href='bias.html#'+c; $('rd').textContent='讀取中…';
   var i=CH.list.indexOf(c); $('pv').disabled=i<=0; $('nx').disabled=i<0||i>=CH.list.length-1;
   document.querySelectorAll('#tb tr[data-c]').forEach(function(t){ t.classList.toggle('cur',t.dataset.c===c); });
   if(scroll) $('cc').scrollIntoView({behavior:'smooth',block:'start'});
   Promise.all([fetch('data/stock/'+c+'.txt?t='+S.d.date).then(function(x){ if(!x.ok) throw 0; return x.text(); }),
-    CH.kl||fetch('data/keylevels.json?t='+S.d.date).then(function(x){ return x.json(); }).catch(function(){ return {kl:{}}; }), mainDaily(c)]).then(function(v){
-    if(tok!==CH.tok) return; CH.kl=v[1];
+    CH.kl||fetch('data/keylevels.json?t='+S.d.date).then(function(x){ return x.json(); }).catch(function(){ return {kl:{}}; }), mainDaily(c),
+    CH.adj||fetch('data/adj.json?t='+S.d.date).then(function(x){ return x.json(); }).catch(function(){ return {f:{},skip:[]}; }),
+    CH.ev||fetch('data/events/events.json?t='+S.d.date).then(function(x){ return x.json(); }).catch(function(){ return {ev:{}}; })]).then(function(v){
+    if(tok!==CH.tok) return; CH.kl=v[1]; CH.adj=v[3]; CH.ev=v[4];
     var R=v[0].split(/\r?\n/).filter(function(l){ return /^\d{8},/.test(l); }).map(function(l){ var p=l.split(','); return {t:p[0].slice(0,4)+'-'+p[0].slice(4,6)+'-'+p[0].slice(6),o:+p[1],h:+p[2],l:+p[3],c:+p[4],v:+p[5]}; }).filter(function(x){ return x.c>0&&x.o>0; });
     draw(c,R,v[2]);
-  }).catch(function(){ if(tok===CH.tok){ if(CH.chart){ CH.chart.remove(); CH.chart=null; } $('rd').textContent='讀不到這檔的日線'; $('lg').innerHTML=''; } });
+  }).catch(function(){ if(tok===CH.tok){ if(CH.chart){ CH.chart.remove(); CH.chart=null; } $('rd').textContent='讀不到這檔的日線'; $('lg').innerHTML=''; $('iv').innerHTML=''; } });
 }
 function draw(c,R,M){
   var LC=window.LightweightCharts; if(CH.chart){ CH.chart.remove(); CH.chart=null; }
   if(!LC){ $('rd').textContent='圖表元件沒有載入（網路問題），重新整理再試。'; return; }
-  var K=calc(R), up=cv('--res'), dn=cv('--sup'), ln=cv('--line2'); CH.R=R;
+  var K=calc(R,CH.adj.f[c]), up=cv('--res'), dn=cv('--sup'), ln=cv('--line2'); CH.R=R;
   var ch=CH.chart=LC.createChart($('kc'),{autoSize:true,layout:{background:{type:'solid',color:'transparent'},textColor:cv('--muted'),attributionLogo:false,panes:{separatorColor:cv('--line')}},
     grid:{vertLines:{color:ln},horzLines:{color:ln}},rightPriceScale:{borderColor:cv('--line')},crosshair:{mode:0},localization:{locale:'zh-TW',dateFormat:'yyyy-MM-dd'},
     timeScale:{borderColor:cv('--line'),minBarSpacing:1,tickMarkFormatter:function(t,ty){ var s=typeof t==='string'?t:(t.year+'-'+String(t.month).padStart(2,'0')+'-'+String(t.day).padStart(2,'0')); return ty===0?s.slice(0,4):ty===1?(+s.slice(5,7))+'月':String(+s.slice(8,10)); }}});
@@ -301,13 +329,25 @@ function draw(c,R,M){
   if(hasM){ var mm=ch.addSeries(LC.HistogramSeries,{priceLineVisible:false,lastValueVisible:false,base:0,priceFormat:{type:'custom',minMove:1,formatter:function(v){ return Math.round(v).toLocaleString('en-US'); }}},1);
     mm.setData(R.map(function(r){ var x=M[r.t]; return x==null?{time:r.t}:{time:r.t,value:x,color:x>=0?up:dn}; })); var P=ch.panes(); P[0].setStretchFactor(4); P[1].setStretchFactor(1); }
   var at={}; R.forEach(function(r,i){ at[r.t]=i; });
-  function read(i){ var r=R[i], p=i?R[i-1].c:null, g=p?(r.c/p-1)*100:null, x=function(a,b){ return '<span>'+a+' <b>'+b+'</b></span>'; };
+  var E=((CH.ev.ev||{})[c]||[]), mk=[], mt=cv('--muted');
+  E.forEach(function(e){ if(at[e[0]]==null) return; if(e[1]==='ins') mk.push({time:e[0],position:'aboveBar',shape:'circle',size:0.5,color:cv('--ev-ins'),text:'申讓'});
+    else if(e[1]==='disp') mk.push({time:e[0],position:'belowBar',shape:'circle',size:0.5,color:cv('--ev-disp'),text:'處置'}); });
+  if(K.hi!=null) mk.push({time:R[K.hi].t,position:'aboveBar',shape:'arrowDown',size:0.6,color:mt,text:K.N+' 日高'});
+  K.brk.slice(0,3).forEach(function(i,n){ mk.push({time:R[i].t,position:'belowBar',shape:'arrowUp',size:0.6,color:n?cv('--mid'):mt,text:'破'+(n+1)}); });
+  mk.sort(function(a,b){ return a.time<b.time?-1:a.time>b.time?1:0; }); if(LC.createSeriesMarkers) LC.createSeriesMarkers(k,mk);
+  var rw=S.d.rows[c], iv=[];
+  if(K.hi!=null) iv.push('<b>波段</b>　'+K.N+' 日新高在 '+R[K.hi].t+'（'+R[K.hi].h+'），之後收盤跌破月線 <b>'+K.brk.length+'</b> 次'+(K.brk.length?'（'+K.brk.slice(-3).map(function(i){ return R[i].t.slice(5); }).join('、')+'）':'')+'。再創新高就歸零。');
+  if(rw&&rw[17]&&rw[17].length){ iv.push('<b>近 5 年配息</b>　'+rw[17].map(function(x){ return x==null?'有配（含配股）':x; }).join(' → ')+' 元（舊到新，每格 365 天）'); }
+  E.filter(function(e){ return e[1]==='ins'; }).slice(-3).forEach(function(e){ iv.push('<b style="color:var(--ev-ins)">'+esc(e[2])+'</b>　'+e[0]+' 申報'); });
+  if((CH.adj.skip||[]).indexOf(c)>=0) iv.push('最近一次除權沒有配股率資料，這檔暫時沒還原。');
+  $('iv').innerHTML=iv.map(function(x){ return '<div>'+x+'</div>'; }).join('');
+  function read(i){ var r=R[i], p=i?R[i-1].c*K.cum[i-1]/K.cum[i]:null, g=p?(r.c/p-1)*100:null, x=function(a,b){ return '<span>'+a+' <b>'+b+'</b></span>'; };
     $('rd').innerHTML='<span><b>'+r.t+'</b></span>'+x('開',r.o)+x('高',r.h)+x('低',r.l)+x('收',r.c)+'<span class="num '+cls(g)+'">'+pc(g)+'</span>'+x('量',r.v.toLocaleString('en-US'))+x('月斜',n2(K.sl[i]))+x('位階',n2(K.pos[i]))+
       (hasM?x('主力',M[r.t]==null?'—':Math.round(M[r.t]).toLocaleString('en-US')):'')+'<span>'+(K.sea[i].map(function(s){ return '<span class="sea '+s+'">'+SNAME[s]+'</span>'; }).join('')||'季節未定')+'</span>'; }
   read(R.length-1);
   ch.subscribeCrosshairMove(function(e){ var t=e.time; if(t&&typeof t!=='string') t=t.year+'-'+String(t.month).padStart(2,'0')+'-'+String(t.day).padStart(2,'0'); read(t&&at[t]!=null?at[t]:R.length-1); });
   var L=function(c2,t,q){ return '<span><i'+(q?' class="q"':'')+' style="background:var('+c2+')"></i>'+t+'</span>'; };
-  $('lg').innerHTML=L('--mid','月線')+L('--c5','季線')+L('--c4','年線')+L('--muted','布林上下軌')+Z.filter(function(z,i){ return Z.findIndex(function(q){ return q[3]===z[3]; })===i; }).map(function(z){ return '<span>｜'+(z[3]==='R'?'<span class="up">關鍵壓力':'<span class="dn">關鍵支撐')+' <span class="num">'+z[0]+(z[1]!==z[0]?'～'+z[1]:'')+'</span></span>（碰 '+z[2]+' 天）</span>'; }).join('')+'<span>｜色條＝當天的季節（只看價量）：</span>'+['spring','early','summer','autumn','winter'].map(function(s){ return L(SCOL[s],SNAME[s],1); }).join('')+(hasM?'<span>｜最下面：主力買賣超（張）</span>':'');
+  $('lg').innerHTML=L('--mid','月線')+L('--c5','季線')+L('--c4','年線')+L('--muted','布林上下軌')+(CH.adj.f[c]?'<span class="mu">（已還原權息，除權息日會跟著價格跳一下）</span>':'')+Z.filter(function(z,i){ return Z.findIndex(function(q){ return q[3]===z[3]; })===i; }).map(function(z){ return '<span>｜'+(z[3]==='R'?'<span class="up">關鍵壓力':'<span class="dn">關鍵支撐')+' <span class="num">'+z[0]+(z[1]!==z[0]?'～'+z[1]:'')+'</span></span>（碰 '+z[2]+' 天）</span>'; }).join('')+'<span>｜色條＝當天的季節（只看價量）：</span>'+['spring','early','summer','autumn','winter'].map(function(s){ return L(SCOL[s],SNAME[s],1); }).join('')+(hasM?'<span>｜最下面：主力買賣超（張）</span>':'');
   range();
 }
 $('pv').onclick=function(){ var i=CH.list.indexOf(CH.code); if(i>0) openC(CH.list[i-1]); };
@@ -330,6 +370,8 @@ document.addEventListener('click',function(e){
 });
 $('q').addEventListener('input',function(){ S.shown=150; table(); });
 $('noetf').addEventListener('change',all);
+$('fwN').value=fwKey;
+$('fwN').addEventListener('change',function(){ fwKey=this.value; try{ localStorage.setItem('twlv_fw',fwKey); }catch(e){} S.shown=150; all(); if(CH.code) openC(CH.code); });
 $('mainOn').addEventListener('change',function(){ S.shown=150; all(); });
 $('ind').addEventListener('change',function(){ S.ind=this.value; S.shown=150; all(); });
 $('gt').addEventListener('click',function(e){ var a=e.target.closest('a[data-g]'); if(!a) return; e.preventDefault(); S.ind=a.dataset.g; $('ind').value=S.ind; S.sea='all'; S.flg=''; S.shown=150; all(); $('sea').scrollIntoView({behavior:'smooth',block:'center'}); });

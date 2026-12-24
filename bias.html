@@ -78,6 +78,7 @@ details ul{padding-left:18px;margin:4px 0}
   .top{padding:8px 10px}
   #chart{height:380px}
 }
+.warnt{color:var(--mid)}
 </style>
 </head>
 <body>
@@ -128,7 +129,7 @@ details ul{padding-left:18px;margin:4px 0}
     <details class="info"><summary>欄位怎麼看</summary><div>
       全市場正在處置中的股票（官方公告；出關日以公告為準，12-18 起可能提前終止）。<b>剩天</b>＝明天起到出關日的交易日數；
       <b>累幅</b>＝現價比進處置前一天收盤；<b>處置後跌 10%／20%</b> 用同一個基準。<b>浪子回頭</b>＝處置中、月線向上（單日斜率 &gt; 0）、位階 ≤ 5，
-      另標 ≤ 3（處置神器的兩種寫法）；<b>月線</b>欄把單日斜率分四級：≥ 1% 強、0.4～1% 陡、0～0.4% 走平、≤ 0 下彎。課程說走平的不是月線買點、要看下軌；正式門檻還沒定，所以走平的先照列。回測要等處置策略事先登記後再跑。
+      另標 ≤ 3（處置神器的兩種寫法）；<b>未低頭</b>＝處置滿 2 天，收盤最低也沒比基準價低 5%（課程：處置期沒回檔，出關後容易急跌；未驗證）；<b>月線</b>欄把單日斜率分四級：≥ 1% 強、0.4～1% 陡、0～0.4% 走平、≤ 0 下彎。課程說走平的不是月線買點、要看下軌；正式門檻還沒定，所以走平的先照列。回測要等處置策略事先登記後再跑。
       <br>圖表元件：<a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™
     </div></details>
   </section>
@@ -312,6 +313,8 @@ function renderMonitor(){
     L.forEach(function(d){
       var sig=[]; if(d.cum!=null&&d.cum<=-20) sig.push('處置後跌 20%'); else if(d.cum!=null&&d.cum<=-10) sig.push('處置後跌 10%');
       if(d.comeback3) sig.push('<span class="ok">浪子回頭（位階≤3）</span>'); else if(d.comeback) sig.push('<span class="ok">浪子回頭（位階≤5）</span>');
+      if(d.nobow) sig.push('<span class="warnt">未低頭</span>');
+      if(d.nth>=2) sig.push('60 天內第 '+d.nth+' 次');
       if(d.left===0) sig.push('今天出關');
       h+='<tr><td class="l"><a href="#'+d.code+'" data-code="'+d.code+'">'+d.code+'</a></td><td class="l">'+esc(d.name)+'</td><td>'+d.end.slice(5)+'</td><td>'+d.left+'</td>'+
         '<td>'+(d.mm?d.mm+' 分':'—')+'</td><td>'+(+d.close).toFixed(2)+'</td><td class="'+(d.cum>0?'r':(d.cum<0?'g':''))+'">'+(d.cum==null?'—':(d.cum>0?'+':'')+d.cum.toFixed(1)+'%')+'</td>'+

@@ -60,7 +60,7 @@ def parse(j, market):
             continue
         per = re.split(r"[~～]", pick(r, "有效轉讓期間"))
         both = lambda k: qty(pick(r, k + "-自有持股")) + qty(pick(r, k + "-保留運用決定權信託股數"))
-        out.append(dict(date=d, market=market, code=c, name=pick(r, "CompanyName", "公司名稱"), role=pick(r, "申請人身分"),
+        out.append(dict(date=d, market=market, code=c, name=pick(r, "CompanyName", "公司名稱"), role=pick(r, "申請人身分", "申報人身分", "身分"),
                         method=pick(r, "預定轉讓方式及股數-轉讓方式"), shares=both("預定轉讓總股數"),
                         hold=both("目前持有股數"), after=both("預定轉讓後持股"),
                         start=iso(per[0]) if per else "", end=iso(per[1]) if len(per) > 1 else ""))
