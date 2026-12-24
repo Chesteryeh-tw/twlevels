@@ -34,7 +34,7 @@ OUT = os.path.join(T.DATA, "chips.txt")
 TDCC_DIR = os.path.join(T.DATA, "tdcc")
 
 # 每日檔的欄位（原始值，單位：張）
-RAW_COLS = "code,fgn,inv,dlrSelf,dlrHedge,mgn,mgnPrev,shrt,shrtPrev"
+RAW_COLS = "code,fgn,inv,dlrSelf,dlrHedge,mgn,mgnPrev,shrt,shrtPrev,shrtPay"   # shrtPay＝融券現券償還（張），12-24 加；舊檔沒這欄，--pay 回補
 
 # chips.txt 的欄位（衍生值）
 COLS = ("code,fgn,fgnD,inv,invD,dlrH,mgn,mgnChg,shrt,sr,"
@@ -205,6 +205,7 @@ def fetch_twse_margin(day):
         print("      MI_MARGN 欄位數不對（%d），跳過" % len(fields))
         return {}
     i_mgn_prev, i_mgn, i_shrt_prev, i_shrt = 5, 6, 11, 12
+    i_buy, i_sell, i_pay = 8, 9, 10
 
     out = {}
     for row in data:
@@ -218,7 +219,26 @@ def fetch_twse_margin(day):
             "mgnPrev": T.pn(row[i_mgn_prev]),
             "shrt": T.pn(row[i_shrt]),
             "shrtPrev": T.pn(row[i_shrt_prev]),
+            "shrtPay": T.pn(row[i_pay]),
+            "_chk": (T.pn(row[i_sell]), T.pn(row[i_buy])),
         }
+    return check_pay(out, "上市")
+
+
+def check_pay(out, market):
+    """前日餘額＋賣出－買進－現券償還＝今日餘額。對不上的超過 5% 就代表欄位位置變了，整批不存現券償還。"""
+    ok = bad = 0
+    for r in out.values():
+        s, b = r.pop("_chk")
+        v = [x or 0 for x in (r["shrtPrev"], s, b, r["shrtPay"], r["shrt"])]
+        if v[0] + v[1] - v[2] - v[3] == v[4]:
+            ok += 1
+        else:
+            bad += 1
+    if bad > 0.05 * max(1, ok + bad):
+        print("::warning::%s 融券現券償還驗算對不上（%d／%d），這天不存" % (market, bad, ok + bad))
+        for r in out.values():
+            r["shrtPay"] = None
     return out
 
 
@@ -284,6 +304,7 @@ def fetch_tpex_margin(day):
     # 代號 名稱 前資餘額 資買 資賣 現償 資餘額 資屬證金 資使用率 資限額
     #           前券餘額 券賣 券買 券償 券餘額 ...
     I_MGN_PREV, I_MGN, I_SHRT_PREV, I_SHRT = 2, 6, 10, 14
+    I_SELL, I_BUY, I_PAY = 11, 12, 13
 
     out = {}
     for row in data:
@@ -297,8 +318,10 @@ def fetch_tpex_margin(day):
             "mgnPrev": T.pn(row[I_MGN_PREV]),
             "shrt": T.pn(row[I_SHRT]),
             "shrtPrev": T.pn(row[I_SHRT_PREV]),
+            "shrtPay": T.pn(row[I_PAY]),
+            "_chk": (T.pn(row[I_SELL]), T.pn(row[I_BUY])),
         }
-    return out
+    return check_pay(out, "上櫃")
 
 
 # ---------------------------------------------------------------- 組裝
@@ -643,7 +666,38 @@ def run_latest():
     return len(rows)
 
 
+def fill_pay(limit, look=120):
+    """回補融券現券償還：最近 look 個有籌碼檔的日子，缺這欄的補上，一次最多 limit 天。只加欄，不動原本的數字。"""
+    todo = [d for d in chip_days()[-look:]
+            if sum(1 for r in read_day(d).values() if r.get("shrtPay") is not None) < MIN_MARGIN_ROWS]
+    print("現券償還待補 %d 天，這次補 %d 天" % (len(todo), min(limit, len(todo))))
+    done = 0
+    for d in reversed(todo[-limit:] if limit else []):
+        day = datetime(int(d[:4]), int(d[4:6]), int(d[6:]), tzinfo=T.TPE)
+        try:
+            a = fetch_twse_margin(day)
+            time.sleep(PAUSE)
+            b = fetch_tpex_margin(day)
+            time.sleep(PAUSE)
+        except Exception as e:
+            print("::warning::現券償還 %s 中止：%s" % (d, str(e)[:120]))
+            break
+        if not a or not b:
+            print("  %s 缺一個市場，跳過" % d)
+            continue
+        rows = read_day(d)
+        for c, r in list(a.items()) + list(b.items()):
+            if c in rows and rows[c].get("shrt") == r.get("shrt"):        # 餘額對得上才補，避免日期錯位
+                rows[c]["shrtPay"] = r.get("shrtPay")
+        write_day(d, rows)
+        done += 1
+    print("::notice::現券償還補了 %d 天，還缺 %d 天" % (done, len(todo) - done))
+
+
 def main():
+    if "--pay" in sys.argv[1:]:
+        fill_pay(int(sys.argv[sys.argv.index("--pay") + 1]))
+        return
     args = [a for a in sys.argv[1:] if a != "--derive"]
     if "--derive" in sys.argv[1:]:
         derive()

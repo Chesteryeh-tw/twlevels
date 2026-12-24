@@ -150,8 +150,8 @@ function fmtP(v){ if(v==null||!isFinite(v)) return '—'; return v>=100?v.toFixe
 function pct(v,dg){ if(v==null||!isFinite(v)) return '—'; return (v>=0?'+':'')+(v*100).toFixed(dg==null?1:dg)+'%'; }
 function md(s){ return (+s.slice(5,7))+'/'+(+s.slice(8,10)); }
 
-var EVT={attn:['注意','--ev-attn'],disp:['處置','--ev-disp'],exd:['除權息','--ev-exd'],rev:['營收','--ev-rev'],fin:['財報','--ev-fin']};
-var PENDING=[['第二批','庫藏股、停券回補日'],['第三批','法說會、股東會、申報轉讓、重大訊息']];
+var EVT={attn:['注意','--ev-attn'],disp:['處置','--ev-disp'],exd:['除權息','--ev-exd'],rev:['營收','--ev-rev'],fin:['財報','--ev-fin'],ins:['申報轉讓','--ev-ins']};
+var PENDING=[['第二批','庫藏股、停券回補日'],['第三批','法說會、股東會、重大訊息']];
 var WIN=750, MINH=250, MINSIDE=10;
 
 var S={code:'2330',mode:'m20',p:96,names:{},rows:[],ev:null,cal:null,hist:null};
@@ -365,7 +365,7 @@ function renderCards(K){
   var tr=(S.ev&&S.ev.tracking)||{};
   var eh='<ul class="ev">'+Object.keys(EVT).map(function(k){
       var t={attn:'官方公告，'+(tr.attn||'—')+' 起每天累積',disp:'官方公告（首日＋背景帶），'+(tr.disp||'—')+' 起每天累積',
-        exd:tr.exd||'—',rev:'本站首次看到的日子，'+(tr.rev||'—')+' 起記錄',fin:'本站首次看到的日子，'+(tr.fin||'—')+' 起記錄'}[k];
+        exd:tr.exd||'—',rev:'本站首次看到的日子，'+(tr.rev||'—')+' 起記錄',fin:'本站首次看到的日子，'+(tr.fin||'—')+' 起記錄',ins:'內部人事前申報（只列會在市場賣的），'+(tr.ins||'—')+' 起每天累積'}[k];
       return '<li><span class="dot" style="background:'+css(EVT[k][1])+'"></span><span class="t"><b>'+EVT[k][0]+'</b> <span class="mu">'+esc(t)+'</span></span></li>'; }).join('')+
     PENDING.map(function(x){ return '<li><span class="dot" style="background:'+css('--line')+'"></span><span class="t"><b>'+x[0]+'</b> <span class="mu">'+x[1]+'：待串接</span></span></li>'; }).join('')+'</ul>';
   eh+='<p class="note">注意、處置 2021 起的歷史已從官方歷史查詢補齊；營收、財報記的是本站第一次看到的日子，不是公司申報時間。</p>';

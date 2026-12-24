@@ -901,6 +901,14 @@ function loadServer(manual){
     })
     .catch(function(){ return null; });
 
+  // 12-24：官方市場日曆（休市日、颱風假），資料晚到時才不會被說成「可能是假日」
+  var pCal=fetch('data/market_calendar.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(j){ if(!j) return; var c={}; (j.holidays||[]).concat(j.closures||[]).forEach(function(d){ c[d]=1; });
+      state.calClosed=c; state.calOK=(j.schedule_years||[]).indexOf(String(new Date().getFullYear()))>=0;
+      state.holidays=Object.assign({},c,state.holidays); })
+    .catch(function(){});
+
   var pDays=fetch('data/days.json?t='+Date.now(),{cache:'no-store'})
     .then(function(r){ return r.ok?r.json():null; })
     .then(function(j){
@@ -910,7 +918,7 @@ function loadServer(manual){
         if(j[k]===0){ hol[k]=1; nh++; }
         else if(Object.prototype.toString.call(j[k])==='[object Array]') nt++;
       }
-      state.holidays=hol; state.nTrading=nt; state.nHoliday=nh;
+      state.holidays=Object.assign({},state.calClosed||{},hol); state.nTrading=nt; state.nHoliday=nh;
       return j;
     })
     .catch(function(){ return null; });
@@ -933,7 +941,7 @@ function loadServer(manual){
     })
     .catch(function(){ return null; });
 
-  Promise.all([pMarket,pDaily,pDays,pChips,pIdx]).then(function(res){
+  Promise.all([pMarket,pDaily,pDays,pChips,pIdx,pCal]).then(function(res){
     renderAll();
     if(manual) say('已讀取：資料日 '+prettyDate(res[0].meta.date)+'，共 '+res[0].rows.length+' 檔'+
       (res[1]?('，指標 '+Object.keys(state.ind).length+' 檔'):'，指標檔還沒產生')+
@@ -981,6 +989,8 @@ function freshBadge(dataDate){
   var gap=staleBy(dataDate);
   if(gap===0) return '<span class="badge ok">最新</span>';
   // 只差一天：極可能是還沒學到的假日（例如剛放的颱風假），不要亂報警
+  // 12-24 改：有官方日曆就說清楚是還沒更新；當天資料通常晚上 11:30 左右才到
+  if(gap===1&&state.calOK) return expectedDate()===ymd(new Date())?'<span class="badge hold" title="收盤資料通常晚上 11:30 左右更新">今天的還沒更新</span>':'<span class="badge hold">晚一個交易日</span>';
   if(gap===1) return '<span class="badge hold">可能是假日</span>';
   return '<span class="badge warn">落後 '+gap+' 個交易日</span>';
 }

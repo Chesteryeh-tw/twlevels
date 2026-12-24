@@ -21,6 +21,10 @@ on:
     - cron: '0 8 * * 1-5'
     - cron: '0 14 * * 1-5'
   workflow_dispatch:        # 也可以在網頁上手動按「Run workflow」
+    inputs:
+      pay:
+        description: '融券現券償還一次回補幾天（平常 5 就好）'
+        default: '5'
 
 permissions:
   contents: write
@@ -67,6 +71,11 @@ jobs:
         continue-on-error: true
         run: python chips.py
 
+      # 2026-12-24：融券現券償還，舊檔沒存這欄，每次補幾天；補完就不會再抓
+      - name: 融券現券償還回補
+        continue-on-error: true
+        run: python chips.py --pay ${{ github.event.inputs.pay || '5' }}
+
       - name: 加權指數（大盤開高低收）
         continue-on-error: true
         run: python marketidx.py
@@ -104,6 +113,11 @@ jobs:
       - name: 注意與處置公告
         continue-on-error: true
         run: python disposal_fetch.py
+
+      # 2026-12-24：內部人持股轉讓事前申報（官方只給最新一天，每天累積）
+      - name: 內部人申報轉讓
+        continue-on-error: true
+        run: python insider_fetch.py
 
       # 2026-12-19：重大事件層（注意、處置、除權息、月營收、財報）→ data/events/；要排在財報、注意處置之後
       - name: 重大事件層

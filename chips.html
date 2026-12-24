@@ -1292,7 +1292,7 @@ document.addEventListener('click',function(e){ if(!$('paneMenu').contains(e.targ
 })();
 
 /* ---------- 重大事件層（12-19，data/events/events.json；乖離點位分頁共用，events_build.py 產生） ---------- */
-var MEV=null, MEV_T={attn:['注意','--c3'],disp:['處置','--sup'],exd:['除權息','--mid'],rev:['營收','--c1'],fin:['財報','--c4']};
+var MEV=null, MEV_T={attn:['注意','--c3'],disp:['處置','--sup'],exd:['除權息','--mid'],rev:['營收','--c1'],fin:['財報','--c4'],ins:['申讓','--ev-ins']};
 function mevList(){ return (MEV&&MEV.ev&&MEV.ev[S.code])||[]; }
 function mevMarkers(){ var have={}; S.px.forEach(function(p){ have[p.t]=1; });
   return mevList().filter(function(e){ return have[e[0]]&&MEV_T[e[1]]; }).map(function(e){
@@ -1309,7 +1309,7 @@ function renderMev(){
     return '<li><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+c+';margin-right:6px"></span>'+(soon?'<b>即將</b> ':'')+esc(e[2])+'</span><span class="mono mu">'+esc(e[0])+'</span></li>'; };
   var h=fut.map(function(e){ return li(e,1); }).concat(past.map(function(e){ return li(e,0); }));
   $('mevOut').innerHTML=(h.length?h.join(''):'<li class="mu">最近沒有事件</li>')+
-    '<li class="mu" style="border:0;font-size:12px">注意、處置 '+esc((MEV.tracking&&MEV.tracking.attn)||'')+' 起每天累積（2021 起歷史待回補）；營收、財報是本站首次看到的日子；庫藏股、停券回補日、法說會等待串接。</li>';
+    '<li class="mu" style="border:0;font-size:12px">注意、處置 '+esc((MEV.tracking&&MEV.tracking.attn)||'')+' 起；申報轉讓 2026-12-24 起每天累積（只列會在市場賣的）；營收、財報是本站首次看到的日子；庫藏股、停券回補日、法說會等待串接。</li>';
 }
 $('mevShow').checked=!!S.panes.mev;
 $('mevShow').onchange=function(){ S.panes.mev=this.checked; saveUI(); renderPaneMenu(); drawEvents(); };

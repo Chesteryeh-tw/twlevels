@@ -11,7 +11,8 @@
                **某公司某月營收第一次出現在表上的那個交易日**＝事件日（「本站首次看到」，不是公司申報時間）
   財報         data/fin.json 某公司某季第一次出現的交易日（同上，「本站首次看到」）
   第一次跑時表上已有的營收月、財報季記成 seed、不畫（不知道真正公布日，不放假日期）。
-  第二批（庫藏股、停券回補日）、第三批（法說會、股東會、申報轉讓、重大訊息）待串接，網站標「待串接」。
+  申報轉讓     data/insider/transfer.csv（insider_fetch.py，12-24 起每天累積）；只放會在市場賣的，日期＝出表日，文字附可賣期間
+  第二批（庫藏股、停券回補日）、第三批（法說會、股東會、重大訊息）待串接，網站標「待串接」。
 
 輸出 data/events/events.json：
   {"updated", "asof", "tracking": {類別: 開始記錄日}, "ev": {代號: [[日期, 類別, 文字], ...]},
@@ -30,6 +31,7 @@ import sys
 import time
 
 import disposal_fetch as D
+import insider_fetch as I
 
 OUT_DIR = os.path.join("data", "events")
 OUT = os.path.join(OUT_DIR, "events.json")
@@ -219,12 +221,25 @@ def main():
             if seen != "seed":
                 add(code, seen, "fin", "%s 財報" % q)
 
+    # ---- 內部人申報轉讓：同一檔同一天合併（12-24）
+    ins, ins_since = {}, ""
+    for r in I.load():
+        ins_since = min(ins_since or r["date"], r["date"])
+        if I.is_sell(r["method"]):
+            g = ins.setdefault((r["code"], r["date"]), [0, r["start"], r["end"], set()])
+            g[0] += int(r["shares"] or 0)
+            g[1], g[2] = min(g[1], r["start"]), max(g[2], r["end"])
+            g[3].add(r["method"].replace("交易", ""))
+    for (code, d), (sh, s, e, how) in ins.items():
+        lots = "%s 張" % format(sh // 1000, ",") if sh >= 1000 else "%d 股" % sh
+        add(code, d, "ins", "申報轉讓 %s（%s），%s～%s 可賣" % (lots, "、".join(sorted(how)), s[5:].replace("-", "/"), e[5:].replace("-", "/")))
+
     for code in ev:
         ev[code].sort()
     os.makedirs(OUT_DIR, exist_ok=True)
     out = dict(updated=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M"), asof=today,
                tracking=dict(attn=de.get("since") or "", disp=de.get("since") or "", exd="歷史到 %s；預告 " % (ca_last or "—") +
-                             st["tracking"]["exd"] + " 起累積", rev=st["tracking"]["rev"], fin=st["tracking"]["fin"]),
+                             st["tracking"]["exd"] + " 起累積", rev=st["tracking"]["rev"], fin=st["tracking"]["fin"], ins=ins_since),
                ev=ev, band=band)
     for path, obj in ((STATE, st), (OUT, out)):
         tmp = path + ".tmp"
