@@ -3,7 +3,7 @@
    籌碼看板、乖離點位、四季互相切換時，網址後面的 #代號 會跟著帶過去。 */
 (function(){
   var PAGES=[['./','三線點位','index'],['chips.html','籌碼看板','chips'],['bias.html','乖離點位','bias'],
-             ['seasons.html','四季','seasons'],['bt.html','回測','bt'],['watch.html','今日名單','watch']];
+             ['seasons.html','四季','seasons'],['bt.html','回測','bt'],['watch.html','明日名單','watch']];
   var CARRY={chips:1,bias:1,seasons:1};
   function code(){ var h=(location.hash||'').replace('#',''); return /^[0-9A-Z]{4,6}$/.test(h)?h:''; }
   function render(nav){

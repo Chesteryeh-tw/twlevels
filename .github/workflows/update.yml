@@ -132,6 +132,11 @@ jobs:
         continue-on-error: true
         run: python monitor.py
 
+      # 2026-12-23：明日名單（做空、做多分開＋籌碼）→ data/daylist.json；要排在今日名單、重大事件、四季之後
+      - name: 明日名單
+        continue-on-error: true
+        run: python daylist.py
+
       - name: 有變動就存回倉庫
         run: |
           git config user.name  "github-actions[bot]"
