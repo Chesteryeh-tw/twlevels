@@ -60,6 +60,10 @@ on:
         description: "有效策略健檢（不重複買、買不到、滑價、10 檔帳戶，事先登記 20261226），存成 data/bt_check.json"
         type: boolean
         default: false
+      disposal:
+        description: "處置股浪子回頭、走平看下軌、未低頭（事先登記 20261226），存成 data/bt_disposal.json"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -253,6 +257,22 @@ jobs:
         if: inputs.mode == 'full' && inputs.check
         run: python bt_check.py
 
+      # 2026-12-26：處置股，事先登記 preregistration/處置股浪子回頭_事先登記_20261226.md
+      - name: 處置股回測
+        if: inputs.mode == 'full' && inputs.disposal
+        run: |
+          pip install -q numpy
+          python bt_disposal.py
+
+      - name: 處置股逐筆清單
+        if: always() && inputs.mode == 'full' && inputs.disposal
+        uses: actions/upload-artifact@v4
+        with:
+          name: disposal-trades
+          path: disposal_trades.csv.gz
+          retention-days: 90
+          if-no-files-found: warn
+
       - name: 地板天花板逐筆清單
         if: always() && inputs.mode == 'full' && inputs.floor
         uses: actions/upload-artifact@v4
@@ -273,7 +293,7 @@ jobs:
           run_git(){ out=$("$@" 2>&1) && rc=0 || rc=$?; if [ $rc -ne 0 ]; then echo "::error title=$1 $2 失敗::rc=$rc $(echo "$out" | tail -8 | tr '\n' ' ' | cut -c1-900)"; exit $rc; fi; }
           ls -la data/bt_series.json backtest.json data/bt_tags.json || true
           # 2026-12-26：不推 data/daily.txt。這裡的指標是用快取的舊日線算的（到 10 月），檔頭卻是最新日期，會把網站當天的指標蓋成舊的
-          run_git git add -f backtest.json backtest.html data/bt_tags.json data/bt_series.json $(ls backtest_adj.json data/bt_series_adj.json data/bt_explore.json data/bt_explore_h1.json data/bt_explore_h5.json data/bt_explore_h10.json data/bt_explore_h20.json data/bt_explore_curve_1.json data/bt_explore_curve_5.json data/bt_explore_curve_10.json data/bt_explore_curve_20.json data/bt_patterns.json data/bt_smc.json data/bt_squeeze.json data/bt_patexit.json data/study_anatomy.json data/bt_pullback.json data/bt_granville.json data/bt_bopen2.json data/rev_flags.json data/bt_dynexit.json data/bt_floor.json data/bt_check.json 2>/dev/null)
+          run_git git add -f backtest.json backtest.html data/bt_tags.json data/bt_series.json $(ls backtest_adj.json data/bt_series_adj.json data/bt_explore.json data/bt_explore_h1.json data/bt_explore_h5.json data/bt_explore_h10.json data/bt_explore_h20.json data/bt_explore_curve_1.json data/bt_explore_curve_5.json data/bt_explore_curve_10.json data/bt_explore_curve_20.json data/bt_patterns.json data/bt_smc.json data/bt_squeeze.json data/bt_patexit.json data/study_anatomy.json data/bt_pullback.json data/bt_granville.json data/bt_bopen2.json data/rev_flags.json data/bt_dynexit.json data/bt_floor.json data/bt_disposal.json data/bt_check.json 2>/dev/null)
           if git diff --cached --quiet; then
             echo "沒有變動"
           else
