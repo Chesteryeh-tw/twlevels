@@ -39,6 +39,7 @@ td .num{white-space:nowrap}
 td small{display:block;font-size:11.5px;line-height:1.4;color:var(--muted)}
 .nm{font-weight:600}
 .why{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin:1px 4px 1px 0;white-space:nowrap;background:var(--surface2)}
+.why.v{border-color:var(--res);color:var(--res)} .why i{font-style:normal;color:var(--muted);font-size:11px;margin-left:5px}
 .wrn{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px;margin:1px 4px 1px 0;white-space:nowrap;color:var(--warn);background:var(--warn-bg)}
 .ok{box-shadow:inset 0 -2px 0 var(--accent)}
 .same{font:600 15px/1.4 var(--mono)}
@@ -91,22 +92,28 @@ var iso=function(d){ return d&&d.length===8?d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.
 var md=function(d){ d=iso(d); return d?d.slice(5):''; };
 // 理由：[短名, 定義, 目前測到什麼]
 var DEF={
- b3:['反彈放空點','月線走平或下彎，股價反彈到月線以上。','隔天開盤空、收盤補：勝率 56%，扣成本每筆 +0.07%，等於沒賺（1,356 天）。只能當濾網。'],
- p6:['價背離','月線下彎、年線乖離 ≥ 20%，今天卻漲 ≥ 3%。','同上做法：勝率 56%，扣成本每筆 +0.01%，等於沒賺（1,356 天）。'],
- dist:['高檔出貨反彈','年線乖離 > 30%，今天漲 ≥ 3% 收紅，或從月線下反彈碰到月線；創 60 天新高的不算。','講義做法是等隔天買盤竭盡才空，要盤中資料，沒測過。只用日線、抱 5 天的版本測不出來。'],
- chan:['平行通道碰上軌','上下軌走平、帶寬 ≥ 10%，今天碰到上軌。','沒測過。'],
- aut2:['秋天兩根紅K','月線走平或下彎、年線乖離 > 30%，連兩天收紅。','沒測過。'],
- fsell:['漲停但外資賣','今天漲 ≥ 9.5%，外資卻賣超。','近一年隔天開盤到收盤平均 −0.77%，後半年變弱；只有近一年，算探索。'],
- flip:['隔日沖買的大紅K','收紅、漲 ≥ 5%，隔日沖分點買超 ≥ 當天量 5%。要匯入分點才會出現。','隔天收黑的機率沒有比其他大紅K高（保留日期 12 天）。講義是等早盤拉高、買盤竭盡才空，要盤中資料。'],
- b4:['貼上軌強勢','收在上軌附近（位階 ≥ 8），上軌單日上升 ≥ 3%。','抱到跌破月線：每筆 +1.40%（1,356 天）。只做隔天當沖：每筆 −0.70%。'],
- c8:['投信首日大買','投信買超 ≥ 300 張，而且是第一天買。','隔天常開高，但開盤才買、收盤賣：每筆 −0.26%（1,356 天）。'],
- trend:['投信買＋上軌翹＋月線升','投信買超 ≥ 當天量 1%、上軌單日上升 ≥ 1%、月線上升。','沒測過。講義還要主力買，看主力欄。'],
- pb1:['創高後首次回檔','創 60 天新高後，第一次回到上升的月線並守住。','沒測過。'],
- low:['低檔爆量大紅K','昨天還在月線下、通道很窄，今天爆量 2 倍以上、漲 ≥ 5%。','沒測過。'],
- rev:['強勢＋營收創高','上軌外開或漲 ≥ 9.5%，而且月營收創 12 個月新高。','抱 5 天比大盤好，用新資料驗證中（2027 年 5 月判定）；不是當沖。']};
+ /* 第 4 欄：適合怎麼做、抱多久（講義或回測的抱法） */
+ b3:['反彈放空點','月線走平或下彎，股價反彈到月線以上。','隔天開盤空、收盤補：勝率 56%，扣成本每筆 +0.07%，等於沒賺（1,356 天）。只能當濾網。','當沖'],
+ p6:['價背離','月線下彎、年線乖離 ≥ 20%，今天卻漲 ≥ 3%。','同上做法：勝率 56%，扣成本每筆 +0.01%，等於沒賺（1,356 天）。','當沖'],
+ dist:['高檔出貨反彈','年線乖離 > 30%，今天漲 ≥ 3% 收紅，或從月線下反彈碰到月線而且收盤沒跌；創 60 天新高的不算。','講義做法是等隔天買盤竭盡才空，要盤中資料，沒測過。只用日線、抱 5 天的版本測不出來。','當沖'],
+ chan:['平行通道碰上軌','上下軌走平、帶寬 ≥ 10%，今天碰到上軌、收盤還在上軌附近。','沒測過。','抱到下軌'],
+ aut2:['秋天兩根紅K','月線走平或下彎、年線乖離 > 30%，連兩天收紅。','沒測過。','當沖'],
+ fsell:['漲停但外資賣','今天漲 ≥ 9.5%，外資卻賣超；上軌斜率 > 3% 的強勢股不列。','近一年隔天開盤到收盤平均 −0.77%，後半年變弱；只有近一年，算探索；而且那次測試沒有排除強勢股。','當沖'],
+ flip:['隔日沖買的大紅K','收紅、漲 ≥ 5%，隔日沖分點買超 ≥ 當天量 5%。要匯入分點才會出現。','隔天收黑的機率沒有比其他大紅K高（保留日期 12 天）。講義是等早盤拉高、買盤竭盡才空，要盤中資料。','當沖'],
+ b4:['貼上軌強勢','收在上軌附近（位階 ≥ 8），上軌單日上升 ≥ 3%。','抱到跌破月線、最多 20 天，扣成本與滑價後：<b>營收年增的每筆 +1.58%</b>；不分營收 +0.96%，只小贏隨機挑的股票；營收年減的會賠。勝率都只有約 37%，靠少數大漲的撐起平均（1,357 天）。只做隔天當沖：每筆 −0.70%。','抱到跌破月線'],
+ c8:['投信首日大買','投信買超 ≥ 300 張，而且是第一天買。','比大盤好，但抱 10 天扣成本與滑價後每筆只剩 +0.03%，等於沒賺；隔天開盤買、收盤賣是 −0.26%（1,357 天）。只能當加分。','抱 10～20 天'],
+ trend:['投信買＋上軌翹＋月線升','投信買超 ≥ 當天量 1%、上軌單日上升 ≥ 1%、月線上升。','沒測過。講義還要主力買，看主力欄。','波段'],
+ pb1:['創高後首次回檔','創 60 天新高後，第一次回到上升的月線並守住。','沒測過。','波段'],
+ low:['低檔爆量大紅K','昨天還在月線下、通道很窄，今天爆量 2 倍以上、漲 ≥ 5%。','沒測過。','波段'],
+ rev:['強勢＋營收創高','上軌外開或漲 ≥ 9.5%，而且月營收創 12 個月新高。','抱 5 天比大盤好，用新資料驗證中（2027 年 5 月判定）；不是當沖。','抱 5 天']};
+// 紅框＝健檢通過（data/bt_check.json：判定「維持」而且扣完每筆淨 ≥ 0.15%）。目前只有「貼上軌強勢＋營收年增」
+var VER={b4:'S2',c8:'S5'};
+function yoy(x){ var r=S.rf||{}; return (r.yoy_pos||[]).indexOf(x.c)>=0?1:(r.yoy_neg||[]).indexOf(x.c)>=0?-1:0; }
+function ver(k,x){ var c=VER[k]&&S.ck&&S.ck.s&&S.ck.s[VER[k]]; return !!c&&c.judge==='維持'&&c.L[3].net>=.15&&(k!=='b4'||!x||yoy(x)>0); }
+function nmOf(k,x){ return DEF[k][0]+(k==='b4'&&yoy(x)?(yoy(x)>0?'＋營收年增':'（營收年減，會賠）'):''); }
 var WARN={lim:'今天漲停',open:'剛帶量開布林',hot:'高週轉高振幅',sq:'券資比高',up3:'上軌斜率 > 3%',exd:'明天除權息',attn:'近期注意股'};
 var SHOW={S:['lim','up3','sq','exd','attn'],L:['open','hot','lim','exd','attn']};
-var S={side:'S',f:'',all:false,open:'',d:null,w:null,br:null,kl:null};
+var S={side:'S',f:'',all:false,open:'',d:null,w:null,br:null,kl:null,ck:null,dp:{}};
 
 /* ---------- 分點：主力、隔日沖、八大行庫。讀籌碼看板同一份匯入資料（IndexedDB twlvBroker），只在這個瀏覽器算 ---------- */
 var GOV=/^[臺台](銀|灣銀行|企銀|灣企銀|灣中小企銀)|^土(銀|地銀行)|^合(庫|作金庫)|^兆豐|^第一(金|證)|^華南|^彰(銀|化銀行)/;
@@ -185,7 +192,8 @@ function flow(v,x,d,ok){ if(v==null) return '<span class="mu">—</span>'; var q
 function pc(v,ok,old){ return v==null?'<span class="mu">—</span>':'<span class="num '+(old?'mu':cls(v))+(ok>0?' ok':'')+'">'+sg(v,1)+'%</span>'; }
 function td(h,html,c){ return '<td data-h="'+h+'"'+(c?' class="'+c+'"':'')+'>'+html+'</td>'; }
 function rows(sd){ return S.d.list.map(function(x){ return {x:x,r:reasons(x,sd),m:marks(x,sd)}; }).filter(function(o){ return o.r.length&&(!S.f||o.r.indexOf(S.f)>=0); })
-  .sort(function(a,b){ return (b.m.yes-b.m.no)-(a.m.yes-a.m.no)||b.x.b-a.x.b; }); }
+  .sort(function(a,b){ return (sd==='L'?b.r.some(function(k){ return ver(k,b.x); })-a.r.some(function(k){ return ver(k,a.x); }):0)||(b.m.yes-b.m.no)-(a.m.yes-a.m.no)||b.x.b-a.x.b; }); }
+function both(x,sd){ var q=reasons(x,sd==='S'?'L':'S'); return q.length?'<span class="wrn" title="'+q.map(function(k){ return DEF[k][0]; }).join('、')+'">也在做'+(sd==='S'?'多':'空')+'名單：'+DEF[q[0]][0]+'</span>':''; }
 function draw(){
   if(!S.d) return; var sd=S.side;
   ['S','L','R'].forEach(function(k){ document.querySelector('#side [data-s="'+k+'"]').className=k===sd?'on':''; });
@@ -194,7 +202,7 @@ function draw(){
   $('dayUI').hidden=sd==='R'; $('defs').hidden=sd==='R'; $('more').innerHTML='';
   if(sd==='R') return drawR();
   $('key').innerHTML=sd==='S'?'等早盤拉高、買盤沒力再空，不要開盤就空；創新高或漲停一律停損（講義）。名單裡回測過的兩條，開盤直接空、收盤補，扣成本後約等於沒賺。'
-    :'拉回有撐再買，不要開盤追。名單裡回測過的兩條，開盤買、收盤賣都賠；貼上軌強勢要抱到跌破月線才有賺。';
+    :'這一邊是波段，不是當沖。紅框＝長期回測扣完成本還有賺，排在前面；其他沒驗證，或扣完沒賺。隔天開盤買、收盤賣都是賠的。';
   $('flt').innerHTML='<button data-f=""'+(S.f?'':' class="on"')+'>全部</button>'+Object.keys(DEF).filter(function(k){ return cnt[k]; }).map(function(k){
     return '<button data-f="'+k+'"'+(S.f===k?' class="on"':'')+'>'+DEF[k][0]+' '+cnt[k]+'</button>'; }).join('');
   var R=rows(sd), show=S.all?R:R.slice(0,15);
@@ -205,7 +213,7 @@ function draw(){
       var w=x.W.filter(function(k){ return SHOW[sd].indexOf(k)>=0; });
       return '<tr class="r" data-c="'+x.c+'" tabindex="0" aria-expanded="'+(S.open===x.c)+'">'+
         td('','<span class="nm">'+x.c+' '+esc(x.n)+'</span><small>'+esc(x.i)+'</small><span class="num">'+x.p+' <span class="'+cls(x.g)+'">'+sg(x.g,2)+'%</span></span>','l two')+
-        '<td data-h="" class="l full wy">'+o.r.map(function(k){ return '<span class="why">'+DEF[k][0]+'</span>'; }).join('')+w.map(function(k){ return '<span class="wrn">'+WARN[k]+'</span>'; }).join('')+'</td>'+
+        '<td data-h="" class="l full wy">'+o.r.map(function(k){ return '<span class="why'+(ver(k,x)?' v':'')+'">'+nmOf(k,x)+'<i>'+DEF[k][3]+'</i></span>'; }).join('')+both(x,sd)+w.map(function(k){ return '<span class="wrn">'+WARN[k]+'</span>'; }).join('')+'</td>'+
         td('籌碼同邊','<span class="same">'+m.yes+'</span><small>反向 '+m.no+'</small>')+
         td('外資',flow(x.f,x,x.fd,m.f))+td('投信',flow(x.t,x,x.td,m.t))+td('自營避險',flow(x.dh,x,0,0))+
         td('主力 1／5／10 日',b?b.m.map(function(v,i){ return v==null?'<span class="mu">缺</span>':pc(v,i===1?m.m:0,old); }).join(' '):'<span class="mu">—</span>')+
@@ -230,9 +238,9 @@ function drawR(){ var j=S.w;
   $('key').innerHTML='今天「上軌外開」或「漲 ≥ 9.5%」，而且月營收創 12 個月新高、成交 ≥ 1 億。抱 5 天的波段名單，不是當沖。';
   if(!j||!j.list.length){ $('list').innerHTML='<p class="mu">今天沒有符合的股票。</p>'; return; }
   $('list').innerHTML='<p class="mu sm" style="margin:8px 0">2021-02～2025-08 回測（探索）：隔天開盤買、抱 5 天，比大盤多 +1.38%（t 4.3），扣成本每筆 +0.79%。已事先登記，用 2026-10-30 起的新資料判定（2027 年 5 月），在那之前不是買進建議。上軌外開在大跌日也會出現，請留意漲跌。</p><table><thead><tr><th class="l">股票</th><th>收盤</th><th>漲跌</th><th>成交（億）</th></tr></thead><tbody>'+
-    j.list.map(function(x){ return '<tr><td class="l"><a href="chips.html#'+esc(x.code)+'">'+esc(x.code)+' '+esc(x.name)+'</a><small>'+x.why.map(esc).join('、')+'</small></td><td class="num">'+x.close+'</td><td class="num '+cls(x.chg)+'">'+sg(x.chg,2)+'%</td><td class="num">'+x.val.toFixed(1)+'</td></tr>'; }).join('')+'</tbody></table>'; }
+    j.list.map(function(x){ return '<tr><td class="l"><a href="chips.html#'+esc(x.code)+'">'+esc(x.code)+' '+esc(x.name)+'</a>'+(S.dp[x.code]&&S.dp[x.code][1]>0?' <span class="wrn">處置中，到 '+md(S.dp[x.code][0])+'</span>':'')+'<small>'+x.why.map(esc).join('、')+'</small></td><td class="num">'+x.close+'</td><td class="num '+cls(x.chg)+'">'+sg(x.chg,2)+'%</td><td class="num">'+x.val.toFixed(1)+'</td></tr>'; }).join('')+'</tbody></table>'; }
 function defs(){ var li=function(ks){ return '<dl class="df">'+ks.map(function(k){ return '<dt>'+DEF[k][0]+'</dt><dd>'+DEF[k][1]+'<br>'+DEF[k][2]+'</dd>'; }).join('')+'</dl>'; }, D=S.d;
-  $('defb').innerHTML='<p style="margin:0 0 8px"><b>做空的理由</b></p>'+li(['b3','p6','dist','chan','aut2','fsell','flip'])+'<p style="margin:14px 0 8px"><b>做多的理由</b></p>'+li(['b4','c8','trend','pb1','low','rev'])+
+  $('defb').innerHTML='<p style="margin:0 0 8px"><b>做空的理由</b></p>'+li(['b3','p6','dist','chan','aut2','fsell','flip'])+'<p style="margin:14px 0 8px"><b>做多：回測過</b></p>'+li(['b4','c8'])+'<p style="margin:14px 0 8px"><b>做多：還沒驗證</b></p>'+li(['trend','pb1','low','rev'])+
     '<p style="margin:14px 0 8px"><b>籌碼欄位</b></p><dl class="df">'+
     '<dt>籌碼同邊</dt><dd>外資、投信、千張大戶、主力 5 日、隔日沖這五項裡，跟這個方向一致的有幾項（底線標出）。做空時隔日沖買超 ≥ 5% 算同邊，做多時算反向。只是計數，還沒驗證項數越多越準。</dd>'+
     '<dt>外資、投信、自營避險</dt><dd>買賣超 ÷ 當天成交量，紅買綠賣。</dd>'+
@@ -240,7 +248,7 @@ function defs(){ var li=function(ks){ return '<dl class="df">'+ks.map(function(k
     '<dt>隔日沖買超</dt><dd>從你匯入的分點找出「今天買、隔天賣掉七成」比例 ≥ 25% 的分點，看它們今天買超占成交量多少。</dd>'+
     '<dt>八大行庫</dt><dd>台銀、土銀、合庫、兆豐、第一金、華南永昌、彰銀、台企銀的分點淨買賣 ÷ 成交量。只看得到擠進前 15 名的分點，不是八家全部。</dd>'+
     '<dt>千張大戶</dt><dd>集保持股 1,000 張以上的比率，跟前一週比；每週更新，目前是 '+md(D.tdcc)+' 的資料。</dd></dl>'+
-    '<p style="margin:14px 0 0">已排除：ETF、成交 < 1 億或 < 1,000 張、帶寬 < 5%、明天還在處置的股票；做空另外排除上軌斜率 > 3% 的強勢股（「漲停但外資賣」除外，會標出來）。能不能現股當沖、能不能先賣後買，以券商畫面為準。</p>'; }
+    '<p style="margin:14px 0 0">已排除：ETF、成交 < 1 億或 < 1,000 張、帶寬 < 5%、明天還在處置的股票；做空另外排除上軌斜率 > 3% 的強勢股。能不能現股當沖、能不能先賣後買，以券商畫面為準。</p>'; }
 document.addEventListener('click',function(e){ var t;
   if(t=e.target.closest('#side button')){ S.side=t.dataset.s; S.f=''; S.all=false; S.open=''; try{ localStorage.setItem('twlvDaySide',S.side); }catch(x){} return draw(); }
   if(t=e.target.closest('#flt button')){ S.f=t.dataset.f; S.all=false; return draw(); }
@@ -250,8 +258,8 @@ document.addEventListener('keydown',function(e){ var t=e.target; if(e.key==='Ent
 function tog(c){ S.open=S.open===c?'':c; draw(); if(S.open&&!S.kl) J('data/keylevels.json').then(function(j){ S.kl=j.kl||{}; draw(); }).catch(function(){ S.kl={}; draw(); }); }
 function J(u){ return fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
 try{ S.side=localStorage.getItem('twlvDaySide')||'S'; }catch(e){}
-Promise.all([J('data/daylist.json'),J('data/watch.json').catch(function(){ return null; })]).then(function(a){
-  S.d=a[0]; S.w=a[1]; var D=S.d;
+Promise.all([J('data/daylist.json'),J('data/watch.json').catch(function(){ return null; }),J('data/keylevels.json').catch(function(){ return {}; }),J('data/bt_check.json').catch(function(){ return null; }),J('data/rev_flags.json').catch(function(){ return null; })]).then(function(a){
+  S.d=a[0]; S.w=a[1]; S.kl=a[2].kl||{}; S.dp=a[2].disp||{}; S.ck=a[3]; S.rf=a[4]; var D=S.d;
   $('h1').textContent=md(D.next)+' 名單'; $('meta').textContent='用 '+md(D.date)+' 收盤資料'+(D.chip?'':'；三大法人還沒更新')+(D.mgn?'':'；融資融券晚上 10 點後更新');
   defs(); draw(); loadBr().then(function(){ BranchSync.start('bsync',loadBr); });
 }).catch(function(){ $('meta').textContent='名單讀不到，請稍後重新整理。'; });

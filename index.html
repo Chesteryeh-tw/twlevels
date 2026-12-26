@@ -119,6 +119,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .verdict.bear{border-left-color:var(--sup);background:var(--sup-bg);color:var(--sup)}
 .verdict.flat{border-left-color:var(--mid);background:var(--mid-bg);color:var(--mid)}
 /* 多空傾向：偏多偏空各一欄，寬螢幕並排、手機自動疊成上下 */
+.st3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:11px}.st3 .c{border:1px solid var(--line);border-radius:7px;padding:9px 12px;min-width:0}.st3 h4{margin:0 0 4px;font-size:13px}.st3 .c.up,.st3 .c.dn{color:var(--text)}.st3 .up h4{color:var(--res)}.st3 .dn h4{color:var(--sup)}.st3 ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.55}.st3 p{margin:0;font-size:12.5px;color:var(--muted)}.st3 b.r{color:var(--res)}.st3 .sub{color:var(--muted);font-size:12px}
+.lec{margin-top:9px;font-size:13px}.lec summary{cursor:pointer;color:var(--muted)}
+.stt{display:inline-block;font-size:11px;border:1px solid var(--line);color:var(--muted);border-radius:5px;padding:0 5px;margin:1px 3px 1px 0;white-space:nowrap}.stt.up{border-color:var(--res);color:var(--res)}.stt.dn{border-color:var(--sup);color:var(--sup)}td.sttd{white-space:normal;min-width:150px;text-align:left}
+.avz{margin:4px 0 14px;font-size:13px}.avz summary{cursor:pointer;color:var(--warn);margin-bottom:8px}.evz{margin:18px 0 8px;font-size:13px;color:var(--warn)}
+@media(max-width:760px){.st3{grid-template-columns:1fr}}
 .biasbox{margin-top:11px;padding:10px 13px;border-radius:7px;border:1px solid var(--line);
   background:var(--surface2);display:grid;grid-template-columns:1fr 1fr;gap:4px 22px}
 .biasbox.bull{border-color:var(--res);background:var(--res-bg)}
@@ -394,6 +399,7 @@ details.manual[open]{padding-bottom:16px}
         <button class="preset" data-preset="hot">高週轉高振幅</button>
         <button class="preset" data-preset="reset">清除條件</button>
       </div>
+      <details class="avz" id="avz" hidden><summary>避雷區：照著做長期會輸大盤的情境，只拿來檢查</summary><div class="presets" id="presetsAv"></div></details>
       <p class="presets-note" id="pnote">條件依據權證小哥教材整理。按下去會直接套用並篩選。</p>
       <div class="grid">
         <div class="field"><label for="f-mkt">市場</label>
@@ -440,7 +446,7 @@ details.manual[open]{padding-bottom:16px}
           <div class="range"><input id="f-mgnc1" inputmode="decimal" placeholder="≥"><span>～</span><input id="f-mgnc2" inputmode="decimal" placeholder="≤"></div></div>
         <div class="field"><label for="f-sort">排序依據</label>
           <select id="f-sort">
-            <option value="bias">多空傾向</option>
+            <option value="bias">狀態（回測過的在前）</option>
             <option value="val">成交金額</option><option value="turn">週轉率</option>
             <option value="slope20">月線斜率</option><option value="bbPos">布林位階</option>
             <option value="bbW">布林帶寬</option><option value="biasY">乖離年線</option>
@@ -1282,10 +1288,11 @@ function decoratePresets(){
     var old=bs[i].querySelector('.bt'); if(old) old.parentNode.removeChild(old);
     if(!b) continue;
     var sp=document.createElement('span'); sp.className='bt '+b.cls; sp.textContent=b.txt; bs[i].appendChild(sp);
+    if(b.cls==='dn'){ document.getElementById('presetsAv').appendChild(bs[i]); document.getElementById('avz').hidden=false; }
   }
 }
 fetch('data/bt_tags.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; })
-  .then(function(j){ if(j){ BT=j; decoratePresets(); renderEvents(); } }).catch(function(){});
+  .then(function(j){ if(j){ BT=j; decoratePresets(); renderEvents(); reShow(); } }).catch(function(){});
 
 var PRESETS={
   p1:{note:'多方策略2＋做多結論：月線上升、站上月線、位階翻正、量能放大。Phase 3 接上投信連買後會更準。',
@@ -1338,9 +1345,10 @@ var PRESETS={
         '上軌斜率 ≤ 3% 這個條件是講義做空實務原文的避開條件：上軌還在往外開的股票不能空，強勢股嘎空太恐怖。',
       s:{val:1,slope2:0,bpos1:0,supt:3,sort:'bbPos'}},
   b4:{note:'<b>貼上軌強勢走</b>：收盤貼著布林上軌（位階 ≥ 8），而且上軌還在往外開（上通斜率 ≥ 3%）。'+
-        '<br><b>出場</b>：回測裡最好的是「<b>收盤跌破月線，隔天開盤賣</b>」，平均抱 14.4 天。'+
+        '<br><b>出場</b>：回測裡最好的是「<b>收盤跌破月線，隔天開盤賣，最多抱 20 天</b>」，平均抱 14.4 天。'+
         '用「離開上軌的黑K」就出場反而會把優勢殺光（平均 3.7 天就被洗掉）。'+
-        '<br>這是目前<b>唯一</b>經過 1,336 天長樣本驗證、扣成本還賺錢的條件；2022 空頭年是負的，盤勢轉空時要小心。',
+        '<br><b>勝率只有約 37%</b>，一半以上的交易是賠的，靠少數大漲的那幾筆撐起平均；一次只買一兩檔，結果可能跟平均差很多。2022 空頭年是負的。'+
+        '<br><b>要加「營收年增」才好用</b>：扣成本與滑價後每筆 +1.58%；不分營收是 +0.96%，只小贏隨機挑的股票；營收年減的會賠。名單的「狀態」欄會標出來。',
       s:{val:1,bpos1:8,supt2:3,sort:'slopeUp'}},
   hot:{note:'高週轉、高振幅，純粹找今天最會動的。',
       s:{val:1,turn:10,amp:5,sort:'turn'}},
@@ -1432,7 +1440,7 @@ var EV_DESC={
   p1:'月線上升、站上月線、量增。', p2:'月線上升，昨跌量縮，回到月線附近。', p3:'連跌 3 天以上，今天量放大。',
   p4:'乖離年線 > 40%、紅K ≥ 3%、月線下彎。', p5:'月線下彎、跌破月線。', p6:'漲 > 3%、月線下彎、乖離年線 > 20%。',
   p7:'均量比 > 3、漲 ≥ 5%。', b1:'帶寬壓縮後，往上帶量張口。', b2:'帶寬壓縮後，往下帶量張口。',
-  b3:'月線下彎，反彈到中軌之上。', b4:'收盤貼上軌、上軌外開。出場：收盤跌破月線，隔天開盤賣。',
+  b3:'月線下彎，反彈到中軌之上。', b4:'收盤貼上軌、上軌外開。出場：收盤跌破月線，隔天開盤賣，最多抱 20 天。勝率約 37%，靠少數大漲的撐起平均。上面那排數字是固定抱幾天的版本。',
   c1:'往上帶量開布林＋投信連買＋大戶週增。', c2:'投信連買 ≥ 3 天、月線上升、站上中軌。', c3:'千張大戶週增 ≥ 0.5%。',
   c4:'投信賣超、融資增加。', c5:'券資比 ≥ 20%、月線上升、帶量上漲。', c6:'融資維持率 < 130%、月線下彎。',
   c7:'維持率 ≥ 160%、收黑、融資減少。', hot:'週轉率 ≥ 10%、振幅 ≥ 5%。'
@@ -1464,6 +1472,7 @@ function renderEvents(){
   document.getElementById('evsub').textContent=(state.meta&&state.meta.date?shortDate(state.meta.date)+' 收盤':'')+
     (BT&&BT.days?'｜回測 '+BT.days.toLocaleString('en-US')+' 天':'');
   var open={}; Array.prototype.forEach.call(box.querySelectorAll('details[open]'),function(d){ open[d.getAttribute('data-k')]=1; });
+  var hdA=0;
   box.innerHTML=info.map(function(x){
     var t=x.t, sg=(t&&t.side==='空')?-1:1, cnt=x.picks?x.picks.length:null;
     var tag=x.nt?'無法回測':(t?t.tag:'未驗證');
@@ -1475,7 +1484,8 @@ function renderEvents(){
       line.push('<span class="'+evCls(ex)+'">超額 '+evPct(ex)+'</span>');
       if(nn(t.net)) line.push('<span class="'+evCls(t.net)+'">淨 '+evPct(t.net)+'</span>');
     }
-    return '<div class="ev '+x.cls+'"><i></i><details data-k="'+x.k+'"'+(open[x.k]?' open':'')+'><summary>'+
+    var hd=(x.cls==='dn'&&!hdA)?(hdA=1,'<div class="evz">避雷區：照這些情境的方向隔天進場，長期輸大盤</div>'):'';
+    return hd+'<div class="ev '+x.cls+'"><i></i><details data-k="'+x.k+'"'+(open[x.k]?' open':'')+'><summary>'+
       '<span class="t1"><span class="nm">'+esc(evName(x.k))+(t&&t.side&&t.side!=='—'?'<span class="sd">'+esc(t.side)+'</span>':'')+'</span>'+
       '<span class="tg">'+esc(tag)+'</span></span><span class="t2">'+line.join('')+'</span></summary>'+
       '<div class="body" data-body="'+x.k+'"></div></details></div>';
@@ -1623,7 +1633,7 @@ function bias(r,o,d,k){
   var withVol  = nn(d.vr20) && d.vr20>=1.5;
   if(squeezed && opening){
     if(withVol && slopeUp0)
-      up(2,'往上帶量開布林：先壓縮到 '+n1(d.bbWMin10)+'%（講義門檻 10%）、張口 '+pc1(d.bbWChg)+
+      up(0,'往上帶量開布林（回測是反指標，隔天別追）：先壓縮到 '+n1(d.bbWMin10)+'%（講義門檻 10%）、張口 '+pc1(d.bbWChg)+
           '、均量比 '+n2(d.vr20)+' 有量，講義說是個好買點');
     else if(withVol && nn(d.slopeLo) && d.slopeLo<0)
       dn(2,'往下帶量開布林：壓縮後張口 '+pc1(d.bbWChg)+'、下軌往下、均量比 '+n2(d.vr20)+
@@ -1687,42 +1697,62 @@ function bias(r,o,d,k){
   return {n:n, tag:tag, bull:bull, bear:bear, miss:miss, warn:warn, vetoes:vetoes};
 }
 
-function biasCell(b){
-  var cls = b.tag==='偏多'?'r':(b.tag==='偏空'?'s':'m');
-  var tip = (b.bull.length?'偏多：\n・'+b.bull.join('\n・'):'')+
-            (b.bull.length&&b.bear.length?'\n\n':'')+
-            (b.bear.length?'偏空：\n・'+b.bear.join('\n・'):'');
-  if(b.warn&&b.warn.length) tip += (tip?'\n\n':'')+'注意：\n・'+b.warn.join('\n・');
-  (b.vetoes||[]).forEach(function(v){
-    tip += (tip?'\n\n':'')+'講義說這種不要做'+v.side+'：\n・'+v.list.join('\n・');
-  });
-  tip = tip || '沒有明顯訊號';
-  return '<td title="'+esc(tip)+'"><span class="'+cls+'">'+b.tag+
-         (b.n?(' '+(b.n>0?'+':'')+b.n):'')+'</span>'+
-         (b.vetoes||[]).map(function(v){return '<span class="veto">不宜'+v.side+'</span>';}).join('')+'</td>';
+/* 2026-12-26：拿掉「多空傾向」總分（沒回測過、月線與上軌重複計分、把反指標的往上帶量開布林當加分）。
+   改成三塊：①命中哪些回測過的做多方法 ②避雷（反指標、處置中、講義說不要做）③缺哪些資料。講義條件逐條列出、不計分。 */
+var CK=null, RVF=null, AVC=null;
+fetch('data/bt_check.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ CK=j; reShow(); }).catch(function(){});
+fetch('data/rev_flags.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j){ RVF={d:j.usable_from}; ['new_high','yoy_pos','yoy_neg','yoy3'].forEach(function(k){ var m=RVF[k]={}; (j[k]||[]).forEach(function(c){ m[c]=1; }); }); reShow(); } }).catch(function(){});
+function reShow(){ AVC=null; try{ var e=document.getElementById('results'); if(e&&e.children.length) runQuery(); }catch(x){} }
+function dispOf(code){ var d=KLV&&KLV.disp&&KLV.disp[code]; return d&&d[1]>0?d:null; }
+/* 方法與判定：data/bt_check.json（有效策略健檢，2026-12-26 事先登記）。up＝健檢「維持」而且扣完每筆淨 ≥ 0.15%（同回測標籤標準），其他用灰框 */
+var VHOLD={S1:'跌破月線賣，最多 20 天',S2:'跌破月線賣，最多 20 天',S3:'',S4:'',S5:'抱 10 天'};
+function vhold(k){ return VHOLD[k]||'回測是每月 11 日公布後馬上買、抱 20 天'+(RVF&&RVF.d?'（這期 '+RVF.d.slice(4,6)+'-'+RVF.d.slice(6)+'）':''); }
+function vtxt(v){ return v.j?'扣成本與滑價後每筆 '+pc(v.net)+'，勝率 '+n1(v.win)+'%；'+(v.up?'健檢通過':v.net<.15?'贏大盤，但扣完等於沒賺':'只小贏隨機挑的股票'):''; }
+function verOf(code,o,d,k){
+  d=d||{}; k=k||{}; var a=[];
+  if(!(nn(o.valE)&&o.valE>=1)) return a;
+  if(nn(d.bbPos)&&d.bbPos>=8&&nn(d.slopeUp)&&d.slopeUp>=3) a.push(RVF&&RVF.yoy_pos&&RVF.yoy_pos[code]?['S2','貼上軌＋營收年增']:['S1',RVF&&RVF.yoy_neg&&RVF.yoy_neg[code]?'貼上軌（營收年減）':'貼上軌強勢走']);
+  if(k.invD===1&&nn(k.inv)&&k.inv>=300) a.push(['S5','投信首日大買']);
+  if(RVF&&RVF.new_high&&RVF.new_high[code]) a.push(['S3','營收創 12 個月新高']);
+  if(RVF&&RVF.yoy3&&RVF.yoy3[code]) a.push(['S4','營收連 3 月年增 > 20%']);
+  return a.map(function(x){ var c=CK&&CK.s&&CK.s[x[0]]; var z=c&&c.L&&c.L[3]||{}; return {k:x[0],n:x[1],j:c?c.judge:'',net:z.net,win:z.win,up:!!c&&c.judge==='維持'&&z.net>=.15}; });
 }
-
-// 查詢頁：把偏多、偏空的理由整條列出來，讓你自己判斷哪幾條算數
+// 今天命中哪些「反指標」情境（標籤來自 bt_tags.json，跟篩選頁同一套條件）；整批算一次就存起來
+function avoidMap(){
+  if(AVC) return AVC; if(!BT||state.empty) return {}; var m={};
+  Object.keys(PRESETS).forEach(function(k){ var t=BT.tags&&BT.tags[k]; if(!t||t.cls!=='dn'||BT_NOTEST[k]) return;
+    scanWith(presetF(PRESETS[k].s)).out.forEach(function(it){ (m[it.r.code]=m[it.r.code]||[]).push([evName(k),t.side,+t.h,(t.side==='空'?-1:1)*t.excess]); }); });
+  return AVC=m;
+}
+function statCell(it){
+  var c=it.r.code, V=verOf(c,it.o,it.d,it.k), A=avoidMap()[c]||[], D=dispOf(c);
+  var h=(D?'<span class="stt dn" title="處置到 '+D[0]+'，期間不能當沖">處置中</span>':'')+
+    V.map(function(v){ return '<span class="stt '+(v.up?'up':'')+'" title="'+esc(v.n+'：'+vhold(v.k)+'；'+vtxt(v).replace(/<[^>]*>/g,''))+'">'+esc(v.n)+'</span>'; }).join('')+
+    [[A.filter(function(x){ return x[2]===1; }),'隔天別追','只抱 1 天會輸大盤：'],[A.filter(function(x){ return x[2]!==1; }),'避雷','反指標：']].map(function(g){
+      return g[0].length?'<span class="stt dn" title="'+esc(g[2]+g[0].map(function(x){ return x[0]+'（'+x[1]+'）'; }).join('、'))+'">'+g[1]+'</span>':''; }).join('')+
+    (it.b.vetoes||[]).map(function(v){ return '<span class="stt" title="'+esc(v.list.join('\n'))+'">不宜'+v.side+'</span>'; }).join('');
+  return '<td class="sttd">'+(h||'<span class="na">—</span>')+'</td>';
+}
 function biasBlock(r,o){
-  var b=bias(r,o,ind(r.code),chip(r.code));
-  if(!b.bull.length && !b.bear.length) return '';
-  var cls = b.tag==='偏多'?'bull':(b.tag==='偏空'?'bear':'flat');
-  var li=function(a){ return a.map(function(s){return '<li>'+s+'</li>';}).join(''); };
-  return '<div class="biasbox '+cls+'">'+
-    '<div class="biashead">多空傾向：<b>'+b.tag+'</b>'+(b.n?('　講義訊號淨分 '+(b.n>0?'+':'')+b.n):'')+
-      '<span class="sub">　（依講義原文統計，不是買賣建議）</span></div>'+
-    (b.warn&&b.warn.length?'<div class="biaswarn">⚠ '+b.warn.join('<br>⚠ ')+'</div>':'')+
-    (b.vetoes||[]).map(function(v){
-      return '<div class="biasveto"><b>講義說這種不要做'+v.side+'</b>　'+v.list.join('<br>')+'</div>';
-    }).join('')+
-    (b.miss&&b.miss.length?'<div class="biasmiss">缺：'+b.miss.join('、')+'</div>':'')+
-    (b.bull.length?'<div class="biascol"><div class="t up">偏多 '+b.bull.length+' 條</div><ul>'+li(b.bull)+'</ul></div>':'')+
-    (b.bear.length?'<div class="biascol"><div class="t down">偏空 '+b.bear.length+' 條</div><ul>'+li(b.bear)+'</ul></div>':'')+
-    '</div>';
+  var d=ind(r.code), k=chip(r.code), b=bias(r,o,d,k), V=verOf(r.code,o,d,k), A=avoidMap()[r.code]||[], D=dispOf(r.code);
+  var li=function(a){ return '<ul>'+a.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ul>'; }, X=[];
+  if(D) X.push('<b>處置中</b>，到 '+D[0].slice(5)+'（期間不能當沖，成交會變少）');
+  if(RVF&&RVF.yoy_neg&&RVF.yoy_neg[r.code]&&V.some(function(v){ return v.k==='S1'; })) X.push('<b>強勢但營收年減</b>：貼上軌強勢走只有營收年增的才賺，年減的長期每筆 −0.88%');
+  A.forEach(function(x){ X.push('<b>'+esc(x[0])+'</b>：反指標，隔天開盤'+(x[1]==='空'?'空':'買')+'、抱 '+x[2]+' 天，平均比大盤差 '+Math.abs(x[3]).toFixed(2)+'%'); });
+  (b.vetoes||[]).forEach(function(v){ X.push('講義說不要做'+v.side+'：'+v.list.join('；')); });
+  (b.warn||[]).forEach(function(w){ X.push(w); });
+  return '<div class="st3">'+
+    '<div class="c up"><h4>回測過的做多方法</h4>'+(V.length?li(V.map(function(v){
+        return '<b'+(v.up?' class="r"':'')+'>'+esc(v.n)+'</b>　'+vhold(v.k)+(v.j?'<br><span class="sub">'+vtxt(v)+'</span>':''); })):'<p>沒有命中</p>')+'</div>'+
+    '<div class="c dn"><h4>避雷</h4>'+(X.length?li(X):'<p>沒有</p>')+'</div>'+
+    '<div class="c"><h4>缺的資料</h4>'+li(['主力買賣超（要券商分點）：到<a href="chips.html#'+encodeURIComponent(r.code)+'">籌碼看板</a>匯入後看','大戶、散戶持股每週才更新一次，歷史只有幾週'])+'</div></div>'+
+    (b.bull.length||b.bear.length?'<details class="lec"><summary>講義條件逐條看：偏多 '+b.bull.length+'、偏空 '+b.bear.length+'（沒有整組回測過，不計分）</summary><div class="biasbox flat">'+
+      (b.bull.length?'<div class="biascol"><div class="t up">偏多</div>'+li(b.bull)+'</div>':'')+
+      (b.bear.length?'<div class="biascol"><div class="t down">偏空</div>'+li(b.bear)+'</div>':'')+'</div></details>':'');
 }
 
 function sortVal(it,key){
-  if(key==='bias') return it.b?it.b.n:null;
+  if(key==='bias') return verOf(it.r.code,it.o,it.d,it.k).filter(function(v){ return v.up; }).length*10-(avoidMap()[it.r.code]||[]).length-(dispOf(it.r.code)?5:0);
   if(key==='close') return it.r.c;
   if(key==='vol') return it.r.vol;
   if(key==='runNet') return it.d?((it.d.runUp||0)-(it.d.runDn||0)):null;
@@ -1737,7 +1767,7 @@ function sortVal(it,key){
    說明一律寫「數字往哪邊代表偏多還是偏空」，篩完才知道該往哪個方向想。 */
 var COLS=[
   ['股票','',''],
-  ['多空傾向','bias','照講義原文統計：多方看「主力買、投信買、上軌翹、月線升」，空方看「月線下彎、主力賣、散戶買進、集保戶數大增」。正的偏多、負的偏空，停在數字上會列出是哪幾條。主力買賣超要分點資料，免費拿不到，那一條缺著。另外講義有兩條「不要做」的避開條件，方向對得上時會在後面標紅字：做空要避開上軌斜率 > 3% 與月線斜率 > 1% 的強勢股（嘎空太恐怖），做多要避開下軌斜率 < −3% 與月線斜率 < −1% 的弱勢股（只能短多）。訊號統計，不是買賣建議。'],
+  ['狀態','bias','紅框＝健檢通過的做多方法（停在上面看抱多久、每筆賺多少）；灰框的方法＝回測過但扣完幾乎沒賺，或只小贏隨機。綠框＝避雷：處置中，或今天命中反指標情境（「隔天別追」是只抱 1 天會輸大盤，跟抱好幾天的方法不衝突）。灰框「不宜空／不宜多」＝講義的避開條件。排序：命中多的在前、避雷的在後。'],
   ['昨收','close','前一個交易日的收盤價。'],
   ['漲跌','chgPct','前一日漲跌幅。'],
   ['量(張)','vol','前一日成交張數。'],
@@ -1940,7 +1970,7 @@ function showMore(){
         (openNoVol?'<span class="novol">無量</span>':'')+'</td>'
       : '<td class="na">—</td>';
     html+='<tr><td class="nm"><em>'+esc(r.code)+'</em>'+esc(r.name)+'</td>'+
-      biasCell(add[i].b)+
+      statCell(add[i])+
       '<td>'+n2(r.c)+'</td>'+
       '<td class="'+(o.chgPct>=0?'up':'down')+'">'+(o.chgPct===null?'—':pc(o.chgPct))+'</td>'+
       cell(r.vol,function(v){return String(Math.round(v));})+

@@ -7,15 +7,15 @@
 
 母體（兩邊共用）：四碼一般股、今天有成交、成交金額 ≥ 1 億、量 ≥ 1,000 張（入門班錄影）、帶寬 ≥ 5%（講義：低於 5% 振幅小，不適合當沖）、
   不是一價到底、下一個交易日不在處置期間（處置中不能現股當沖）。
-否決（做空）：上軌斜率 > 3%（講義：避開強勢股，嘎空）。
+否決（做空）：上軌斜率 > 3%（講義：避開強勢股，嘎空）。2026-12-26 起所有做空理由都套用（fsell 原本只標提醒）。
 理由（一檔可以同時有好幾個；代號對應 watch.html 的說明）
   做空
     b3    反彈放空點：月斜 ≤ 0、位階 ≥ 0（＝backtest.py b3）
     p6    價背離空：漲 ≥ 3%、月斜 ≤ 0、年線乖離 ≥ 20%（＝backtest.py p6）
-    dist  高檔出貨股反彈：年線乖離 > 30%，今天漲 ≥ 3% 收紅、或從月線下反彈碰到月線；創 60 天新高的不算（新手班 p201～p206，缺主力與散戶條件）
+    dist  高檔出貨股反彈：年線乖離 > 30%，今天漲 ≥ 3% 收紅、或從月線下反彈碰到月線而且收盤沒有比昨天低（12-26 加）；創 60 天新高的不算（新手班 p201～p206，缺主力與散戶條件）
     chan  平行通道碰上軌（monitor.py chanTop）
     aut2  秋天連兩根紅K（monitor.py autumn2）
-    fsell 漲停但外資賣超（研究_名單與漲停 第 3 節，探索）；這條不套上軌斜率否決，改標嘎空風險
+    fsell 漲停但外資賣超（研究_名單與漲停 第 3 節，探索）
     red   大紅K（收紅、漲 ≥ 5%）：只是候選，網頁算出隔日沖買超 ≥ 量 5% 才列進名單
   做多
     b4    貼上軌強勢走：位階 ≥ 8、上軌斜率 ≥ 3%（＝backtest.py b4；抱到跌破月線才有賺，隔天追沒有）
@@ -115,7 +115,7 @@ def main():
             S.append("b3")
         if chg >= 3 and s20 <= 0 and by is not None and by >= 20:
             S.append("p6")
-        if by is not None and by > 30 and h < hi60 and ((chg >= 3 and c > o) or (pc < ma20y and h >= ma20)):
+        if by is not None and by > 30 and h < hi60 and ((chg >= 3 and c > o) or (pc < ma20y and h >= ma20 and c >= pc)):
             S.append("dist")
         if code in st["chanTop"]:
             S.append("chan")
@@ -123,11 +123,11 @@ def main():
             S.append("aut2")
         if c > o and chg >= 5:
             S.append("red")
+        if chg >= 9.5 and fgn is not None and fgn < 0:
+            S.append("fsell")
         if su > 3 and S:
             cut["up3"] += any(x != "red" for x in S)
             S = []
-        if chg >= 9.5 and fgn is not None and fgn < 0:
-            S.append("fsell")
         if pos >= 8 and su >= 3:
             L.append("b4")
         if inv is not None and inv >= 300 and invd == 1:

@@ -47,7 +47,8 @@
     bigrun  飆股前置：近 60 天最高 ÷ 最低 ≥ 1.2、收 ≥ 季線且季線上升、近 5 天均量 < 前 20 天均量 × 0.7、
             收盤在支撐價區內或上方 2% 內（使用者 12-20）
     lowburst 低檔橫盤爆量大紅K：昨天位階 ≤ 0 且帶寬 ≤ 10%、今天量 ≥ 前 20 天均量 × 2、漲 ≥ 5%、收紅（新手班 p166）
-    chanTop 平行通道碰上軌：上下軌單日斜率都在 ±0.3% 內、帶寬 ≥ 10%、最高 ≥ 上軌（影片 4-4，做空方向）
+    chanTop 平行通道碰上軌：上下軌單日斜率都在 ±0.3% 內、帶寬 ≥ 10%、最高 ≥ 上軌，而且收盤位階 ≥ 8（影片 4-4，做空方向；
+            收盤條件 2026-12-26 加：原本只看最高價，會選到當天已經從上軌重挫下來的）
     autumn2 秋天連兩紅K：季節含秋、今天和昨天都收紅（入門班錄影，做空方向）
     firstPB 創高後第一次回檔到上升月線：近 20 天內創 60 天新高、月線單日斜率 > 0、今天最低 ≤ 月線 × 1.01 且收 ≥ 月線、創高後第一次碰（進階班錄影）
   處置監測（處置期間來自官方公告；基準價＝進處置前一天收盤）
@@ -396,7 +397,7 @@ def main():
                 and chg is not None and chg >= 5 and C[t] > O[t]):
             strat["lowburst"].append(code)
         if (not etf and sU is not None and sL is not None and abs(sU) <= 0.3 and abs(sL) <= 0.3 and bw is not None and bw >= 10
-                and H[t] >= up[t]):
+                and H[t] >= up[t] and pos is not None and pos >= 8):
             strat["chanTop"].append(code)
         if not etf and "autumn" in seas and C[t] > O[t] and C[t - 1] > O[t - 1]:
             strat["autumn2"].append(code)
@@ -446,7 +447,7 @@ def main():
         json.dump(dict(date=date, ydate=comp["date"], hasy=has_yield, rows=rows, disp=disp, strat=strat,
                        stale=stale, inds=inds), f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join("data", "keylevels.json"), "w", encoding="utf-8") as f:
-        json.dump(dict(date=date, kl=kl), f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(dict(date=date, kl=kl, disp={d["code"]: [d["end"], d["left"]] for d in disp}), f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join("data", "adj.json"), "w", encoding="utf-8") as f:
         json.dump(dict(date=date, f=adj_out, skip=sorted(noadj)), f, ensure_ascii=False, separators=(",", ":"))
     fcnt = {}

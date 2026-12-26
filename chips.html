@@ -302,17 +302,17 @@ var S = {
   bk:{}, cls:{}, status:{}, mpRows:0,  // 分點：bk[code][date] = rows
   sel:null, days:1, side:'buy', months:6,
   track:[],                          // 追蹤中的分點名稱
-  panes:{vol:true, main:true, fgn:true, inv:true, dlr:false, dS:false, dH:false, isum:false, mgn:false, qfii:false, tdcc:false, track:true, ev:false, pat:true, smc:true, mev:true},
+  panes:{vol:true, main:true, fgn:true, inv:true, dlr:false, dS:false, dH:false, isum:false, mgn:false, qfii:false, tdcc:false, track:true, ev:false, pat:false, smc:false, mev:true},
   range:null, picking:false,         // 區間累計：{from,to}（YYYYMMDD）
   cfg:{evN:3, evK:5, occN:10, bhW:20} // 籌碼事件連續天數、爆量倍數、分點占量天數、行為觀察天數（使用者可改）
 };
 try{ var saved=JSON.parse(localStorage.getItem('twlvChipsUI')||'{}');
-  if(saved.panes) for(var k in saved.panes) if(k in S.panes) S.panes[k]=!!saved.panes[k];
+  if(saved.panes) for(var k in saved.panes) if(k in S.panes && !(saved.v!==2 && (k==='pat'||k==='smc'))) S.panes[k]=!!saved.panes[k]; // 12-26：型態、SMC 改成預設不畫，舊設定重設一次
   if(saved.months!=null) S.months=saved.months;
   if(saved.ph&&typeof saved.ph==='object') S.ph=saved.ph;
   if(saved.cfg) for(var kc in saved.cfg) if(kc in S.cfg && +saved.cfg[kc]>0) S.cfg[kc]=+saved.cfg[kc];
 }catch(e){}
-function saveUI(){ try{ localStorage.setItem('twlvChipsUI', JSON.stringify({panes:S.panes,months:S.months,ph:S.ph||{},cfg:S.cfg})); }catch(e){} }
+function saveUI(){ try{ localStorage.setItem('twlvChipsUI', JSON.stringify({v:2,panes:S.panes,months:S.months,ph:S.ph||{},cfg:S.cfg})); }catch(e){} }
 
 var PANES = [
   ['vol','成交量＋均量線'],['main','主力買賣超'],['fgn','外資'],['inv','投信'],['dlr','自營商'],['dS','自營（自行買賣）'],['dH','自營（避險）'],['isum','三大法人合計'],
@@ -752,8 +752,8 @@ function updateLegend(d){
   else if(o.bbW!=null&&o.bbW<5) flags.push('<span class="badge" title="帶寬 &lt; 5：股價長期振幅小，不適合當沖（講義；沒有盤中資料，無法回測）">帶寬小：不適合當沖</span>');
   if(o.bbW!=null&&o.bbW<10) flags.push('<span class="badge">擠壓中</span>');
   if(o.open) flags.push('<span class="badge">'+(o.sUp>1?'往上':(o.sLo<-1?'往下':''))+'開布林</span>');
-  if(o.b1) flags.push('<span class="badge warn" title="回測 1,336 天：隔天開盤追進去會穩定小賠（反指標）">往上帶量開布林：隔天別追</span>');
-  if(o.b4) flags.push('<span class="badge" style="border-color:var(--res);color:var(--res)" title="回測 1,336 天：跌破月線才賣，淨 +1.27%，可信度中">貼上軌強勢走</span>');
+  if(o.b1) flags.push('<span class="badge warn" title="長期回測：隔天開盤追進去會穩定小賠（反指標）">往上帶量開布林：隔天別追</span>');
+  if(o.b4) flags.push('<span class="badge" style="border-color:var(--res);color:var(--res)" title="長期回測：跌破月線才賣、最多抱 20 天，營收年增的平均每筆有賺、年減的會賠；勝率只有約 37%，靠少數大漲的撐起平均">貼上軌強勢走</span>');
   legendSet('k', dot('--c2')+'月線 '+(b.m[i]!=null?b.m[i].toFixed(2):'—')+'　'+dot('--muted')+'布林 '+(b.up[i]!=null?b.up[i].toFixed(2):'—')+' / '+(b.lo[i]!=null?b.lo[i].toFixed(2):'—')+
     '　<span class="tip" title="月(今) ÷ 月(昨) − 1；&gt; 1 超級強勢、&lt; −1 超級弱勢">月線斜率</span> <span class="'+cls(o.s20)+'">'+n1(o.s20,2)+'%</span>'+
     '　<span class="tip" title="上軌 = 10、中軌 = 0、下軌 = −10">位階</span> <b>'+n1(o.pos)+'</b>'+(o.zone?'（'+o.zone+'）':'')+
@@ -976,8 +976,8 @@ function renderPatterns(){
   var v=patInView().slice(-8).reverse();
   $('patOut').innerHTML = v.length ? v.map(function(e){
     return '<li><span><span class="'+(e.s>0?'r':'g')+'">'+esc(e.t)+'</span>'+(e.vol?' <span class="mu">帶量</span>':'')+patStat(e.t)+
-      '<br><span class="mu" style="font-size:11.5px">頸線 '+e.neck+'・目標 '+e.tgt+'・停損 '+e.stop+'</span></span><span class="mono mu">'+iso(e.d)+'</span></li>'; }).join('')+
-    '<li class="mu" style="border:0">只用當天以前的資料；訊號日＝收盤第一次突破（跌破）頸線。紅↑多方型態、綠↓空方型態；實線連轉折點、虛線是頸線。目標、停損只是型態量法，不是建議</li>' :
+      '<br><span class="mu" style="font-size:11.5px">頸線 '+e.neck+'</span></span><span class="mono mu">'+iso(e.d)+'</span></li>'; }).join('')+
+    '<li class="mu" style="border:0">只用當天以前的資料；訊號日＝收盤第一次突破（跌破）頸線。紅↑多方型態、綠↓空方型態；實線連轉折點、虛線是頸線。長期回測多數型態照著做沒有賺，所以預設不畫在 K 線上，也不列目標價</li>' :
     '<li class="mu" style="border:0">這段期間沒有辨識到型態</li>';
 }
 /* 回測判定標籤（2026-10-27）：淨卡在 0 附近不算通過（回測方法說明：贏大盤但淨 ≤ 0 只能當濾網） */

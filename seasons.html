@@ -162,7 +162,7 @@ var STRAT=[
   ['bigrun','飆股前置','long','近 60 天漲過 20% 以上、站在上升的季線上，量縮（近 5 天均量 < 20 天均量 7 成），收在關鍵支撐價區內或上方 2%。等帶量突破才算表態，跌破價區停損。'],
   ['firstPB','創高後第一次回檔到上升月線','long','近 20 天創 60 天新高，月線向上，今天最低碰到月線（1% 內）、收在月線上，而且是創高後第一次碰。第二次回檔不算。'],
   ['lowburst','低檔橫盤爆量大紅K','long','昨天位階 ≤ 0、帶寬 ≤ 10%，今天量 ≥ 20 天均量 2 倍、漲 ≥ 5%、收紅。'],
-  ['chanTop','平行通道碰上軌','short','上下軌單日斜率都在 ±0.3% 內、帶寬 ≥ 10%，今天最高碰到上軌。課程：碰上軌空、跌到下軌補。'],
+  ['chanTop','平行通道碰上軌','short','上下軌單日斜率都在 ±0.3% 內、帶寬 ≥ 10%，今天最高碰到上軌、收盤還在上軌附近（位階 ≥ 8）。課程：碰上軌空、跌到下軌補。'],
   ['autumn2','秋天連兩根紅K','short','季節是秋（月斜 −1～0、年線乖離 > 30%），今天和昨天都收紅。課程：秋天兩根紅K是空點。']
 ];
 /* 主力 N 日（12-22）：讀籌碼看板匯入在這台瀏覽器的分點（IndexedDB twlvBroker），只在本機算、不上傳。
@@ -245,7 +245,7 @@ function table(){
 }
 function strat(){
   $('strat').innerHTML=STRAT.map(function(s){
-    var L=(S.d.strat[s[0]]||[]).map(function(c){ var r=S.d.rows[c]||[]; return '<li><span><a href="chips.html#'+c+'">'+c+'</a> '+esc(r[0]||'')+'</span><span class="num">'+n2(r[1])+' <span class="'+cls(r[2])+'">'+pc(r[2])+'</span></span></li>'; });
+    var L=(S.d.strat[s[0]]||[]).map(function(c){ var r=S.d.rows[c]||[]; var dp=(S.d.disp||[]).filter(function(x){ return x.code===c&&x.left>0; })[0]; return '<li><span><a href="chips.html#'+c+'">'+c+'</a> '+esc(r[0]||'')+(dp?' <span class="mu" style="font-size:12px;color:var(--warn)">處置中，到 '+dp.end.slice(5)+'</span>':'')+'</span><span class="num">'+n2(r[1])+' <span class="'+cls(r[2])+'">'+pc(r[2])+'</span></span></li>'; });
     return '<div class="card st" style="margin:0;box-shadow:none"><h2>'+s[1]+' <span class="dir '+s[2]+'">'+(s[2]==='long'?'多':'空')+'</span> <span class="mu num" style="font-size:12px;margin-left:auto">'+L.length+' 檔</span></h2>'+
       '<p class="cond">'+s[3]+'</p>'+(L.length?'<ul>'+L.join('')+'</ul>':'<div class="empty">今天沒有</div>')+'</div>';
   }).join('');
