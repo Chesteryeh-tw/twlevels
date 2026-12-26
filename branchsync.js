@@ -11,7 +11,14 @@ var BranchSync=(function(){
   var PACK=/^BranchClean.*_(\d{8})_(\d{8})_v(\d+)$/, GOVZIP='八大行庫_最新.zip', GOVCSV='stockdog_p4_lots_clean.csv',
     BANK=['bank_taiwan','land_bank','cooperative','mega','first_bank','hua_nan','chang_hwa','taiwan_business'];
   // 分點名稱統一：12-21 起來源從 HiStock 換成富邦，同一家寫法不同（元大→元大證券、臺銀證券→臺銀、犇→(牛牛牛)、臺灣企銀→台灣企銀）。跟本機 branch.py 的 canon() 同一套，只在讀出來時換，存的是原文
-  function canon(b){ b=String(b==null?'':b).trim().replace('(牛牛牛)','犇'); if(b.indexOf('台灣企銀')===0) b='臺'+b.slice(1);
+  // 元大改名（12-27，GPT 查公告＋HiStock 103 天逐日核對）：名字被別家接手，同一個名字在兩個來源是不同分點，所以要傳 hi（true＝HiStock、false＝富邦；富邦沒有均價）和日期
+  function canon(b,hi,day){ b=String(b==null?'':b).trim().replace('(牛牛牛)','犇');
+    if(b==='元大-南屯') return hi===true?'元大-市府':hi===false?'元大-向上':b;                      // 9853 原南屯→市府（11-30）；9824 原向上→南屯（12-21）
+    if(b==='元大-四維') return '元大-亞灣';                                                              // 9831（10-19）
+    if(b==='元大-屏南') return '元大-屏東中正';                                                          // 981r
+    if(b==='元大-彰化民生') return '元大-彰化';                                                          // 989J
+    if(b==='元大-彰化'&&hi===true&&day<'20261214') return '元大-彰興';                                   // 981G 原彰化→彰興；12-14 起的彰化是 989J
+    if(b.indexOf('台灣企銀')===0) b='臺'+b.slice(1);
     return b.length>3&&b.slice(-2)==='證券'&&b.indexOf('-')<0?b.slice(0,-2):b; }
   var box=null, onNew=function(){}, busy=false, DB=null;
   function idb(){ return new Promise(function(res,rej){ if(DB) return res(DB);

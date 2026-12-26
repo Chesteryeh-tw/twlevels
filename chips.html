@@ -280,7 +280,7 @@ table.rt th:first-child,table.rt td:first-child{text-align:left}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="branchsync.js?v=20261227"></script>
+<script src="branchsync.js?v=20261227b"></script>
 <script>
 (function(){
 'use strict';
@@ -380,11 +380,11 @@ function idbClear(){ return idb().then(function(d){ return new Promise(function(
 });});}
 // 10-30：列改存成陣列省空間（[side,rank,broker,buy,sell,net,avg,history_mode,broker_class]），讀出來還原成物件
 var KEEP=['side','rank','broker','buy_lots','sell_lots','net_lots','avg_price','history_mode','broker_class'];
-function unpack(r){ if(!Array.isArray(r)) return r; var o={}; for(var i=0;i<KEEP.length;i++) o[KEEP[i]]=r[i]; o.broker=BranchSync.canon(o.broker); return o; }
+function unpack(r,d){ if(!Array.isArray(r)){ r.broker=BranchSync.canon(r.broker,!!r.avg_price,d); return r; } var o={}; for(var i=0;i<KEEP.length;i++) o[KEEP[i]]=r[i]; o.broker=BranchSync.canon(o.broker,!!o.avg_price,d); return o; }
 function canonCls(c){ var o={}; Object.keys(c||{}).forEach(function(k){ var n=BranchSync.canon(k); if(!o[n]||c[k].classification_status!=='unknown') o[n]=c[k]; }); return o; }
 function loadBk(code){ return idbGet(code,'stk').then(function(rec){
   S.bk={}; S.status={};
-  if(rec){ var bk={}; Object.keys(rec.bk||{}).forEach(function(d){ bk[d]=rec.bk[d].map(unpack); }); S.bk[code]=bk; S.status[code]=rec.st||{}; } }); }
+  if(rec){ var bk={}; Object.keys(rec.bk||{}).forEach(function(d){ bk[d]=rec.bk[d].map(function(r){ return unpack(r,d); }); }); S.bk[code]=bk; S.status[code]=rec.st||{}; } }); }
 
 /* ---------- CSV ---------- */
 function parseCSV(text){

@@ -80,7 +80,7 @@ dl.df dt{color:var(--text);font-weight:500} dl.df dd{margin:0}
   <details class="info" id="defs"><summary>理由、籌碼欄位與限制</summary><div id="defb"></div></details>
 </main>
 <script src="site.js"></script>
-<script src="branchsync.js?v=20261227"></script>
+<script src="branchsync.js?v=20261227b"></script>
 <script>
 (function(){
 'use strict';
@@ -123,13 +123,13 @@ function openDB(){ return new Promise(function(res){ var q; try{ q=indexedDB.ope
 function rq(r){ return new Promise(function(res,rej){ r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }); }
 var nz=function(v){ return v===''||v==null||isNaN(+v)?null:+v; };
 var cn=BranchSync.canon;
-function row(x){ return Array.isArray(x)?{s:x[0],b:cn(x[2]),v:nz(x[5])}:{s:x.side,b:cn(x.broker),v:nz(x.net_lots)}; }
-function nets(R){ var o={}, bad={}; (R||[]).forEach(function(x){ x=row(x); if(x.v==null||!x.b) return;       // 同分點跨兩榜：一致合併、不一致不用
+function row(x,d){ return Array.isArray(x)?{s:x[0],b:cn(x[2],!!x[6],d),v:nz(x[5])}:{s:x.side,b:cn(x.broker,!!x.avg_price,d),v:nz(x.net_lots)}; }
+function nets(R,d){ var o={}, bad={}; (R||[]).forEach(function(x){ x=row(x,d); if(x.v==null||!x.b) return;       // 同分點跨兩榜：一致合併、不一致不用
     if(x.b in o&&o[x.b]!==x.v) bad[x.b]=1; o[x.b]=x.v; }); Object.keys(bad).forEach(function(b){ delete o[b]; }); return o; }
 /* 隔日沖分點（研究_隔日沖分點 2-3）：淨買 ≥ 當天量 0.5%（量 ≥ 100 張）的買進，隔天賣掉 ≥ 70% 的比例 ≥ 25%，可判定 ≥ 20 筆，而且顯著高於全體（z ≥ 2.33）。
    隔天沒上榜：賣超榜滿 15 家、而且買的 70% 比第 15 名還多 → 確定沒賣夠；其他算判不出、不計。 */
 function flippers(db,sum,cal){
-  var key='v2|'+sum.dates.map(function(d){ return d+':'+((sum.dayRows||{})[d]||0); }).join();
+  var key='v3|'+sum.dates.map(function(d){ return d+':'+((sum.dayRows||{})[d]||0); }).join();
   return rq(db.transaction('kv').objectStore('kv').get('dayflip')).then(function(o){
     if(o&&o.key===key) return o;
     $('bnote').textContent='正在用你的分點找隔日沖分點，第一次約需一分鐘…';
@@ -144,7 +144,7 @@ function flippers(db,sum,cal){
         var bk=k.value.bk||{}, sv=k.value.st||{};
         if(/^[1-9]\d{3}$/.test(k.key)) Object.keys(bk).forEach(function(d){ var e=nx[d], vol=sv[d]&&nz(sv[d].raw_volume_lots);
           if(!e||!vol||vol<100||!(bk[e]||[]).length) return;
-          var a=nets(bk[d]), z=nets(bk[e]), sell=bk[e].map(row).filter(function(x){ return x.s==='sell'&&x.v!=null; }).map(function(x){ return Math.abs(x.v); });
+          var a=nets(bk[d],d), z=nets(bk[e],e), sell=bk[e].map(function(x){ return row(x,e); }).filter(function(x){ return x.s==='sell'&&x.v!=null; }).map(function(x){ return Math.abs(x.v); });
           var last=sell.length>=15?Math.min.apply(null,sell):null;
           Object.keys(a).forEach(function(b){ var q=a[b]; if(!(q>0)||q<vol*.005) return; var hit;
             if(b in z) hit=-z[b]>=.7*q; else if(last!=null&&.7*q>last) hit=false; else return;
@@ -176,7 +176,7 @@ function loadBr(){
           for(var i=iL-n+1;i<=iL;i++){ var d=D.days[i], R=bk[d]; v+=vs[i]; if(R&&R.length) R.forEach(function(y){ y=row(y); if(y.v!=null) a+=y.v; });
             else if(!(sv[d]&&/no_trade/.test(sv[d].branch_missing_reason||''))) miss++; }
           return miss||!v?null:a/v*100; });
-        if((bk[last]||[]).length&&vol){ var z=nets(bk[last]), g=0,f=0,G=[],Q=[];
+        if((bk[last]||[]).length&&vol){ var z=nets(bk[last],last), g=0,f=0,G=[],Q=[];
           Object.keys(z).forEach(function(b){ if(GOV.test(b)){ g+=z[b]; G.push([b,z[b]]); } if(FL.B[b]&&z[b]>0){ f+=z[b]; Q.push([b,z[b],FL.B[b]]); } });
           var by=function(a,b){ return Math.abs(b[1])-Math.abs(a[1]); };
           o.g=G.length?g/vol*100:null; o.gn=G.length?g:null; o.G=G.sort(by); o.f=FL.n?f/vol*100:null; o.fn=f; o.Q=Q.sort(by); }
