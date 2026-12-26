@@ -56,6 +56,10 @@ on:
         description: "地板／天花板＋爆量、強勢股拉回位階≤5（權證小哥 EP86，事先登記 20261213），存成 data/bt_floor.json"
         type: boolean
         default: false
+      check:
+        description: "有效策略健檢（不重複買、買不到、滑價、10 檔帳戶，事先登記 20261226），存成 data/bt_check.json"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -244,6 +248,11 @@ jobs:
           pip install -q numpy
           python bt_floor.py
 
+      # 2026-12-26：有效策略健檢，事先登記 preregistration/有效策略健檢_事先登記_20261226.md
+      - name: 有效策略健檢
+        if: inputs.mode == 'full' && inputs.check
+        run: python bt_check.py
+
       - name: 地板天花板逐筆清單
         if: always() && inputs.mode == 'full' && inputs.floor
         uses: actions/upload-artifact@v4
@@ -263,7 +272,7 @@ jobs:
           # 每一步失敗都把 git 的回應寫成註記（容器讀不到 Actions 日誌，只讀得到註記）
           run_git(){ out=$("$@" 2>&1) && rc=0 || rc=$?; if [ $rc -ne 0 ]; then echo "::error title=$1 $2 失敗::rc=$rc $(echo "$out" | tail -8 | tr '\n' ' ' | cut -c1-900)"; exit $rc; fi; }
           ls -la data/bt_series.json backtest.json data/bt_tags.json || true
-          run_git git add -f backtest.json backtest.html data/daily.txt data/bt_tags.json data/bt_series.json $(ls backtest_adj.json data/bt_series_adj.json data/bt_explore.json data/bt_explore_h1.json data/bt_explore_h5.json data/bt_explore_h10.json data/bt_explore_h20.json data/bt_explore_curve_1.json data/bt_explore_curve_5.json data/bt_explore_curve_10.json data/bt_explore_curve_20.json data/bt_patterns.json data/bt_smc.json data/bt_squeeze.json data/bt_patexit.json data/study_anatomy.json data/bt_pullback.json data/bt_granville.json data/bt_bopen2.json data/rev_flags.json data/bt_dynexit.json data/bt_floor.json 2>/dev/null)
+          run_git git add -f backtest.json backtest.html data/daily.txt data/bt_tags.json data/bt_series.json $(ls backtest_adj.json data/bt_series_adj.json data/bt_explore.json data/bt_explore_h1.json data/bt_explore_h5.json data/bt_explore_h10.json data/bt_explore_h20.json data/bt_explore_curve_1.json data/bt_explore_curve_5.json data/bt_explore_curve_10.json data/bt_explore_curve_20.json data/bt_patterns.json data/bt_smc.json data/bt_squeeze.json data/bt_patexit.json data/study_anatomy.json data/bt_pullback.json data/bt_granville.json data/bt_bopen2.json data/rev_flags.json data/bt_dynexit.json data/bt_floor.json data/bt_check.json 2>/dev/null)
           if git diff --cached --quiet; then
             echo "沒有變動"
           else
