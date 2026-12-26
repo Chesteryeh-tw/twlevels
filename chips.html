@@ -280,7 +280,7 @@ table.rt th:first-child,table.rt td:first-child{text-align:left}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="branchsync.js"></script>
+<script src="branchsync.js?v=20261227"></script>
 <script>
 (function(){
 'use strict';
@@ -380,7 +380,8 @@ function idbClear(){ return idb().then(function(d){ return new Promise(function(
 });});}
 // 10-30：列改存成陣列省空間（[side,rank,broker,buy,sell,net,avg,history_mode,broker_class]），讀出來還原成物件
 var KEEP=['side','rank','broker','buy_lots','sell_lots','net_lots','avg_price','history_mode','broker_class'];
-function unpack(r){ if(!Array.isArray(r)) return r; var o={}; for(var i=0;i<KEEP.length;i++) o[KEEP[i]]=r[i]; return o; }
+function unpack(r){ if(!Array.isArray(r)) return r; var o={}; for(var i=0;i<KEEP.length;i++) o[KEEP[i]]=r[i]; o.broker=BranchSync.canon(o.broker); return o; }
+function canonCls(c){ var o={}; Object.keys(c||{}).forEach(function(k){ var n=BranchSync.canon(k); if(!o[n]||c[k].classification_status!=='unknown') o[n]=c[k]; }); return o; }
 function loadBk(code){ return idbGet(code,'stk').then(function(rec){
   S.bk={}; S.status={};
   if(rec){ var bk={}; Object.keys(rec.bk||{}).forEach(function(d){ bk[d]=rec.bk[d].map(unpack); }); S.bk[code]=bk; S.status[code]=rec.st||{}; } }); }
@@ -1210,7 +1211,7 @@ function renderBrokers(){
       (bh.length?bh.map(function(x){ return '<span class="bh">'+x+'</span>'; }).join(''):'')+'</td>'+
       (anyCls?'<td>'+tagOf(r.broker)+'</td>':'')+'<td class="'+cls(n)+'">'+(n==null?NA:fmtS(n))+'</td>'+
       '<td>'+(st.n?(st.ge?'≥':'')+st.n:'—')+'</td><td class="'+cls(oc.pct)+'" title="上榜 '+oc.seen+'/'+oc.n+' 天">'+(oc.pct==null?'—':fmtP(oc.pct,1))+'</td>'+
-      '<td>'+(ap==null?'—':ap.toFixed(2))+'</td><td class="'+cls(gap)+'">'+fmtP(gap,1)+'</td>'+
+      '<td'+(ap==null?' title="來源沒有分點均價（2026-12-21 起改用富邦）"':'')+'>'+(ap==null?'—':ap.toFixed(2))+'</td><td class="'+cls(gap)+'">'+fmtP(gap,1)+'</td>'+
       '<td>'+(bl==null?NA:fmt0(bl))+'</td>'+
       '<td>'+(sl==null?NA:fmt0(sl))+'</td><td>'+(bl!=null&&sl!=null?fmt0(bl+sl):NA)+'</td></tr>');
   });
@@ -1534,11 +1535,11 @@ function migrate(){ return idbGet('data').then(function(old){
 }); }
 Promise.all([loadNames(),loadShares(),migrate()]).then(function(r){
   var meta=r[2];
-  if(meta){ S.cls=meta.cls||{}; S.mpRows=meta.mpRows||0; S.sum=meta.sum||null; }
+  if(meta){ S.cls=canonCls(meta.cls); S.mpRows=meta.mpRows||0; S.sum=meta.sum||null; }
   impStat();
   open((location.hash||'').slice(1)||'1101');
   // 12-22：連結過資料夾就自動讀新分點；讀完重新載入目前這檔
-  BranchSync.start('bsync',function(){ idbGet('meta').then(function(m){ if(m){ S.cls=m.cls||{}; S.sum=m.sum||null; }
+  BranchSync.start('bsync',function(){ idbGet('meta').then(function(m){ if(m){ S.cls=canonCls(m.cls); S.sum=m.sum||null; }
     return loadBk(S.code); }).then(function(){ impStat(); var bk=S.bk[S.code], ds=bk?Object.keys(bk).sort():[]; if(ds.length&&!bk[S.sel]) S.sel=ds[ds.length-1];
     fillData(); renderSide(); renderTrack(); drawBand(); renderRange(); }); });
 });

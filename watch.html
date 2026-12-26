@@ -80,7 +80,7 @@ dl.df dt{color:var(--text);font-weight:500} dl.df dd{margin:0}
   <details class="info" id="defs"><summary>理由、籌碼欄位與限制</summary><div id="defb"></div></details>
 </main>
 <script src="site.js"></script>
-<script src="branchsync.js"></script>
+<script src="branchsync.js?v=20261227"></script>
 <script>
 (function(){
 'use strict';
@@ -122,13 +122,14 @@ function openDB(){ return new Promise(function(res){ var q; try{ q=indexedDB.ope
   q.onsuccess=function(){ res(q.result); }; q.onerror=function(){ res(null); }; }); }
 function rq(r){ return new Promise(function(res,rej){ r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ rej(r.error); }; }); }
 var nz=function(v){ return v===''||v==null||isNaN(+v)?null:+v; };
-function row(x){ return Array.isArray(x)?{s:x[0],b:x[2],v:nz(x[5])}:{s:x.side,b:x.broker,v:nz(x.net_lots)}; }
+var cn=BranchSync.canon;
+function row(x){ return Array.isArray(x)?{s:x[0],b:cn(x[2]),v:nz(x[5])}:{s:x.side,b:cn(x.broker),v:nz(x.net_lots)}; }
 function nets(R){ var o={}, bad={}; (R||[]).forEach(function(x){ x=row(x); if(x.v==null||!x.b) return;       // 同分點跨兩榜：一致合併、不一致不用
     if(x.b in o&&o[x.b]!==x.v) bad[x.b]=1; o[x.b]=x.v; }); Object.keys(bad).forEach(function(b){ delete o[b]; }); return o; }
 /* 隔日沖分點（研究_隔日沖分點 2-3）：淨買 ≥ 當天量 0.5%（量 ≥ 100 張）的買進，隔天賣掉 ≥ 70% 的比例 ≥ 25%，可判定 ≥ 20 筆，而且顯著高於全體（z ≥ 2.33）。
    隔天沒上榜：賣超榜滿 15 家、而且買的 70% 比第 15 名還多 → 確定沒賣夠；其他算判不出、不計。 */
 function flippers(db,sum,cal){
-  var key='v1|'+sum.dates.map(function(d){ return d+':'+((sum.dayRows||{})[d]||0); }).join();
+  var key='v2|'+sum.dates.map(function(d){ return d+':'+((sum.dayRows||{})[d]||0); }).join();
   return rq(db.transaction('kv').objectStore('kv').get('dayflip')).then(function(o){
     if(o&&o.key===key) return o;
     $('bnote').textContent='正在用你的分點找隔日沖分點，第一次約需一分鐘…';
@@ -149,9 +150,18 @@ function flippers(db,sum,cal){
             if(b in z) hit=-z[b]>=.7*q; else if(last!=null&&.7*q>last) hit=false; else return;
             var t=st[b]=st[b]||[0,0]; t[0]++; N++; if(hit){ t[1]++; F++; } }); });
         k.continue(); }; }); }); }
+/* 八大行庫八家全部（12-27；branchsync.js 從 八大行庫_最新.zip 讀進 kv.gov，單位張）：只取名單日期以前最近 5 個交易日 */
+var BANKN=['臺灣銀行','土地銀行','合作金庫','兆豐','第一金','華南','彰化銀行','臺灣企銀'];
+function govOf(g,day){ if(!g) return null; var ds=g.days.filter(function(d){ return d<=day; }).slice(-5); if(!ds.length) return null; var last=ds[ds.length-1], X={};
+  ds.forEach(function(d){ Object.keys(g.x[d]).forEach(function(c){ var r=g.x[d][c], o=X[c]=X[c]||{d1:null,d5:0,B:[]}; o.d5+=r[0]||0;
+    if(d===last){ o.d1=r[0]; o.B=BANKN.map(function(n,i){ return [n,r[i+1]]; }).filter(function(a){ return a[1]; }).sort(function(a,b){ return Math.abs(b[1])-Math.abs(a[1]); }); } }); });
+  return {last:last,first:ds[0],x:X}; }
+function gv(x){ return S.gv&&S.gv.x[x.c]||null; }
+function govCell(x,b,old){ var g=gv(x); if(g&&iso(S.gv.last)===S.d.date&&g.d1!=null) return pc(g.d1/x.v*100,0,false)+'<small>'+sg(g.d1)+' 張</small>';
+  return b?(b.G&&!b.G.length?'<span class="mu">沒上榜</span>':pc(b.g,0,old)+(b.g==null?'':'<small>分點估算</small>')):'<span class="mu">—</span>'; }
 function loadBr(){
-  var D=S.d, db; S.br=null;
-  return openDB().then(function(x){ db=x; if(!db) return null; return rq(db.transaction('kv').objectStore('kv').get('meta')); }).then(function(meta){
+  var D=S.d, db; S.br=null; S.gv=null;
+  return openDB().then(function(x){ db=x; if(!db) return null; return rq(db.transaction('kv').objectStore('kv').get('gov')).then(function(g){ S.gv=govOf(g,D.date.replace(/-/g,'')); return rq(db.transaction('kv').objectStore('kv').get('meta')); }); }).then(function(meta){
     var sum=meta&&meta.sum; if(!sum||!(sum.dates||[]).length) return null;
     var last=sum.dates.filter(function(d){ return D.days.indexOf(d)>=0; }).slice(-1)[0];
     return fetch('data/stock/2330.txt').then(function(r){ return r.text(); }).then(function(t){
@@ -159,10 +169,11 @@ function loadBr(){
       return flippers(db,sum,cal); }).then(function(FL){
       if(!last) return {last:sum.dates.slice(-1)[0],old:true,x:{},FL:FL};
       var os=db.transaction('stk').objectStore('stk'), out={}, iL=D.days.indexOf(last);
-      return Promise.all(D.list.map(function(s){ return rq(os.get(s.c)).then(function(rec){ if(!rec||!s.vs) return;
-        var bk=rec.bk||{}, sv=rec.st||{}, o={}, vol=s.vs[iL];
-        o.m=[1,5,10].map(function(n){ if(iL-n+1<0) return null; var a=0,v=0,miss=0;
-          for(var i=iL-n+1;i<=iL;i++){ var d=D.days[i], R=bk[d]; v+=s.vs[i]; if(R&&R.length) R.forEach(function(y){ y=row(y); if(y.v!=null) a+=y.v; });
+      return Promise.all(D.list.map(function(s){ return rq(os.get(s.c)).then(function(rec){ if(!rec) return;
+        var vs=s.vs||D.days.map(function(d,i){ return i===D.days.length-1?s.v:null; });          // 近 20 天有停牌：只有當天量，算得出當天、算不出 5／10 日（同本機版）
+        var bk=rec.bk||{}, sv=rec.st||{}, o={}, vol=vs[iL];
+        o.m=[1,5,10].map(function(n){ if(iL-n+1<0||vs.slice(iL-n+1,iL+1).indexOf(null)>=0) return null; var a=0,v=0,miss=0;
+          for(var i=iL-n+1;i<=iL;i++){ var d=D.days[i], R=bk[d]; v+=vs[i]; if(R&&R.length) R.forEach(function(y){ y=row(y); if(y.v!=null) a+=y.v; });
             else if(!(sv[d]&&/no_trade/.test(sv[d].branch_missing_reason||''))) miss++; }
           return miss||!v?null:a/v*100; });
         if((bk[last]||[]).length&&vol){ var z=nets(bk[last]), g=0,f=0,G=[],Q=[];
@@ -174,7 +185,8 @@ function loadBr(){
     var b=S.br, t='';
     if(!b) t=S.brErr?'分點讀取失敗（'+S.brErr+'）。':'主力、隔日沖、八大行庫要先連結你電腦裡的分點資料，才算得出來。';
     else { t='分點到 '+md(b.last)+'，認出 '+Object.keys(b.FL.B).length+' 家隔日沖分點。';
-      if(b.old) t+='名單是 '+md(S.d.date)+' 的，所以隔日沖先不顯示，主力與八大行庫是 '+md(b.last)+' 的舊值（灰字），不計入同邊。'; }
+      if(b.old) t+='名單是 '+md(S.d.date)+' 的，所以隔日沖先不顯示，主力是 '+md(b.last)+' 的舊值（灰字），不計入同邊。'; }
+    if(S.gv) t+='八大行庫完整資料到 '+md(S.gv.last)+(iso(S.gv.last)===S.d.date?'。':'，之後的日子先用官股分點估算。');
     $('bnote').textContent=t; draw(); }); }
 
 /* ---------- 名單 ---------- */
@@ -218,7 +230,7 @@ function draw(){
         td('外資',flow(x.f,x,x.fd,m.f))+td('投信',flow(x.t,x,x.td,m.t))+td('自營避險',flow(x.dh,x,0,0))+
         td('主力 1／5／10 日',b?b.m.map(function(v,i){ return v==null?'<span class="mu">缺</span>':pc(v,i===1?m.m:0,old); }).join(' '):'<span class="mu">—</span>')+
         td('隔日沖買超',b&&!old?pc(b.f,m.q):'<span class="mu">—</span>')+
-        td('八大行庫',b?(b.G&&!b.G.length?'<span class="mu">沒上榜</span>':pc(b.g,0,old)):'<span class="mu">—</span>')+
+        td('八大行庫',govCell(x,b,old))+
         td('千張大戶（週）',x.bc==null?'<span class="mu">—</span>':'<span class="num '+cls(x.bc)+(m.big>0?' ok':'')+'">'+sg(x.bc,2)+'</span><small>共 '+x.big+'%</small>')+
         td('融資增減',x.mc==null?'<span class="mu">—</span>':'<span class="num '+cls(x.mc)+'">'+sg(x.mc)+' 張</span>')+
         td('券資比',x.sr==null?'<span class="mu">—</span>':'<span class="num">'+x.sr+'%</span>')+'</tr>'+(S.open===x.c?detail(x,o):''); }).join('')+'</tbody></table>';
@@ -233,6 +245,7 @@ function detail(x,o){ var b=br(x), k=S.kl&&S.kl[x.c], kv=function(t,v){ return '
     kv('量與振幅','成交 <span class="num">'+x.b+'</span> 億，<span class="num">'+sg(x.v).slice(1)+'</span> 張<br>均量的 <span class="num">'+x.vr+'</span> 倍<br>振幅 <span class="num">'+x.a+'%</span>，帶寬 <span class="num">'+x.bw+'%</span>')+
     kv('法人（張）','外資 <span class="num '+cls(x.f)+'">'+sg(x.f)+'</span>，投信 <span class="num '+cls(x.t)+'">'+sg(x.t)+'</span><br>自營自行 <span class="num '+cls(x.ds)+'">'+sg(x.ds)+'</span>，避險 <span class="num '+cls(x.dh)+'">'+sg(x.dh)+'</span>')+
     (b&&b.G?kv('八大行庫分點（'+md(S.br.last)+'，張）',L(b.G))+(S.br.old?'':kv('隔日沖分點買超（張）',L(b.Q))):'')+
+    (gv(x)?kv('八大行庫（八家全部，'+md(S.gv.last)+'，張）','當天 <span class="num '+cls(gv(x).d1)+'">'+sg(gv(x).d1)+'</span>，'+md(S.gv.first)+' 起 5 天 <span class="num '+cls(gv(x).d5)+'">'+sg(gv(x).d5)+'</span><br>'+gv(x).B.slice(0,4).map(function(a){ return a[0]+' <span class="num '+cls(a[1])+'">'+sg(a[1])+'</span>'; }).join('<br>')):'')+
     kv('打開','<a href="chips.html#'+x.c+'">籌碼看板</a>　<a href="bias.html#'+x.c+'">乖離點位</a>')+'</div></td></tr>'; }
 function drawR(){ var j=S.w;
   $('key').innerHTML='今天「上軌外開」或「漲 ≥ 9.5%」，而且月營收創 12 個月新高、成交 ≥ 1 億。抱 5 天的波段名單，不是當沖。';
@@ -246,7 +259,7 @@ function defs(){ var li=function(ks){ return '<dl class="df">'+ks.map(function(k
     '<dt>外資、投信、自營避險</dt><dd>買賣超 ÷ 當天成交量，紅買綠賣。</dd>'+
     '<dt>主力</dt><dd>買超前 15 名加賣超前 15 名分點的淨張數 ÷ 同期成交量。</dd>'+
     '<dt>隔日沖買超</dt><dd>從你匯入的分點找出「今天買、隔天賣掉七成」比例 ≥ 25% 的分點，看它們今天買超占成交量多少。</dd>'+
-    '<dt>八大行庫</dt><dd>台銀、土銀、合庫、兆豐、第一金、華南永昌、彰銀、台企銀的分點淨買賣 ÷ 成交量。只看得到擠進前 15 名的分點，不是八家全部。</dd>'+
+    '<dt>八大行庫</dt><dd>台銀、土銀、合庫、兆豐、第一金、華南永昌、彰銀、台企銀的分點淨買賣 ÷ 成交量。有當天完整資料（八家全部）時用完整的；沒有時用擠進前 15 名的官股分點估算，會標「分點估算」。用 2026-12-18 比對 472 檔，兩者方向相同約八成。</dd>'+
     '<dt>千張大戶</dt><dd>集保持股 1,000 張以上的比率，跟前一週比；每週更新，目前是 '+md(D.tdcc)+' 的資料。</dd></dl>'+
     '<p style="margin:14px 0 0">已排除：ETF、成交 < 1 億或 < 1,000 張、帶寬 < 5%、明天還在處置的股票；做空另外排除上軌斜率 > 3% 的強勢股。能不能現股當沖、能不能先賣後買，以券商畫面為準。</p>'; }
 document.addEventListener('click',function(e){ var t;
