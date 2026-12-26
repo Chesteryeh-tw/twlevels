@@ -367,6 +367,78 @@ def main():
                                 ex=float(np.nanmean(v)), red=float(np.nanmean(w > 0) * 100), oc=float(np.nanmean(w))))
             out["curve"]["%s|%s" % (nm, q)] = dict(n=len(K), pts=pts)
 
+    # ---- 穩健性（看過結果後才加，2026-12-26；只描述，不改判定）
+    def brief(T):
+        c = stat(T)
+        return None if not c else {k: c[k] for k in ("n", "nd", "win", "net", "med", "ex", "t_ex", "tail5")} | dict(
+            match=c["match"]["d"], t_match=c["match"]["t"])
+    J1 = [t for t in C1 if in_p(t, "judge")]
+    AL = [t for t in C1 if t["day"] >= JUDGE[0]]
+    rb = {"year": {y: brief([t for t in AL if t["day"][:4] == y]) for y in sorted({t["day"][:4] for t in AL})}}
+    if J1:
+        srt = sorted(J1, key=lambda t: -t["ret"])
+        rb["去掉賺最多的5%"] = brief(srt[len(srt) // 20:])
+        rb["兩頭各去5%"] = brief(srt[len(srt) // 20:-(len(srt) // 20)])
+        dd = sorted(by_day([(t["day"], t["ret"] - t["bm"]) for t in J1 if t["bm"] is not None]).items(), key=lambda z: -z[1])
+        cut = {d for d, _ in dd[:10]}
+        rb["去掉最好的10個進場日"] = brief([t for t in J1 if t["day"] not in cut])
+        top = Counter(t["code"] for t in J1).most_common(8)
+        rb["最常出現"] = top
+        rb["每檔只算第一次"] = brief(list({t["code"]: t for t in sorted(J1, key=lambda t: t["day"], reverse=True)}.values()))
+        # 下市股最壞情況：缺的處置段照同樣比例進場，每筆當成賠 30%／50%
+        add = len(miss) * len(J1) / max(1, sum(1 for p in P if JUDGE[0] <= p["start"] <= JUDGE[1]))
+        for x in (30, 50):
+            rb["缺的下市股每筆賠%d%%時的淨" % x] = (sum(t["ret"] - COST for t in J1) - add * x) / (len(J1) + add)
+        rb["順延或停牌才賣掉的筆數"] = sum(t["n"] > t["left"] for t in J1)
+        # 進場改用隔天收盤價（檢查是不是靠開盤價）
+        z = []
+        for t in J1:
+            s_, g_, x_ = row[t["code"]], days.index(t["day"]), days.index(t["xday"])
+            if x_ > g_ + 1 and C[s_, g_ + 1] > 0:
+                u = liq[:, g_]
+                with np.errstate(invalid="ignore", divide="ignore"):
+                    m_ = np.nanmean(O[u, x_] / C[u, g_ + 1] - 1) * 100
+                r_ = (O[s_, x_] / C[s_, g_ + 1] - 1) * 100
+                z.append((t["day"], r_ - m_, r_ - COST))
+        m_, t_, _ = ser([(a_, b_) for a_, b_, _ in z])
+        rb["改用隔天收盤進場"] = dict(n=len(z), net=sum(c_ for *_, c_ in z) / len(z), ex=m_, t_ex=t_)
+    # 規則有沒有加分：處置第 k 天收盤後（不管位階、斜率）隔天開盤買、出關首日開盤賣
+    def anyday(k, cond=None):
+        T = []
+        for p in P:
+            s_, g_ = p["s"], p["a"] + k - 1
+            if p["open_end"] or g_ < 21 or g_ >= p["b"] or not tradable(s_, g_, p["b"]) or np.isnan(C[s_, g_]) or lock_dn[s_, g_]:
+                continue
+            if cond is not None and not cond(s_, g_):
+                continue
+            x_ = p["b"] + 1
+            while x_ < G and (np.isnan(O[s_, x_]) or ro[s_, x_] <= -LIM):
+                x_ += 1
+            if x_ >= G:
+                continue
+            r_, b_ = (O[s_, x_] / O[s_, g_ + 1] - 1) * 100, base(g_, g_ + 1, x_)
+            T.append(dict(day=days[g_], ret=r_, bm=b_, reg=regime(p)))
+        return T
+
+    def b2(T):
+        if not T:
+            return None
+        m_, t_, nd = ser([(t["day"], t["ret"] - t["bm"] if t["bm"] is not None else None) for t in T])
+        net = [t["ret"] - COST for t in T]
+        return dict(n=len(T), nd=nd, net=sum(net) / len(net), win=100 * sum(v > 0 for v in net) / len(net), ex=m_, t_ex=t_, tail5=tail(net))
+    ad = {}
+    C_ok = lambda s_, g_: sl[s_, g_] >= 0.4 and pos[s_, g_] <= 5
+    for k in range(1, 10):
+        for nm, cd in (("全部", None), ("符合", C_ok), ("不符合", lambda s_, g_: not C_ok(s_, g_))):
+            T = anyday(k, cd)
+            for q in PER:
+                ad["第%d天|%s|%s" % (k, nm, q)] = b2([t for t in T if in_p(t, q)])
+            for rg in ("舊制5分", "舊制20分"):
+                if nm == "全部":
+                    ad["第%d天|%s|judge" % (k, rg)] = b2([t for t in T if in_p(t, "judge") and t["reg"] == rg])
+    rb["處置第幾天買到出關"] = ad
+    out["robust"] = rb
+
     # ---- 判定
     def passes(c):
         return bool(c and c["n"] >= 100 and c["nd"] >= 30 and c["net"] > 0 and (c["ex"] or 0) > 0 and (c["t_ex"] or 0) >= 2

@@ -1,0 +1,65 @@
+name: 處置股回測（只讀快取，不抓資料）
+
+# 2026-12-26：讀 FinMind 完整日線快取＋repo 裡較新的日線，跑 bt_disposal.py，只推回 data/bt_disposal.json。
+# 事先登記 preregistration/處置股浪子回頭_事先登記_20261226.md。判定期只用快取的部分，接上新日線只會讓「新制」多幾個月。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 先把 repo 的日線放旁邊
+        run: cp -r data/stock /tmp/repo_stock
+      - name: 還原 FinMind 完整日線快取
+        uses: actions/cache/restore@v4
+        with:
+          path: data/stock
+          key: finmind-hist-2021-01-01-
+          restore-keys: |
+            finmind-hist-2021-01-01-
+            finmind-hist-
+          fail-on-cache-miss: true
+      - name: 接上快取之後的新日線
+        run: |
+          python - <<'PY'
+          import glob, os
+          add = n = 0
+          for p in glob.glob("/tmp/repo_stock/*.txt"):
+              q = "data/stock/" + os.path.basename(p)
+              new = [l for l in open(p, encoding="utf-8").read().splitlines() if l[:8].isdigit()]
+              if not os.path.exists(q):
+                  continue
+              txt = open(q, encoding="utf-8").read().rstrip("\n")
+              last = max((l[:8] for l in txt.splitlines() if l[:8].isdigit()), default="")
+              more = [l for l in new if l[:8] > last]
+              if more:
+                  open(q, "w", encoding="utf-8").write(txt + "\n" + "\n".join(more) + "\n")
+                  add += len(more); n += 1
+          print("::notice::接上新日線 %d 檔、%d 列" % (n, add))
+          PY
+      - name: 處置股回測
+        run: |
+          pip install -q numpy
+          python bt_disposal.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: disposal-trades
+          path: disposal_trades.csv.gz
+          retention-days: 90
+      - name: 推回結果
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/bt_disposal.json
+          git commit -m "處置股回測結果" || exit 0
+          git pull --rebase --autostash
+          git push
