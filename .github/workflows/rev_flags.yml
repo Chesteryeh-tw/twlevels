@@ -1,0 +1,38 @@
+name: 營收旗標（只讀快取重算，不抓資料）
+
+# 2026-12-26：網站要標「營收年增 > 0」「年增連 3 個月 > 20%」。平常由 revenue.yml 每月 11 日順便跑；
+# 這支只在旗標定義改過時手動跑一次：還原月營收快取 → 重建營收表 → rev_flags.py。不連公開資訊觀測站、不動 SUS 快照。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: revenue
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/revenue_raw
+          key: revenue-raw-
+          restore-keys: |
+            revenue-raw-
+      - run: |
+          python revenue_fetch.py --panel-only
+          python rev_flags.py
+      # 只推代號清單，營收原始檔不進 repo
+      - run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/rev_flags.json
+          git diff --cached --quiet || { git commit -m "營收旗標重算（只有代號）"; git pull --rebase --autostash; git push; }
