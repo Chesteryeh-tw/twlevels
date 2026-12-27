@@ -11,7 +11,7 @@
 /* 四季與未驗證策略名單（2026-12-21）。資料：data/monitor.json（monitor.py，update.yml 每天產生）。顏色在 site.css。 */
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
-.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 40px}
+.wrap{max-width:1760px;margin:0 auto;padding:14px 16px 40px}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:4px 0 12px}
 .head h1{font-size:18px;margin:0}
 .mu{color:var(--muted)}
@@ -43,6 +43,7 @@ td a,.st a{color:var(--accent);text-decoration:none}
 .sea.winter{color:var(--c1);border-color:var(--c1)}
 .fl{font-size:12px;color:var(--muted);margin-left:4px}
 .fl.w{color:var(--mid)}
+.flg{white-space:normal;min-width:150px;line-height:1.5} .flg span{white-space:nowrap;display:inline-block} .flg span:first-child{margin-left:0}
 #tb tbody tr{cursor:pointer} #tb tbody tr:hover{background:var(--surface2)} #tb tbody tr.cur{background:var(--accent-soft)}
 /* 走勢圖卡（12-22） */
 #cc{scroll-margin-top:calc(var(--navh) + 8px)}
@@ -109,7 +110,7 @@ td a,.st a{color:var(--accent);text-decoration:none}
       <b>春</b> 月斜 −1～1、帶寬 &lt; 10%、殖利率 &gt; 5%；<b>立夏</b> 量 &gt; 500 張、月斜 &lt; 0.5、上軌斜 &gt; 1、位階 &gt; 8、年線乖離 &lt; 30%；
       <b>盛夏</b> 月斜 &gt; 0.5 且上軌斜 &gt; 1；<b>秋</b> 月斜 −1～0 且年線乖離 &gt; 30%；<b>冬</b> 月斜、上軌斜、下軌斜都 &lt; −0.5。
       五季不互斥，可能同時符合兩季，也可能都不符合。<br>
-      講義另要求主力 5／10／20 日籌碼（春、盛夏 &gt; 0；秋、冬 &lt; 0），立夏再加 1 日。主力＝前 15 大買超加前 15 大賣超分點的淨張數，用你在籌碼看板匯入的分點、<b>在你的瀏覽器裡算</b>，不會上傳；沒匯入就只套價量條件。
+      講義另要求主力 5／10／20 日籌碼（春、盛夏 &gt; 0；秋、冬 &lt; 0），立夏再加 1 日。主力＝前 15 大買超加前 15 大賣超分點的淨張數，用你在<a href="import.html">資料匯入</a>讀進來的分點、<b>在你的瀏覽器裡算</b>，不會上傳；沒匯入就只套價量條件。
       講義只寫「斜率」「帶寬」的數字，沒寫算法，這裡用同一位老師其他課程的算法（斜率＝今 ÷ 昨 − 1，帶寬＝上軌 ÷ 下軌 − 1），已用課程影片 2026-01-30 的選股畫面三檔核對過。
       斜率、布林、年線乖離、跌破月線都用<b>還原權息價</b>算，避免除息日被當成下跌；K 線圖仍畫原始價格。
       殖利率、產業別是證交所、櫃買的官方資料。今天沒成交、停牌的股票不列。<br>
@@ -140,7 +141,7 @@ td a,.st a{color:var(--accent);text-decoration:none}
 </div>
 <script src="site.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="branchsync.js?v=20261227b"></script>
+<script src="branchsync.js?v=20261227c"></script>
 <script>
 (function(){
 var $=function(i){ return document.getElementById(i); };
@@ -238,7 +239,7 @@ function table(){
       '<td class="num '+cls(r[4])+'">'+n2(r[4])+'</td><td class="num '+cls(r[5])+'">'+n2(r[5])+'</td><td class="num">'+n2(r[7])+'</td>'+
       '<td class="num">'+(r[8]==null?'—':(+r[8]).toFixed(1)+'%')+'</td><td class="num">'+(r[9]==null?'—':(+r[9]).toFixed(1)+'%')+'</td><td class="num">'+n2(r[10])+'</td><td class="num">'+mainCell(r[0])+'</td>'+
       '<td class="num">'+(r[13]==null?'—':(+r[13]).toFixed(1)+'%')+'</td><td class="l">'+esc(r[14]||'')+'</td>'+
-      '<td class="l">'+flHTML(S.d.rows[r[0]],seaOf(r[0],S.d.rows[r[0]]))+'</td></tr>';
+      '<td class="l flg">'+flHTML(S.d.rows[r[0]],seaOf(r[0],S.d.rows[r[0]]))+'</td></tr>';
   });
   $('tb').innerHTML=h+'</tbody>';
   $('more').innerHTML=R.length>S.shown?'<button id="mb">再顯示 150 檔（共 '+R.length+' 檔）</button>':(R.length?'<span class="mu" style="font-size:12px">共 '+R.length+' 檔</span>':'<span class="mu">沒有符合的股票</span>');

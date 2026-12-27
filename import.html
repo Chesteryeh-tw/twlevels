@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>資料匯入</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+/* 資料匯入（2026-12-27）：全站唯一的匯入入口。讀檔的程式在 branchsync.js。 */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 var(--sans)}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 40px}
+h1{font-size:18px;margin:4px 0 12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px;box-shadow:var(--shadow)}
+.card h2{font-size:15px;margin:0 0 8px}
+.mu{color:var(--muted)} .num{font-family:var(--mono);font-variant-numeric:tabular-nums} .ok{color:var(--sup)} .bad{color:var(--res)}
+.btn{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:8px;padding:7px 14px;min-height:38px;font:inherit;font-size:14px;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.it{display:grid;grid-template-columns:26px minmax(150px,1.2fr) minmax(130px,1fr) minmax(150px,1.3fr);gap:2px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--line2)}
+.it:first-of-type{border-top:0}
+.it input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent)} .it b{font-weight:600} .it small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5}
+label{cursor:pointer}
+.at{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line2)} .at:first-child{border-top:0} .at b{font-weight:600}
+@media (max-width:640px){ .it{grid-template-columns:26px 1fr} .it>*:nth-child(n+3){grid-column:2} .at{grid-template-columns:1fr 1fr} .at>b{grid-column:1/-1} }
+</style>
+</head>
+<body>
+<nav class="sitenav" data-page="import"></nav>
+<div class="wrap">
+  <h1>資料匯入</h1>
+  <section class="card">
+    <h2>從你的電腦讀取</h2>
+    <div class="row" id="fold" style="margin-bottom:8px"></div>
+    <div class="it"><input type="checkbox" id="c-br"><label for="c-br"><b>券商分點</b><small>用在籌碼看板、明日名單、四季、三線點位</small></label><div id="d-br"></div><div id="s-br" class="mu"></div></div>
+    <div class="it"><input type="checkbox" id="c-gov"><label for="c-gov"><b>八大行庫</b><small>用在明日名單、三線點位</small></label><div id="d-gov"></div><div id="s-gov" class="mu"></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="go">匯入勾選的項目</button>
+      <label class="row" style="gap:6px"><input type="checkbox" id="c-auto"> 打開網站時自動檢查新檔</label></div>
+    <p class="mu" style="margin:10px 0 0;font-size:12.5px">資料只存在這個瀏覽器，不會上傳。第一次要選資料夾 <b class="num">D:\BrokerDB</b>；瀏覽器詢問時選「每次造訪都允許」，之後就會自動更新。</p>
+  </section>
+  <section class="card">
+    <h2>網站自動更新，不用匯入</h2>
+    <div id="auto"><p class="mu">讀取中…</p></div>
+  </section>
+  <section class="card">
+    <h2>其他</h2>
+    <div class="row"><button class="btn" id="man">手動選分點檔案</button><input type="file" id="file" multiple accept=".csv" hidden>
+      <button class="btn" id="clr">清除已匯入的資料</button><span id="oth" class="mu"></span></div>
+    <p class="mu" style="margin:8px 0 0;font-size:12.5px">手動選檔給不支援連結資料夾的瀏覽器用（手機、Safari、Firefox）：選整理包裡的 <span class="num">branch_clean_*</span>、<span class="num">stock_status_*</span>、<span class="num">broker_class</span>。</p>
+  </section>
+</div>
+<script src="site.js"></script>
+<script src="branchsync.js?v=20261227c"></script>
+<script>
+(function(){
+var $=function(i){ return document.getElementById(i); }, B=BranchSync, O=null, running=false;
+function nf(x){ return Number(x||0).toLocaleString('en-US'); }
+function put(k,st,t){ var e=$('s-'+k); e.className=st==='ok'?'ok':st==='bad'?'bad':'mu'; e.textContent=t; }
+async function show(){
+  var s=await B.state();
+  $('d-br').innerHTML=s.br?'到 <b class="num">'+B.dash(s.br.last)+'</b><small>'+B.dash(s.br.first)+' 起，'+s.br.days+' 個交易日、'+nf(s.br.codes)+' 檔</small>':'<span class="mu">還沒匯入</span>';
+  $('d-gov').innerHTML=s.gov?'到 <b class="num">'+B.dash(s.gov.last)+'</b><small>保留最近 '+s.gov.days+' 個交易日</small>':'<span class="mu">還沒匯入</span>';
+  $('fold').innerHTML=!s.can?'<span class="bad">這個瀏覽器不能連結資料夾，請用電腦版 Chrome 或 Edge，或用下面的手動選檔。</span>'
+    :'<span>資料夾：<b>'+(s.dir?s.dir.replace(/[<>&]/g,''):'還沒選')+'</b></span><button class="btn" id="pick">'+(s.dir?'換資料夾':'選資料夾')+'</button>'+(s.dir&&B.isPack(s.dir)?'<span class="bad">這是一包舊資料，讀不到之後的新檔，請改選 D:\\BrokerDB</span>':s.dir&&s.dir!=='BrokerDB'?'<span class="mu">選 D:\\BrokerDB 才能一次讀到兩種資料</span>':'');
+  if($('pick')) $('pick').onclick=function(){ run(true); };
+  $('go').disabled=running||!s.can;
+  return s; }
+async function run(re){
+  if(running) return; var want={br:$('c-br').checked,gov:$('c-gov').checked};
+  try{
+    var d=re?null:await B.dir(); if(!d) d=await B.pick();
+    if(await d.requestPermission({mode:'read'})!=='granted'){ $('oth').textContent=''; put('br','bad','瀏覽器沒有允許讀取資料夾，請再按一次並選允許'); return; }
+    if(!want.br&&!want.gov){ await show(); put('br','bad','請先勾選要匯入的項目'); return; }
+    await go(d,want);
+  }catch(e){ if(e&&e.name!=='AbortError') put('br','bad',String(e.message||e)); await show(); } }
+async function go(d,want){ running=true; $('go').disabled=true; $('go').textContent='匯入中，請不要關掉這一頁';
+  try{ put('br','',want.br?'等待中':'沒有勾選'); put('gov','',want.gov?'等待中':'沒有勾選'); await B.sync(d,want,put); }
+  finally{ running=false; $('go').textContent='匯入勾選的項目'; await show(); } }
+function save(){ O={br:$('c-br').checked,gov:$('c-gov').checked,auto:$('c-auto').checked}; B.setOpts(O); }
+['c-br','c-gov','c-auto'].forEach(function(i){ $(i).onchange=save; });
+$('go').onclick=function(){ run(false); };
+$('man').onclick=function(){ $('file').click(); };
+$('file').onchange=async function(){ var L=this.files; if(!L||!L.length||running) return; running=true; $('go').disabled=true; var o=$('oth');
+  try{ var r=await B.files(L,function(k,n){ o.textContent='讀取 '+k+'／'+n+'，請不要關掉這一頁'; });
+    o.textContent='讀到分點 '+nf(r.rows)+' 列'+(r.empty.length?'；沒有內容（休市）：'+r.empty.length+' 個':'')+(r.ignored?'；用不到、略過：'+r.ignored+' 個':'')+(r.bad.length?'；看不懂：'+r.bad.join('、'):'');
+  }catch(e){ o.textContent='讀取失敗：'+(e.message||e); }
+  this.value=''; running=false; await show(); };
+var arm=0; $('clr').onclick=async function(){ if(running) return; if(!arm){ arm=1; this.textContent='再按一次就清除（電腦裡的檔案不受影響）'; var b=this; setTimeout(function(){ arm=0; b.textContent='清除已匯入的資料'; },5000); return; }
+  await B.clear(); location.reload(); };
+// 自動更新的資料：只列日期
+Promise.all(['data/meta.json','data/daylist.json','data/events/events.json','data/fin.json'].map(function(u){ return fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); })).then(function(v){
+  var L=[['行情、三大法人、融資融券',v[0]&&B.dash(v[0].date),'每個交易日'],['大戶、散戶持股（集保）',v[1]&&v[1].tdcc&&B.dash(v[1].tdcc),'集保每週公布一期'],['注意、處置、除權息等事件',v[2]&&v[2].asof,'每個交易日'],['財報',v[3]&&v[3].updated,'公司公布後更新']];
+  $('auto').innerHTML=L.map(function(x){ return '<div class="at"><b>'+x[0]+'</b><span>到 <b class="num">'+(x[1]||'—')+'</b></span><span class="mu">'+x[2]+'</span></div>'; }).join(''); });
+(async function(){
+  O=await B.opts(); $('c-br').checked=O.br; $('c-gov').checked=O.gov; $('c-auto').checked=O.auto;
+  var s=await show(); if(s.can&&s.dir&&s.perm==='granted'&&O.auto&&(O.br||O.gov)) go(await B.dir(),O);
+  else if(s.dir&&s.perm!=='granted') put('br','','按「匯入勾選的項目」，讓瀏覽器允許讀取');
+})();
+})();
+</script>
+</body>
+</html>
