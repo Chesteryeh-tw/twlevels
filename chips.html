@@ -89,6 +89,7 @@ a{color:var(--accent)}
 .lg{position:absolute;left:8px;font-size:12px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;
   background:color-mix(in srgb,var(--surface) 82%,transparent);padding:1px 6px;border-radius:6px;max-width:calc(100% - 90px)}
 .lg .t{font-weight:700}
+.lg .hsel{color:var(--ink)}@media(max-width:480px){.lg .hm{display:none}}
 .lg select,.lg button{pointer-events:auto;font-size:12px;padding:0 4px;border:1px solid var(--line);border-radius:5px;background:var(--surface2)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px;vertical-align:middle}
 .foot{padding:8px 12px;font-size:12px;color:var(--muted);border-top:1px solid var(--line2)}
@@ -275,6 +276,7 @@ table.rt th:first-child,table.rt td:first-child{text-align:left}
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="branchsync.js?v=20261227d"></script>
+<script src="holders.js?v=20261227"></script>
 <script>
 (function(){
 'use strict';
@@ -408,7 +410,7 @@ function loadStock(code){
       var p=l.split(',');
       if(sec==='chip') chip[p[0]]={fgn:num(p[1]),inv:num(p[2]),dS:num(p[3]),dH:num(p[4]),mgn:num(p[5]),shrt:num(p[6])};
       else if(sec==='qfii') qfii.push({d:p[0],t:iso(p[0]),ratio:num(p[1]),held:num(p[2])});
-      else tdcc.push({d:p[0],t:iso(p[0]),big:num(p[1]),small:num(p[2]),holders:num(p[3])});
+      else tdcc.push({d:p[0],t:iso(p[0]),big:num(p[1]),small:num(p[2]),holders:num(p[3]),lv:Holders.lv(p,4)});
     });
     return {chip:chip,tdcc:tdcc,qfii:qfii};
   }).catch(function(){ return {chip:{},tdcc:[],qfii:[]}; });
@@ -622,6 +624,7 @@ function buildChart(){
   fillData();
   applyRange();
 }
+Holders.on(function(){ if(chart){ fillData(); updateLegend(); } });   // 換大戶、散戶門檻
 function fillData(){
   var px=S.px; if(!px.length) return;
   var up=css('--res'), dn=css('--sup');
@@ -655,8 +658,8 @@ function fillData(){
   if(ser.big){
     var have={}; S.tdcc.forEach(function(r){ have[r.t]=r; });
     var first=px[0].t;
-    ser.big.setData(S.tdcc.filter(function(r){return r.t>=first&&r.big!=null;}).map(function(r){ return {time:r.t,value:r.big}; }));
-    ser.small.setData(S.tdcc.filter(function(r){return r.t>=first&&r.small!=null;}).map(function(r){ return {time:r.t,value:r.small}; }));
+    var HT=Holders.get(S.code), hs=function(f,n){ return S.tdcc.filter(function(r){ return r.t>=first&&f(r,n)!=null; }).map(function(r){ return {time:r.t,value:f(r,n)}; }); };
+    ser.big.setData(hs(Holders.big,HT[0])); ser.small.setData(hs(Holders.small,HT[1]));
   }
   if(ser.trkH){
     var act=S.track[0];
@@ -749,8 +752,9 @@ function updateLegend(d){
   var qf=null; (S.qfii||[]).forEach(function(x){ if(x.d<=p.d) qf=x; });
   legendSet('qfii','<span class="t">外資持股比率</span> '+(qf? dot('--c1')+qf.ratio+'%　'+fmt0(qf.held)+' 張　'+iso(qf.d)+'<span class="mu">（所有外資合計，不是大戶）</span>' :
     '<span class="mu">'+((S.qfii||[]).length ? '這一天之前沒有資料（從 '+iso(S.qfii[0].d)+' 開始累積）' : '還沒有資料')+'</span>'));
+  var HG=Holders.get(S.code), lastC=S.px[S.px.length-1].c, hv=function(x){ return x==null?'—':x.toFixed(2)+'%'; };
   var td=null; S.tdcc.forEach(function(x){ if(x.d<=p.d) td=x; });
-  legendSet('tdcc','<span class="t">集保</span> '+(td?dot('--res')+'大戶（1,000 張以上）'+td.big+'%　'+dot('--sup')+'散戶（100 張以下）'+td.small+'%（左軸）　'+iso(td.d):'這段期間沒有集保資料'));
+  legendSet('tdcc','<span class="t">集保</span> '+(td?dot('--res')+'大戶'+Holders.sel(S.code,'big')+hv(Holders.big(td,HG[0]))+' <span class="mu hm">'+Holders.money(HG[0],lastC)+'</span>　'+dot('--sup')+'散戶'+Holders.sel(S.code,'small')+hv(Holders.small(td,HG[1]))+' <span class="mu hm">'+Holders.money(HG[1],lastC)+'</span>（左軸）　'+iso(td.d):'這段期間沒有集保資料'));
   var colors=['--c1','--c3','--c4','--c5','--c2'];
   legendSet('track','<span class="t">分點追蹤</span> '+(S.track.length? S.track.map(function(n,k){ var v=brokerNet(S.code,p.d,n);
       return dot(colors[k%colors.length])+esc(n)+' <span class="'+(v==null?'mu':cls(v))+'">'+(v==null?'未上榜':fmtS(v))+'</span>'; }).join('　')+'（柱＝第一個，線＝觀察累計）' : '<span class="mu">從右側分點明細點選分點加入</span>'));

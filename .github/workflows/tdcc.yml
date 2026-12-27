@@ -1,0 +1,37 @@
+name: 集保大戶散戶（週末補抓）
+
+# 2026-12-27：集保每週五的資料在週末公布，平日的「更新台股盤後資料」要到週一下午才會抓到。
+# 這裡週六、週日各跑一次，週一開盤前就看得到最新一期；沒有新資料就不提交。漏掉的週 tdcc.py 會自己補。
+on:
+  schedule:
+    - cron: '23 4 * * 6,0'      # 台北 12:23
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-market          # 跟每日更新同一組，不會同時寫
+  cancel-in-progress: false
+
+jobs:
+  tdcc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 集保股權分散
+        run: python tdcc.py
+      - name: 有新資料才重算
+        run: |
+          if [ -z "$(git status --porcelain data/tdcc)" ]; then echo "沒有新的一期。"; exit 0; fi
+          python chips.py --derive
+          python chipstock.py data
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git commit -m "集保更新 $(TZ=Asia/Taipei date +%Y-%m-%d)"
+          git pull --rebase --autostash
+          git push

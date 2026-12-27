@@ -123,7 +123,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .st3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:11px}.st3 .c{border:1px solid var(--line);border-radius:7px;padding:9px 12px;min-width:0}.st3 h4{margin:0 0 4px;font-size:13px}.st3 .c.up,.st3 .c.dn{color:var(--text)}.st3 .up h4{color:var(--res)}.st3 .dn h4{color:var(--sup)}.st3 ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.55}.st3 p{margin:0;font-size:12.5px;color:var(--muted)}.st3 b.r{color:var(--res)}.st3 .sub{color:var(--muted);font-size:12px}
 :root{--l1:#0F6FA8;--l2:#9E7106}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--l1:#3D9FCB;--l2:#C08A2A}}:root[data-theme="dark"]{--l1:#3D9FCB;--l2:#C08A2A}
 table.ckt{border-collapse:collapse;width:100%;min-width:0;font-size:12.5px;margin:0 0 8px}.ckt th,.ckt td{background:none;border:0;letter-spacing:0;position:static}.ckt tr:hover td{background:none}.ckt th{font-weight:400;color:var(--muted);text-align:right;padding:2px 0 2px 6px;font-size:12px;white-space:nowrap}.ckt th:first-child{text-align:left;padding-left:0}.ckt th small{display:block;font-size:11px;line-height:1.2}
-.ckt td{text-align:right;padding:2px 0 2px 6px;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}.ckt th:last-child,.ckt td:last-child{padding-right:0;text-align:right}.ckt td b{font-weight:500}.ckt .sp{width:34%}.spk{width:100%;max-width:120px;height:26px;display:block;margin-left:auto}.ckb .mu{color:var(--muted)}.ckb .r{color:var(--res)}.ckb .s{color:var(--sup)}.ckb p{margin:0 0 6px}
+.ckt td{text-align:right;padding:2px 0 2px 6px;font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}.ckt th:last-child,.ckt td:last-child{padding-right:0;text-align:right}.ckt td b{font-weight:500}.ckt .sp{width:34%}.spk{width:100%;max-width:120px;height:26px;display:block;margin-left:auto}.hsel{display:block;font:inherit;font-size:12px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 2px;margin-top:2px}@media(max-width:480px){.ckt td{font-size:11.5px;padding-left:3px}.ckt .sp{width:22%}}.ckb .mu{color:var(--muted)}.ckb .r{color:var(--res)}.ckb .s{color:var(--sup)}.ckb p{margin:0 0 6px}
 .st3{grid-template-columns:1fr 1fr 1.35fr}
 .lec{margin-top:9px;font-size:13px}.lec summary{cursor:pointer;color:var(--muted)}
 .stt{display:inline-block;font-size:11px;border:1px solid var(--line);color:var(--muted);border-radius:5px;padding:0 5px;margin:1px 3px 1px 0;white-space:nowrap}.stt.up{border-color:var(--res);color:var(--res)}.stt.dn{border-color:var(--sup);color:var(--sup)}td.sttd{white-space:normal;min-width:150px;text-align:left}
@@ -554,6 +554,7 @@ details.manual[open]{padding-bottom:16px}
 </div>
 
 <script src="branchsync.js?v=20261227d"></script>
+<script src="holders.js?v=20261227"></script>
 <script>
 (function(){
 "use strict";
@@ -1788,23 +1789,24 @@ function spark(D,i,col){                                  // D＝[[日期,大戶
   return '<svg class="spk" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="近 '+a.length+' 週，'+v[0].toFixed(1)+'% 到 '+v[v.length-1].toFixed(1)+'%"><polyline fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" points="'+v.map(function(q,k){ return X(k).toFixed(1)+','+Y(q).toFixed(1); }).join(' ')+'"/>'+
     '<circle cx="'+X(a.length-1).toFixed(1)+'" cy="'+Y(v[v.length-1]).toFixed(1)+'" r="3" fill="'+col+'"/>'+
     a.map(function(x,k){ return '<rect x="'+(X(k)-bw/2).toFixed(1)+'" y="0" width="'+bw.toFixed(1)+'" height="'+H+'" fill="transparent"><title>'+x[0].slice(4,6)+'/'+x[0].slice(6)+'　'+x[i].toFixed(2)+'%</title></rect>'; }).join('')+'</svg>'; }
-function ckHTML(v){
-  var m=v[0], g=v[1], T=v[2], N=[1,5,10,20], md=function(d){ return +d.slice(4,6)+'/'+ +d.slice(6); }, h='';
+function ckHTML(v,c,px){
+  var H=Holders.get(c), m=v[0], g=v[1], T=v[2].map(function(r){ return [r.d,Holders.big(r,H[0]),Holders.small(r,H[1])]; }), N=[1,5,10,20], md=function(d){ return +d.slice(4,6)+'/'+ +d.slice(6); }, h='';
   var row=function(t,x){ return x&&x.v?'<tr><th>'+t+'<small>到 '+md(x.last)+'</small></th>'+x.v.map(function(q,i){ return '<td>'+ckNum(q,N[i])+'</td>'; }).join('')+'</tr>':''; };
   var R=row('主力',m)+row('八大行庫',g);
   if(R) h+='<table class="ckt"><tr><th>買賣超（張）</th>'+N.map(function(n){ return '<th>'+n+' 日</th>'; }).join('')+'</tr>'+R+'</table>';
   if(!m||!g) h+='<p>'+(!m&&!g?'主力、八大行庫':!m?'主力':'八大行庫')+'還沒匯入，到<a href="import.html">資料匯入</a></p>'; else if(!m.v) h+='<p>這檔沒有分點資料</p>';
-  if(T.length){ var a=T[0], b=T[T.length-1], one=function(t,i,col){ if(b[i]==null) return ''; var p=T.length>1?T[T.length-2]:null, d=function(x,y){ return x==null||y==null?'—':(x-y>0?'+':'')+(x-y).toFixed(2); };
-      return '<tr><th>'+t+'</th><td><b>'+b[i].toFixed(1)+'%</b></td><td>'+d(b[i],p&&p[i])+'</td><td>'+d(b[i],a[i])+'</td><td class="sp">'+spark(T,i,col)+'</td></tr>'; };
-    h+='<table class="ckt"><tr><th>持股（到 '+md(b[0])+'）</th><th>比率</th><th>1 週</th><th>'+(T.length-1)+' 週</th><th></th></tr>'+one('大戶（千張↑）',1,'var(--l1)')+one('散戶（百張↓）',2,'var(--l2)')+'</table>'; }
+  if(T.length){ var a=T[0], b=T[T.length-1], one=function(t,i,col,side){ if(b[i]==null) return ''; var p=T.length>1?T[T.length-2]:null, d=function(x,y){ return x==null||y==null?'—':(x-y>0?'+':'')+(x-y).toFixed(2); };
+      return '<tr><th>'+t+' <span class="mu">'+Holders.money(H[i-1],px)+'</span>'+Holders.sel(c,side)+'</th><td><b>'+b[i].toFixed(1)+'%</b></td><td>'+d(b[i],p&&p[i])+'</td><td>'+d(b[i],a[i])+'</td><td class="sp">'+spark(T,i,col)+'</td></tr>'; };
+    h+='<table class="ckt"><tr><th>持股（到 '+md(b[0])+'）</th><th>比率</th><th>1 週</th><th>'+(T.length-1)+' 週</th><th></th></tr>'+one('大戶',1,'var(--l1)','big')+one('散戶',2,'var(--l2)','small')+'</table>'; }
   else h+='<p>沒有集保持股資料</p>';
   return h; }
-function fillCk(){ Array.prototype.forEach.call(document.querySelectorAll('.ckb[data-ck]'),function(el){ var c=el.getAttribute('data-ck'); el.removeAttribute('data-ck');
+function fillCk(){ Array.prototype.forEach.call(document.querySelectorAll('.ckb[data-ck]'),function(el){ var c=el.getAttribute('data-ck'); el.removeAttribute('data-ck'); el.setAttribute('data-ckc',c);
   if(!/^[0-9A-Z]{4,6}$/.test(c)){ el.innerHTML='<p>試算沒有籌碼資料</p>'; return; }
   var nul=function(){ return null; };
   CKC[c]=CKC[c]||Promise.all([BranchSync.main(c).catch(nul),BranchSync.gov(c).catch(nul),fetch('data/chipstock/'+c+'.txt',{cache:'no-cache'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ var i=t.indexOf('# tdcc'); if(i<0) return [];
-    var o=[]; t.slice(i).split(/\r?\n/).slice(1).some(function(l){ if(l.charAt(0)==='#') return true; var p=l.split(','); if(/^\d{8}$/.test(p[0])) o.push([p[0],p[1]===''?null:+p[1],p[2]===''?null:+p[2]]); return false; }); return o; }).catch(function(){ return []; })]);
-  CKC[c].then(function(v){ el.innerHTML=ckHTML(v); }); }); }
+    var o=[]; t.slice(i).split(/\r?\n/).slice(1).some(function(l){ if(l.charAt(0)==='#') return true; var p=l.split(','); if(/^\d{8}$/.test(p[0])) o.push({d:p[0],big:p[1]===''?null:+p[1],small:p[2]===''?null:+p[2],lv:Holders.lv(p,4)}); return false; }); return o; }).catch(function(){ return []; })]);
+  CKC[c].then(function(v){ el.innerHTML=ckHTML(v,c,+el.getAttribute('data-px')); }); }); }
+Holders.on(function(c){ if(CKC[c]) CKC[c].then(function(v){ Array.prototype.forEach.call(document.querySelectorAll('.ckb[data-ckc="'+c+'"]'),function(el){ el.innerHTML=ckHTML(v,c,+el.getAttribute('data-px')); }); }); });
 BranchSync.start('bsync',function(){ CKC={}; runQuery(); });   // 首頁也自動檢查新檔（12-27）
 function biasBlock(r,o){
   setTimeout(fillCk,0);
@@ -1819,7 +1821,7 @@ function biasBlock(r,o){
     '<div class="c up"><h4>回測過的做多方法</h4>'+(V.length?li(V.map(function(v){
         return '<b'+(v.up?' class="r"':'')+'>'+esc(v.n)+'</b>　'+vhold(v.k)+(v.j?'<br><span class="sub">'+vtxt(v)+'</span>':''); })):'<p>沒有命中</p>')+'</div>'+
     '<div class="c dn"><h4>避雷</h4>'+(X.length?li(X):'<p>沒有</p>')+'</div>'+
-    '<div class="c"><h4>籌碼</h4><div class="ckb" data-ck="'+esc(r.code)+'"><p>讀取中…</p></div></div></div>'+
+    '<div class="c"><h4>籌碼</h4><div class="ckb" data-ck="'+esc(r.code)+'" data-px="'+(+r.c||'')+'"><p>讀取中…</p></div></div></div>'+
     (b.bull.length||b.bear.length?'<details class="lec"><summary>講義條件逐條看：偏多 '+b.bull.length+'、偏空 '+b.bear.length+'（沒有整組回測過，不計分）</summary><div class="biasbox flat">'+
       (b.bull.length?'<div class="biascol"><div class="t up">偏多</div>'+li(b.bull)+'</div>':'')+
       (b.bear.length?'<div class="biascol"><div class="t down">偏空</div>'+li(b.bear)+'</div>':'')+'</div></details>':'');

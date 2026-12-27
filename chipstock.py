@@ -2,12 +2,12 @@
 """把「一天一檔」的籌碼資料轉成「一檔股票一個檔」，給籌碼看板用。
 
 輸入：data/chip/<日期>.txt  （code,fgn,inv,dlrSelf,dlrHedge,mgn,mgnPrev,shrt,shrtPrev,shrtPay）
-      data/tdcc/<日期>.txt  （code,big,small,holders）  每週一期
+      data/tdcc/<日期>.txt  （code,big,small,holders,p1～p15）  每週一期
       data/qfii/<日期>.txt  （code,ratio,held）         外資持股（上市；<日期>_otc.txt 是上櫃）
 輸出：data/chipstock/<代號>.txt
       # chip date,fgn,inv,dlrSelf,dlrHedge,mgn,shrt,shrtPay（融券現券償還，12-24 加）
       ...
-      # tdcc date,big,small,holders
+      # tdcc date,big,small,holders,p1-p15（15 個持股分級的 %）
       ...
       # qfii date,ratio,held
 單位：法人買賣超為「張」（可能有小數，原樣保留）；融資、融券餘額為張；集保為 %、人。
@@ -39,7 +39,7 @@ def main(data_dir, codes=None):
                 p = line.rstrip("\n").split(",")
                 if codes and p[0] not in codes:
                     continue
-                tdcc.setdefault(p[0], []).append((d, p[1:4]))
+                tdcc.setdefault(p[0], []).append((d, p[1:19]))
     qfii = {}
     for f in sorted(glob.glob(os.path.join(data_dir, "qfii", "*.txt"))):
         d = os.path.basename(f)[:8]
@@ -58,7 +58,7 @@ def main(data_dir, codes=None):
             fh.write("# chip date,fgn,inv,dlrSelf,dlrHedge,mgn,shrt,shrtPay\n")
             for d, r in chip.get(c, []):
                 fh.write(d + "," + ",".join(r) + "\n")
-            fh.write("# tdcc date,big,small,holders\n")
+            fh.write("# tdcc date,big,small,holders,p1-p15\n")
             for d, r in tdcc.get(c, []):
                 fh.write(d + "," + ",".join(r) + "\n")
             if c in qfii:
