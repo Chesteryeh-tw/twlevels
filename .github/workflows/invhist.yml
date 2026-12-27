@@ -1,0 +1,52 @@
+name: 投信與外資持股歷史回補（手動）
+
+# 2026-12-27：一次性。先補外資持股比率（官方每日），再從近往遠抓投信每日買賣超，每抓完一年存一次。
+# 每天的新資料由「更新台股盤後資料」負責，這支平常不用跑。
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: '從哪一年開始往回'
+        default: '2025'
+      to:
+        description: '抓到哪一年'
+        default: '2018'
+      qfii:
+        description: '外資持股比率往回補幾個交易日（0＝不補）'
+        default: '0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: invhist
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 設定
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cat > /tmp/save.sh <<'S'
+          git add data/qfii data/invhist
+          git diff --staged --quiet || { git commit -qm "投信、外資持股歷史回補"; git pull -q --rebase --autostash && git push -q; }
+          S
+          mkdir -p data/invhist
+      - name: 外資持股比率
+        if: ${{ github.event.inputs.qfii != '0' }}
+        run: python qfii.py ${{ github.event.inputs.qfii }} && bash /tmp/save.sh
+      - name: 投信買賣超
+        env:
+          AFTER_YEAR: bash /tmp/save.sh
+        run: python -u invhist.py fetch ${{ github.event.inputs.from }} ${{ github.event.inputs.to }}
+      - name: 收尾
+        if: always()
+        run: bash /tmp/save.sh
