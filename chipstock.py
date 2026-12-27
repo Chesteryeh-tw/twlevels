@@ -6,7 +6,7 @@
       data/qfii/<日期>.txt  （code,ratio,held）         外資持股（上市；<日期>_otc.txt 是上櫃）
       data/invhist/<年>.csv.gz （投信更早的買賣超，invhist.py）、data/shares.txt（股數）
 輸出：data/chipstock/<代號>.txt
-      # trust date,pct,held（投信持股估計：買賣超從 2018 年累加；排在 chip 前面，舊版網頁才不會誤讀）
+      # trust date,pct,held（投信持股估計：買賣超從 since 那天累加；排在 chip 前面，舊版網頁才不會誤讀）
       ...
       # chip date,fgn,inv,dlrSelf,dlrHedge,mgn,shrt,shrtPay（融券現券償還，12-24 加）
       ...
@@ -74,7 +74,7 @@ def main(data_dir, codes=None):
     for c in sorted(set(chip) | set(tdcc) | set(qfii)):
         with open(os.path.join(out, c + ".txt"), "w", encoding="utf-8") as fh:
             if c in trust:
-                fh.write("# trust date,pct,held\n")
+                fh.write("# trust date,pct,held since %s\n" % since)
                 for r in trust[c]:
                     fh.write(",".join(r) + "\n")
             fh.write("# chip date,fgn,inv,dlrSelf,dlrHedge,mgn,shrt,shrtPay\n")
