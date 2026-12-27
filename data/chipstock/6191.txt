@@ -1,4 +1,4 @@
-# trust date,pct,held since 20200102
+# trust date,pct,held since 20180102
 20250815,3.03,15112
 20250818,2.79,13923
 20250819,2.79,13932
