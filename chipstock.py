@@ -4,7 +4,10 @@
 輸入：data/chip/<日期>.txt  （code,fgn,inv,dlrSelf,dlrHedge,mgn,mgnPrev,shrt,shrtPrev,shrtPay）
       data/tdcc/<日期>.txt  （code,big,small,holders,p1～p15）  每週一期
       data/qfii/<日期>.txt  （code,ratio,held）         外資持股（上市；<日期>_otc.txt 是上櫃）
+      data/invhist/<年>.csv.gz （投信更早的買賣超，invhist.py）、data/shares.txt（股數）
 輸出：data/chipstock/<代號>.txt
+      # trust date,pct,held（投信持股估計：買賣超從 2018 年累加；排在 chip 前面，舊版網頁才不會誤讀）
+      ...
       # chip date,fgn,inv,dlrSelf,dlrHedge,mgn,shrt,shrtPay（融券現券償還，12-24 加）
       ...
       # tdcc date,big,small,holders,p1-p15（15 個持股分級的 %）
@@ -50,11 +53,30 @@ def main(data_dir, codes=None):
                 if codes and p[0] not in codes:
                     continue
                 qfii.setdefault(p[0], []).append((d, p[1:3]))
+    trust = {}
+    try:
+        import invhist
+        shares = {}
+        with open(os.path.join(data_dir, "shares.txt"), encoding="utf-8") as fh:
+            for line in fh:
+                p = line.strip().split(",")
+                if len(p) >= 2 and p[1].isdigit() and int(p[1]):
+                    shares[p[0]] = int(p[1])
+        if glob.glob(os.path.join(data_dir, "invhist", "*.gz")):
+            H, since = invhist.holds({c: [(d, float(r[1] or 0)) for d, r in v] for c, v in chip.items() if c in shares}, codes)
+            trust = {c: [(d, "%.2f" % (h / shares[c] * 100), "%d" % round(h)) for d, h in v] for c, v in H.items() if any(h for _, h in v)}
+            print("投信持股估計：%d 檔，從 %s 開始累加" % (len(trust), since))
+    except Exception as e:                    # 估計值失敗不影響其他籌碼
+        print("::warning::投信持股估計失敗：%s" % e)
     out = os.path.join(data_dir, "chipstock")
     os.makedirs(out, exist_ok=True)
     n = 0
     for c in sorted(set(chip) | set(tdcc) | set(qfii)):
         with open(os.path.join(out, c + ".txt"), "w", encoding="utf-8") as fh:
+            if c in trust:
+                fh.write("# trust date,pct,held\n")
+                for r in trust[c]:
+                    fh.write(",".join(r) + "\n")
             fh.write("# chip date,fgn,inv,dlrSelf,dlrHedge,mgn,shrt,shrtPay\n")
             for d, r in chip.get(c, []):
                 fh.write(d + "," + ",".join(r) + "\n")

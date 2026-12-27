@@ -298,7 +298,7 @@ var S = {
   bk:{}, cls:{}, status:{}, mpRows:0,  // 分點：bk[code][date] = rows
   sel:null, days:1, side:'buy', months:6,
   track:[],                          // 追蹤中的分點名稱
-  panes:{vol:true, main:true, fgn:true, inv:true, dlr:false, dS:false, dH:false, isum:false, mgn:false, qfii:false, tdcc:false, track:true, ev:false, pat:false, smc:false, mev:true},
+  panes:{vol:true, main:true, fgn:true, inv:true, dlr:false, dS:false, dH:false, isum:false, mgn:false, qfii:false, trust:false, tdcc:false, track:true, ev:false, pat:false, smc:false, mev:true},
   range:null, picking:false,         // 區間累計：{from,to}（YYYYMMDD）
   cfg:{evN:3, evK:5, occN:10, bhW:20} // 籌碼事件連續天數、爆量倍數、分點占量天數、行為觀察天數（使用者可改）
 };
@@ -312,7 +312,7 @@ function saveUI(){ try{ localStorage.setItem('twlvChipsUI', JSON.stringify({v:2,
 
 var PANES = [
   ['vol','成交量＋均量線'],['main','主力買賣超'],['fgn','外資'],['inv','投信'],['dlr','自營商'],['dS','自營（自行買賣）'],['dH','自營（避險）'],['isum','三大法人合計'],
-  ['mgn','融資融券'],['qfii','外資持股比率（每日）'],['tdcc','大戶／散戶持股（集保，每週）'],['track','分點追蹤'],['ev','籌碼事件標記（K 線上）'],['pat','K 線型態（K 線上）'],['smc','SMC／分價量表（K 線上）'],['mev','重大事件（K 線上）']
+  ['mgn','融資融券'],['qfii','外資持股比率（每日）'],['trust','投信持股比率（每日，估計）'],['tdcc','大戶／散戶持股（集保，每週）'],['track','分點追蹤'],['ev','籌碼事件標記（K 線上）'],['pat','K 線型態（K 線上）'],['smc','SMC／分價量表（K 線上）'],['mev','重大事件（K 線上）']
 ];
 // 12-19 版面預設（副圖選單最上面）：名稱、要開的副圖（'*'＝全部）
 var PRESETS=[['精簡',['vol','mev']],['籌碼',['vol','main','fgn','inv','track','mev']],['技術',['vol','pat','smc','mev','ev']],['全部','*']];
@@ -403,17 +403,18 @@ function loadStock(code){
     return out;
   });
   var b=getText('data/chipstock/'+encodeURIComponent(code)+'.txt').then(function(t){
-    var chip={}, tdcc=[], qfii=[], sec='';
+    var chip={}, tdcc=[], qfii=[], trust=[], sec='';
     t.split('\n').forEach(function(l){
       if(!l) return;
-      if(l[0]==='#'){ sec=l.indexOf('tdcc')>=0?'tdcc':(l.indexOf('qfii')>=0?'qfii':'chip'); return; }
+      if(l[0]==='#'){ sec=l.indexOf('tdcc')>=0?'tdcc':(l.indexOf('qfii')>=0?'qfii':(l.indexOf('trust')>=0?'trust':'chip')); return; }
       var p=l.split(',');
       if(sec==='chip') chip[p[0]]={fgn:num(p[1]),inv:num(p[2]),dS:num(p[3]),dH:num(p[4]),mgn:num(p[5]),shrt:num(p[6])};
+      else if(sec==='trust') trust.push({d:p[0],t:iso(p[0]),ratio:num(p[1]),held:num(p[2])});
       else if(sec==='qfii') qfii.push({d:p[0],t:iso(p[0]),ratio:num(p[1]),held:num(p[2])});
       else tdcc.push({d:p[0],t:iso(p[0]),big:num(p[1]),small:num(p[2]),holders:num(p[3]),lv:Holders.lv(p,4)});
     });
-    return {chip:chip,tdcc:tdcc,qfii:qfii};
-  }).catch(function(){ return {chip:{},tdcc:[],qfii:[]}; });
+    return {chip:chip,tdcc:tdcc,qfii:qfii,trust:trust};
+  }).catch(function(){ return {chip:{},tdcc:[],qfii:[],trust:[]}; });
   var c=getText('data/patterns/'+encodeURIComponent(code)+'.json').then(function(t){ return JSON.parse(t)||[]; }).catch(function(){ return []; });
   var e=getText('data/smc/'+encodeURIComponent(code)+'.json').then(function(t){ return JSON.parse(t)||null; }).catch(function(){ return null; });
   return Promise.all([a,b,c,e]);
@@ -597,7 +598,9 @@ function buildChart(){
     ser.shrt=chart.addSeries(LC.LineSeries,I({color:css('--sup'),lineWidth:1.5,priceScaleId:'left',priceLineVisible:false,lastValueVisible:false}),p4);
     chart.panes()[p4].priceScale('left').applyOptions({visible:true,borderColor:css('--line')}); }
   if(S.panes.qfii){ var pq=addPane('qfii');
-    ser.qfii=chart.addSeries(LC.LineSeries,{color:css('--c1'),lineWidth:2,pointMarkersVisible:true,priceLineVisible:false,lastValueVisible:false},pq); }
+    ser.qfii=chart.addSeries(LC.LineSeries,{color:css('--c1'),lineWidth:2,priceLineVisible:false,lastValueVisible:false},pq); }
+  if(S.panes.trust){ var pt=addPane('trust');
+    ser.trust=chart.addSeries(LC.LineSeries,{color:css('--c3'),lineWidth:2,priceLineVisible:false,lastValueVisible:false},pt); }
   if(S.panes.tdcc){ var p5=addPane('tdcc');
     ser.big=chart.addSeries(LC.LineSeries,{color:css('--res'),lineWidth:2,pointMarkersVisible:true,priceLineVisible:false,lastValueVisible:false},p5);
     ser.small=chart.addSeries(LC.LineSeries,{color:css('--sup'),lineWidth:2,pointMarkersVisible:true,priceScaleId:'left',priceLineVisible:false,lastValueVisible:false},p5);
@@ -655,6 +658,7 @@ function fillData(){
   }
   if(ser.qfii){ var f0=px[0].t;
     ser.qfii.setData((S.qfii||[]).filter(function(r){return r.t>=f0&&r.ratio!=null;}).map(function(r){ return {time:r.t,value:r.ratio}; })); }
+  if(ser.trust) ser.trust.setData((S.trust||[]).filter(function(r){ return r.t>=px[0].t; }).map(function(r){ return {time:r.t,value:r.ratio}; }));
   if(ser.big){
     var have={}; S.tdcc.forEach(function(r){ have[r.t]=r; });
     var first=px[0].t;
@@ -752,6 +756,8 @@ function updateLegend(d){
   var qf=null; (S.qfii||[]).forEach(function(x){ if(x.d<=p.d) qf=x; });
   legendSet('qfii','<span class="t">外資持股比率</span> '+(qf? dot('--c1')+qf.ratio+'%　'+fmt0(qf.held)+' 張　'+iso(qf.d)+'<span class="mu">（所有外資合計，不是大戶）</span>' :
     '<span class="mu">'+((S.qfii||[]).length ? '這一天之前沒有資料（從 '+iso(S.qfii[0].d)+' 開始累積）' : '還沒有資料')+'</span>'));
+  var tr=null; (S.trust||[]).forEach(function(x){ if(x.d<=p.d) tr=x; });
+  legendSet('trust','<span class="t">投信持股比率</span> '+(tr? dot('--c3')+'約 '+tr.ratio.toFixed(2)+'%　約 '+fmt0(tr.held)+' 張　'+iso(tr.d)+' <span class="mu">（<span class="tip" title="官方沒有公布投信持股。這是把官方每日投信買賣超從 2018 年一路累加得到的，扣到 0 就停在 0；2018 年以前就持有、一直沒賣光的部分算不到，會偏低">估計</span>）</span>' : '<span class="mu">沒有資料（投信沒買過，或歷史還在補）</span>'));
   var HG=Holders.get(S.code), lastC=S.px[S.px.length-1].c, hv=function(x){ return x==null?'—':x.toFixed(2)+'%'; };
   var td=null; S.tdcc.forEach(function(x){ if(x.d<=p.d) td=x; });
   legendSet('tdcc','<span class="t">集保</span> '+(td?dot('--res')+'大戶'+Holders.sel(S.code,'big')+hv(Holders.big(td,HG[0]))+' <span class="mu hm">'+Holders.money(HG[0],lastC)+'</span>　'+dot('--sup')+'散戶'+Holders.sel(S.code,'small')+hv(Holders.small(td,HG[1]))+' <span class="mu hm">'+Holders.money(HG[1],lastC)+'</span>（左軸）　'+iso(td.d):'這段期間沒有集保資料'));
@@ -1414,7 +1420,7 @@ function open(code){
   }
   $('info').textContent='載入 '+code+'…';
   Promise.all([loadStock(code),loadBk(code)]).then(function(rr){ var r=rr[0];
-    S.code=code; S.px=r[0]; S.pat=r[2]||[]; S.smc=r[3]||null; S.chip=r[1].chip; S.tdcc=r[1].tdcc; S.qfii=r[1].qfii||[]; S.hover=null;
+    S.code=code; S.px=r[0]; S.pat=r[2]||[]; S.smc=r[3]||null; S.chip=r[1].chip; S.tdcc=r[1].tdcc; S.qfii=r[1].qfii||[]; S.trust=r[1].trust||[]; S.hover=null;
     S.sel = S.px.length ? S.px[S.px.length-1].d : null;
     // 有分點資料時，預設選最後一個有分點的交易日
     var bk=S.bk[code]; if(bk){ var ds=Object.keys(bk).sort(); if(ds.length) S.sel=ds[ds.length-1]; }
