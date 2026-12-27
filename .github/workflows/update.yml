@@ -137,6 +137,11 @@ jobs:
         continue-on-error: true
         run: python daylist.py
 
+      # 2026-12-28：明日名單精選（四季、籌碼、位置合起來判斷）→ data/picks.json、picks_log.csv
+      - name: 明日名單精選
+        continue-on-error: true
+        run: python picks.py
+
       - name: 有變動就存回倉庫
         run: |
           git config user.name  "github-actions[bot]"
