@@ -141,7 +141,7 @@ td a,.st a{color:var(--accent);text-decoration:none}
 </div>
 <script src="site.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="branchsync.js?v=20261227c"></script>
+<script src="branchsync.js?v=20261227d"></script>
 <script>
 (function(){
 var $=function(i){ return document.getElementById(i); };
@@ -184,7 +184,7 @@ function loadMain(){
       tx.onerror=function(){ res(null); };
       tx.oncomplete=function(){
         var sum=a.result&&a.result.sum; if(!sum||!(sum.dates||[]).length) return res(null);
-        var days=sum.dates.slice(-20), key=days.map(function(d){ return d+':'+((sum.dayRows||{})[d]||0); }).join();
+        var days=sum.dates.slice(-20), key='v2|'+days.map(function(d){ return d+':'+((sum.dayRows||{})[d]||0); }).join();
         if(b.result&&b.result.key===key) return res(b.result);
         $('mainNote').textContent='正在用你匯入的分點算主力，第一次約需一分鐘…';
         var out={}, cur=db.transaction('stk').objectStore('stk').openCursor();
@@ -196,7 +196,7 @@ function loadMain(){
           out[k.key]=[1,5,10,20].map(function(n){ var s=0, miss=0, w=days.slice(-n);
             w.forEach(function(d){ var R=bk[d];
               if(R&&R.length) R.forEach(function(x){ var v=Array.isArray(x)?x[5]:x.net_lots; if(v!==''&&v!=null&&!isNaN(+v)) s+=+v; });
-              else if(!(st[d]&&/no_trade/.test(st[d].branch_missing_reason||''))) miss++;   // 來源註明當天沒成交＝0，其他沒資料＝缺
+              else if(!BranchSync.noTrade(st,d)) miss++;   // 當天沒成交＝0，其他沒資料＝缺
               });
             return [s,miss+Math.max(0,n-w.length)]; });
           k.continue(); };

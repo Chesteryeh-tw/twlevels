@@ -48,13 +48,16 @@ var BranchSync=(function(){
       if(/^BranchClean/.test(e.name)||depth===0) out=out.concat(await packs(e,depth+1)); }
     return out; }
   async function scan(root){
-    var P=await packs(root,0), files={};
+    var P=await packs(root,0), files={}, size={};
     P.sort(function(a,b){ return a.to<b.to?-1:a.to>b.to?1:a.v-b.v||(a.from<b.from?1:-1); });   // 後面的蓋前面的：迄日新、版次新、範圍大
-    for(var i=0;i<P.length;i++){
+    for(var i=0;i<P.length;i++){ var F={};
       for await(var e of P[i].h.values()){
-        if(e.kind==='file'&&/^(branch_clean_\d{8}|broker_class)\.csv$/.test(e.name)) files[e.name]=e;
-        else if(e.kind==='file'&&/^stock_status_\d{8}\.csv$/.test(e.name)) files[e.name]=e;
-        else if(e.kind==='directory'&&e.name==='stock_status') for await(var s of e.values()) if(/^stock_status_\d{8}\.csv$/.test(s.name)) files[s.name]=s; } }
+        if(e.kind==='file'&&/^(branch_clean_\d{8}|broker_class|stock_status_\d{8})\.csv$/.test(e.name)) F[e.name]=e;
+        else if(e.kind==='directory'&&e.name==='stock_status') for await(var s of e.values()) if(/^stock_status_\d{8}\.csv$/.test(s.name)) F[s.name]=s; }
+      // 同一天有好幾包：後面的優先，但分點檔比原本小兩成以上（不完整）就整天不換。例：12-08 舊包只有一半，單日補的包才完整（12-27）
+      var N=Object.keys(F), skip={};
+      for(var k=0;k<N.length;k++) if(/^branch_clean/.test(N[k])){ var n=(await F[N[k]].getFile()).size; if(size[N[k]]!==undefined&&n<size[N[k]]*0.8) skip[N[k].slice(-12)]=1; else size[N[k]]=n; }
+      N.forEach(function(x){ if(!skip[x.slice(-12)]) files[x]=F[x]; }); }
     return {n:P.length,files:files}; }
   // 八大行庫：zip 裡的張數檔（約 400 MB、依日期排好）邊解壓邊丟，只留最後 12 MB，再取最近 20 個交易日。zip 沒變就不讀
   async function sub(dir,name){ try{ return await dir.getDirectoryHandle(name); }catch(e){ if(e.name==='NotFoundError'||e.name==='TypeMismatchError') return null; throw e; } }
@@ -89,6 +92,8 @@ var BranchSync=(function(){
     await put({gov:g}); return {g:g,fresh:true}; }
   /* ---------- 匯入核心（12-27 改成單一入口 import.html；其他頁只顯示狀態） ---------- */
   var LINK='<a href="import.html" style="color:var(--accent)">資料匯入</a>', OPT={br:true,gov:true,auto:true}, onNew=function(){}, busy=false, DB=null, GV=null;
+  // 沒有榜單時，是「當天沒成交」還是「缺資料」：HiStock 包寫在 branch_missing_reason、富邦包寫在 branch_status_qc；那天的狀態檔沒列這檔＝還沒上市或停牌（12-27）
+  var noTrade=function(st,d){ var t=(st||{})[d]; return t?/no_trade/.test((t.branch_missing_reason||'')+(t.branch_status_qc||'')):Object.keys(st||{}).length>0; };
   function dash(d){ return d?d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6):''; }
   function opts(){ return get('bsopt').then(function(o){ o=o||{}; var r={}; Object.keys(OPT).forEach(function(k){ r[k]=o[k]===undefined?OPT[k]:!!o[k]; }); return r; }); }
   // 讀一串檔案存進瀏覽器。list＝[檔名, 取得 File 的函式, 大小]；用表頭認檔案種類，看不懂的回報在 bad
@@ -122,7 +127,7 @@ var BranchSync=(function(){
     if(!names.length) return {err:'這個資料夾裡找不到 BranchClean 整理包',pick:true};
     for(var i=0;i<names.length;i++){ var h=S.files[names[i]], f=await h.getFile(), o=done[names[i]];
       if(o===f.size) continue;
-      if(o&&f.size<o*0.8){ small.push(names[i]); continue; }                       // 比較不完整的版本不蓋掉完整的
+      if(o&&f.size<o*0.8&&/^branch_clean/.test(names[i])){ small.push(names[i]); continue; }                       // 比較不完整的版本不蓋掉完整的
       todo.push([names[i],h.getFile.bind(h),f.size]); }
     var key=function(n){ return (/(\d{8})/.exec(n)||[,'99999999'])[1]; };
     todo.sort(function(a,b){ return key(a[0])<key(b[0])?1:-1; });                    // 新的日子先讀
@@ -165,12 +170,12 @@ var BranchSync=(function(){
     return get(code,'stk').then(function(k){ if(!k) return {last:D[D.length-1],v:null}; var bk=k.bk||{}, st=k.st||{};
       return {last:D[D.length-1],v:[1,5,10,20].map(function(n){ var s=0, miss=0, w=D.slice(-n);
         w.forEach(function(d){ var R=bk[d]; if(R&&R.length) R.forEach(function(x){ var v=Array.isArray(x)?x[5]:x.net_lots; if(v!==''&&v!=null&&!isNaN(+v)) s+=+v; });
-          else if(!(st[d]&&/no_trade/.test(st[d].branch_missing_reason||''))) miss++; });
+          else if(!noTrade(st,d)) miss++; });
         return [s,miss+Math.max(0,n-w.length)]; })}; }); }); }
   // 八大行庫 N 日合計（張）
   function govN(code){ GV=GV||get('gov'); return GV.then(function(g){ if(!g) return null;
     return {last:g.last,v:[1,5,10,20].map(function(n){ var w=g.days.slice(-n), s=0, miss=Math.max(0,n-w.length), hit=0; w.forEach(function(d){ var r=g.x[d][code]; if(r&&r[0]!=null){ s+=r[0]; hit++; } }); return [s,hit?miss:n]; })}; }); }
-  return {start:start,canon:canon,state:state,opts:opts,setOpts:function(o){ return put({bsopt:o}); },dir:function(){ return get('bsdir'); },pick:pick,sync:sync,clear:clear,main:main,gov:govN,dash:dash,isPack:function(n){ return PACK.test(n); },
+  return {start:start,canon:canon,noTrade:noTrade,state:state,opts:opts,setOpts:function(o){ return put({bsopt:o}); },dir:function(){ return get('bsdir'); },pick:pick,sync:sync,clear:clear,main:main,gov:govN,dash:dash,isPack:function(n){ return PACK.test(n); },
     files:function(L,prog){ L=[].slice.call(L); var ig=L.filter(function(f){ return /^(mainprofit|branch_row_qc|quality_issues|meta_)/i.test(f.name); }).length; L=L.filter(function(f){ return !/^(mainprofit|branch_row_qc|quality_issues|meta_)/i.test(f.name); });
       return readList(L.map(function(f){ return [f.name,function(){ return Promise.resolve(f); },f.size]; }),prog,false).then(function(r){ r.ignored=ig; return r; }); }};
 })();

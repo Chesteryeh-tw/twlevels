@@ -3,7 +3,7 @@
 
 輸入：data/chip/<日期>.txt  （code,fgn,inv,dlrSelf,dlrHedge,mgn,mgnPrev,shrt,shrtPrev,shrtPay）
       data/tdcc/<日期>.txt  （code,big,small,holders）  每週一期
-      data/qfii/<日期>.txt  （code,ratio,held）         外資持股（上市）
+      data/qfii/<日期>.txt  （code,ratio,held）         外資持股（上市；<日期>_otc.txt 是上櫃）
 輸出：data/chipstock/<代號>.txt
       # chip date,fgn,inv,dlrSelf,dlrHedge,mgn,shrt,shrtPay（融券現券償還，12-24 加）
       ...

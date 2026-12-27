@@ -274,7 +274,7 @@ table.rt th:first-child,table.rt td:first-child{text-align:left}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="branchsync.js?v=20261227c"></script>
+<script src="branchsync.js?v=20261227d"></script>
 <script>
 (function(){
 'use strict';
@@ -310,7 +310,7 @@ function saveUI(){ try{ localStorage.setItem('twlvChipsUI', JSON.stringify({v:2,
 
 var PANES = [
   ['vol','成交量＋均量線'],['main','主力買賣超'],['fgn','外資'],['inv','投信'],['dlr','自營商'],['dS','自營（自行買賣）'],['dH','自營（避險）'],['isum','三大法人合計'],
-  ['mgn','融資融券'],['qfii','外資持股比率（上市）'],['tdcc','集保大戶／散戶（每週）'],['track','分點追蹤'],['ev','籌碼事件標記（K 線上）'],['pat','K 線型態（K 線上）'],['smc','SMC／分價量表（K 線上）'],['mev','重大事件（K 線上）']
+  ['mgn','融資融券'],['qfii','外資持股比率（每日）'],['tdcc','大戶／散戶持股（集保，每週）'],['track','分點追蹤'],['ev','籌碼事件標記（K 線上）'],['pat','K 線型態（K 線上）'],['smc','SMC／分價量表（K 線上）'],['mev','重大事件（K 線上）']
 ];
 // 12-19 版面預設（副圖選單最上面）：名稱、要開的副圖（'*'＝全部）
 var PRESETS=[['精簡',['vol','mev']],['籌碼',['vol','main','fgn','inv','track','mev']],['技術',['vol','pat','smc','mev','ev']],['全部','*']];
@@ -747,10 +747,10 @@ function updateLegend(d){
   });
   legendSet('mgn','<span class="t">融資融券</span> '+dot('--res')+'融資 '+fmt0(r.mgn)+'　'+dot('--sup')+'融券 '+fmt0(r.shrt)+'（左軸）');
   var qf=null; (S.qfii||[]).forEach(function(x){ if(x.d<=p.d) qf=x; });
-  legendSet('qfii','<span class="t">外資持股比率</span> '+(qf? dot('--c1')+qf.ratio+'%　'+fmt0(qf.held)+' 張　'+iso(qf.d)+'<span class="mu">（官方持股＝外資的庫存）</span>' :
-    '<span class="mu">'+((S.qfii||[]).length ? '這一天之前沒有資料（從 '+iso(S.qfii[0].d)+' 開始累積）' : '還沒有資料：每天收盤後開始累積；上櫃的官方來源還在確認')+'</span>'));
+  legendSet('qfii','<span class="t">外資持股比率</span> '+(qf? dot('--c1')+qf.ratio+'%　'+fmt0(qf.held)+' 張　'+iso(qf.d)+'<span class="mu">（所有外資合計，不是大戶）</span>' :
+    '<span class="mu">'+((S.qfii||[]).length ? '這一天之前沒有資料（從 '+iso(S.qfii[0].d)+' 開始累積）' : '還沒有資料')+'</span>'));
   var td=null; S.tdcc.forEach(function(x){ if(x.d<=p.d) td=x; });
-  legendSet('tdcc','<span class="t">集保</span> '+(td?dot('--res')+'大戶（400 張以上）'+td.big+'%　'+dot('--sup')+'散戶（100 張以下）'+td.small+'%（左軸）　'+iso(td.d):'這段期間沒有集保資料'));
+  legendSet('tdcc','<span class="t">集保</span> '+(td?dot('--res')+'大戶（1,000 張以上）'+td.big+'%　'+dot('--sup')+'散戶（100 張以下）'+td.small+'%（左軸）　'+iso(td.d):'這段期間沒有集保資料'));
   var colors=['--c1','--c3','--c4','--c5','--c2'];
   legendSet('track','<span class="t">分點追蹤</span> '+(S.track.length? S.track.map(function(n,k){ var v=brokerNet(S.code,p.d,n);
       return dot(colors[k%colors.length])+esc(n)+' <span class="'+(v==null?'mu':cls(v))+'">'+(v==null?'未上榜':fmtS(v))+'</span>'; }).join('　')+'（柱＝第一個，線＝觀察累計）' : '<span class="mu">從右側分點明細點選分點加入</span>'));

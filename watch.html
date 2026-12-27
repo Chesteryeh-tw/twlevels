@@ -80,7 +80,7 @@ dl.df dt{color:var(--text);font-weight:500} dl.df dd{margin:0}
   <details class="info" id="defs"><summary>理由、籌碼欄位與限制</summary><div id="defb"></div></details>
 </main>
 <script src="site.js"></script>
-<script src="branchsync.js?v=20261227c"></script>
+<script src="branchsync.js?v=20261227d"></script>
 <script>
 (function(){
 'use strict';
@@ -174,7 +174,7 @@ function loadBr(){
         var bk=rec.bk||{}, sv=rec.st||{}, o={}, vol=vs[iL];
         o.m=[1,5,10].map(function(n){ if(iL-n+1<0||vs.slice(iL-n+1,iL+1).indexOf(null)>=0) return null; var a=0,v=0,miss=0;
           for(var i=iL-n+1;i<=iL;i++){ var d=D.days[i], R=bk[d]; v+=vs[i]; if(R&&R.length) R.forEach(function(y){ y=row(y); if(y.v!=null) a+=y.v; });
-            else if(!(sv[d]&&/no_trade/.test(sv[d].branch_missing_reason||''))) miss++; }
+            else if(!BranchSync.noTrade(sv,d)) miss++; }
           return miss||!v?null:a/v*100; });
         if((bk[last]||[]).length&&vol){ var z=nets(bk[last],last), g=0,f=0,G=[],Q=[];
           Object.keys(z).forEach(function(b){ if(GOV.test(b)){ g+=z[b]; G.push([b,z[b]]); } if(FL.B[b]&&z[b]>0){ f+=z[b]; Q.push([b,z[b],FL.B[b]]); } });
