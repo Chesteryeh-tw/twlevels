@@ -65,7 +65,8 @@ def ceil_floor(code, R, cal):
     P, N = sorted(x for x in w if x > 0), sorted(-x for x in w if x < 0)
     if len(w) < MINH or len(P) < MINSIDE or len(N) < MINSIDE or not ma[-1]:
         return None, None
-    return ma[-1] * (1 + prcl(P, P95)), ma[-1] * (1 - prcl(N, P95))
+    a, b = prcl(P, P95), prcl(N, P95)
+    return ma[-1] * (1 + a) if a < .6 else None, ma[-1] * (1 - b) if b < .4 else None      # 太離譜＝面額變更、減資造成的假乖離，不用
 
 
 def space(p, zones, ceil, flr):
