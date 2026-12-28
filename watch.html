@@ -277,22 +277,23 @@ function chipTxt(x,P){ var N=['外資','投信'], a=[]; [x.f5,x.t5].forEach(func
   if(x.m[2]) a.push('大戶 4 週'+(x.bg>0?'增 ':'減 ')+Math.abs(x.bg).toFixed(1)+' 點'); if(P.m.length>3&&P.m[3]) a.push('主力 5 日'+(P.m[3]>0?'買':'賣')+' '+Math.abs(P.b.m).toFixed(1)+'%'); return a.join('、')||'沒有明顯方向'; }
 function spTxt(x,sd){ var L=sd==='L', t=L?x.up:x.dn, st=L?x.sl:x.rh, g=function(v){ return sg((v/x.p-1)*100,1)+'%'; }, far=st!=null&&Math.abs(st/x.p-1)>.1;
   return (t==null?(L?(x.inr?'正在壓力區':'上方沒有壓力'):'下方沒有支撐'):(L?'到壓力 ':'到支撐 ')+f2(t)+'（'+g(t)+'）')+(st==null?'':'，停損 '+f2(st)+'（'+g(st)+(far?'，太遠':'')+'）'); }
-function openTxt(x,sd,o){ var l=x.ln, L=sd==='L'; if(!(o>0)) return ''; if(Math.abs(o/x.p-1)>.105) return '價格不對，超過漲跌停';
-  if(L) return x.sl!=null&&o<x.sl?'已跌破停損價，取消':o>l[2]?'開太高，先不追':o>=l[1]?'開在交界之上，偏多，照計畫':'開在交界之下，等站回 '+f2(l[1])+' 再說';
+function openTxt(x,sd,o,n){ var l=x.ln, bad=function(v){ return Math.abs(v/x.p-1)>.105; }; if(!(o>0)) return ''; if(bad(o)||(n>0&&bad(n))) return '價格不對，超過漲跌停';
+  if(sd==='L'){ if(!(n>0)) return '<span class="mu">先不買，收盤前再填現價</span>'; return x.sl!=null&&n<x.sl?'已跌破停損價，取消':n>o?'<span class="up">收紅，可以買</span>':'沒有收紅，今天不買'; }
   return x.rh!=null&&o>x.rh?'已突破停損價，取消':o<l[0]?'開太低，不要追空':o<=l[1]?'開在交界之下，偏空，照計畫':'開在交界之上，等跌回 '+f2(l[1])+' 再說'; }
-function warnP(x,sd){ var a=x.W.filter(function(k){ return (sd==='L'?['hot','lim','exd','attn','sq']:['lim','exd','attn']).indexOf(k)>=0; }).map(function(k){ return WARN[k]; }), b=S.pm&&S.pm[x.c];
+function opHint(sd){ return '<span class="mu">'+(sd==='L'?'收盤前（約 13:20）填，判斷要不要買':'開盤後輸入，判斷要不要做')+'</span>'; }
+function warnP(x,sd){ var hot=[]; if(sd==='L'){ if(x.ce&&x.p>x.ce) hot.push('漲多：高於天花板 '+((x.p/x.ce-1)*100).toFixed(0)+'%'); if(x.g5>=20) hot.push('5 天漲 '+x.g5.toFixed(0)+'%'); (x.d1||[]).forEach(function(q,i){ if(q<0&&x.m[i]>0) hot.push((i?'投信':'外資')+'最後一天轉賣'); }); } var a=hot.concat(x.W.filter(function(k){ return (sd==='L'?['hot','lim','exd','attn','sq']:['lim','exd','attn']).indexOf(k)>=0; }).map(function(k){ return WARN[k]; })), b=S.pm&&S.pm[x.c];
   if(b&&b.f>=5) a.push('隔日沖買 '+b.f.toFixed(0)+'%'+(sd==='L'?'，明天可能倒貨':'')); if(sd==='L'&&x.vote[2]<0) a.push('離壓力太近'); if(sd==='L'&&pv(x).v[1]<0) a.push('籌碼偏空'); return a.map(function(t){ return '<span class="wrn">'+t+'</span>'; }).join(''); }
-function planTxt(x,sd){ if(sd==='S') return '短空，當天或幾天內補回；漲過 '+f2(x.rh)+' 就認錯。'; return x.key?'隔天開盤買，收盤跌破月線（現在 '+f2(x.ma)+'）就在下一天開盤賣，最多抱 20 天。':'抱波段；跌破 '+f2(x.sl)+' 或跌破月線（'+f2(x.ma)+'）三天沒站回就走。'; }
+function planTxt(x,sd){ if(sd==='S') return '短空，當天或幾天內補回；漲過 '+f2(x.rh)+' 就認錯。'; return '不要開盤追。收盤前比開盤價高才買，抱 5～10 天；'+(x.key?'收盤跌破月線（現在 '+f2(x.ma)+'）就在下一天開盤賣，最多 20 天。':'跌破 '+f2(x.sl)+' 或跌破月線（'+f2(x.ma)+'）三天沒站回就走。'); }
 function card(x,sd){ var P=pv(x), sea=x.sea.map(function(k){ return SEA[k]; }).concat(x.fl.filter(function(k){ return sd==='S'?/fallwarn|fw60|exit3|bear|nobid/.test(k):/base20|fake/.test(k); }).map(function(k){ return FLG[k]; })).filter(function(t,i,a){ return a.indexOf(t)===i; }), o=S.op[x.c];
   return '<article class="pk"><div class="top"><a href="chips.html#'+x.c+'">'+x.c+' '+esc(x.n)+'</a><span class="mu sm">'+esc(x.i)+'</span>'+(sd==='L'&&x.key?'<span class="why v">回測有賺</span>':'')+'<span class="num">'+f2(x.p)+' <span class="'+cls(x.g)+'">'+sg(x.g,2)+'%</span></span></div>'+
     '<dl class="vt"><dt>四季</dt><dd>'+dt(P.v[0])+(sea.join('、')||'未定')+'</dd><dt>籌碼</dt><dd>'+dt(P.v[1])+chipTxt(x,P)+'</dd><dt>位置</dt><dd>'+dt(P.v[2])+spTxt(x,sd)+'</dd>'+
     '<dt>其他</dt><dd>'+(sd==='L'?'營收'+(x.rev===2?'創 12 個月新高':x.rev===1?'連 3 月年增 > 20%':'年增')+'；':'')+'族群 '+(x.ind==null?'—':x.ind+'% 站上月線')+'</dd></dl>'+
     '<div class="tl"><div>支撐<b>'+f2(x.ln[0])+'</b></div><div>交界<b>'+f2(x.ln[1])+'</b></div><div>壓力<b>'+f2(x.ln[2])+'</b></div></div>'+
-    '<label class="op">開盤價 <input inputmode="decimal" data-op="'+x.c+'" value="'+(o||'')+'" aria-label="'+x.c+' 開盤價"><output data-oo="'+x.c+'">'+(openTxt(x,sd,+o)||'<span class="mu">開盤後輸入，判斷要不要做</span>')+'</output></label>'+
+    '<div class="op"><label>開盤價 <input inputmode="decimal" data-op="'+x.c+'" value="'+(o||'')+'"></label>'+(sd==='L'?'<label>收盤前 <input inputmode="decimal" data-op="'+x.c+'n" value="'+(S.op[x.c+'n']||'')+'"></label>':'')+'<output data-oo="'+x.c+'">'+(openTxt(x,sd,+o,+S.op[x.c+'n'])||opHint(sd))+'</output></div>'+
     '<div class="sm"><b style="font-weight:500">做法</b>　'+planTxt(x,sd)+'</div>'+(warnP(x,sd)?'<div>'+warnP(x,sd)+'</div>':'')+'</article>'; }
 function drawP(sd){ var el=$('pk'); if(sd==='R'||!S.p){ el.innerHTML=''; $('key').textContent=sd==='R'?'':'精選名單還沒產生，先看下面的其他訊號。'; return; }
   var A=picks(sd,2), B=picks(sd,1), mk=S.p.mk, st=mk[0]>=60&&mk[1]>=60?'多頭':mk[1]>=60?'多頭中的急跌':mk[0]<40&&mk[1]<40?'空頭':'盤整';
-  $('key').innerHTML='大盤：<b>'+st+'</b>（'+mk[0]+'% 的股票站上月線）。'+(sd==='L'?'四季、籌碼、位置三個都偏多才叫精選。整套組合還沒回測，只有「回測有賺」那一種進場單獨驗證過。':'四季、籌碼、位置三個都偏空才叫精選。我們測過的做空方法扣成本後都不好賺，這裡只當觀察名單。');
+  $('key').innerHTML='大盤：<b>'+st+'</b>（'+mk[0]+'% 的股票站上月線）。'+(sd==='L'?'四季、籌碼、位置三個都偏多才叫精選。這是<b>抱 5～10 天的波段名單，不是當沖</b>：這類股票隔天開盤買、當天收盤賣，近一年多約六成是賠的。':'四季、籌碼、位置三個都偏空才叫精選。我們測過的做空方法扣成本後都不好賺，這裡只當觀察名單。');
   var row1=function(x){ var P=pv(x); return '<tr><td class="l"><a href="chips.html#'+x.c+'">'+x.c+' '+esc(x.n)+'</a>'+(sd==='L'&&x.key?' <span class="why v">回測有賺</span>':'')+'<small>'+esc(x.i)+'　'+f2(x.p)+' <span class="'+cls(x.g)+'">'+sg(x.g,2)+'%</span></small></td>'+
       td('四季',dt(P.v[0])+(x.sea.map(function(k){ return SEA[k].slice(0,2).replace('（',''); }).join('、')||(sd==='S'?x.fl.filter(function(k){ return /fallwarn|fw60|exit3|bear/.test(k); }).map(function(k){ return FLG[k]; }).slice(0,1).join(''):'')||'未定'),'l')+td('籌碼',dt(P.v[1])+chipTxt(x,P),'l')+td('位置',dt(P.v[2])+spTxt(x,sd)+warnP(x,sd),'l')+td('交界','<span class="num">'+f2(x.ln[1])+'</span>')+'</tr>'; };
   var showB=S.allB?B:B.slice(0,10);
@@ -303,15 +304,17 @@ function how(){ var p=S.p; if(!p) return; var T=function(R){ return '<dl class="
    ['四季','<b>現在走到哪個階段</b>。盛夏偏多；秋、冬、入秋警訊、空頭排列、跌破月線第 3 天偏空；其他中性。'],
    ['籌碼看板','<b>誰在買、誰在賣</b>。看外資 5 日、投信 5 日（淨買賣 ≥ 5 日量的 1%）、大戶近 4 週（變動 ≥ 0.3 點，而且散戶反方向）；匯入分點後再加主力 5 日（外資、投信也會透過分點下單，所以跟前兩項有部分重疊）。同方向比反方向多 2 項以上才算。'],
    ['乖離點位＋關鍵價位','<b>還有沒有空間</b>。能賺的距離要是停損距離的 1.5 倍以上，而且停損不超過 10%。上方沒有關鍵壓力時，用乖離點位的天花板。'],
-   ['三線點位','<b>明天開盤那一刻要不要動手</b>，所以晚上不投票。做多要開在交界之上，做空要開在交界之下；開到壓力之上不追多、開到支撐之下不追空。這條也還沒回測。'],
+   ['三線點位','<b>當天盤中的參考價</b>，不投票。做空：開在交界之下才動手，開到支撐之下不追空。做多原本寫「開在交界之上才做」，12-28 用 313 天檢查，沒有比較好（開盤到收盤平均 −0.61%，開在交界之下 −0.28%），所以拿掉了。'],
+   ['做多的買點','<b>隔天收盤前收紅才買</b>。用盛夏股試算 313 天、抱到第 10 天，扣成本後：隔天開盤買每筆 +0.51%，收紅才在收盤買 +1.56%，勝率約 47%。這是同一段多頭年算出來的，還沒用 2021～2025 年驗證。'],
+   ['為什麼不剔除漲多的','同樣 313 天，超過天花板的盛夏股抱 10 天比大盤多 1.66%，沒超過的多 0.48%，所以只標出來提醒，不剔除。但漲多的波動大，停損也比較遠。'],
    ['先剔除','做多：營收年減、剛帶量開布林（營收創新高的除外）、入秋警訊、跌破月線第 3 天。做空：營收創新高或連 3 月年增 > 20%、上軌斜率 > 3%、券資比 ≥ 20%。'],
-   ['回測有賺','貼上軌＋營收年增：抱到跌破月線，扣成本與滑價後每筆 +1.58%，勝率約 37%（1,357 天）。隔天當沖是賠的。這個數字是「一律隔天開盤買」算出來的，不看交界。沒湊滿三個也會放進候補。']])+
+   ['回測有賺','貼上軌＋營收年增：抱到跌破月線，扣成本與滑價後每筆 +1.58%，勝率約 37%（1,357 天）。隔天當沖是賠的。這個數字是「一律隔天開盤買」算出來的，不看有沒有收紅。沒湊滿三個也會放進候補。']])+
    '<p style="margin:12px 0 0">門檻照課程講義或看板原本的定義，沒有用資料挑過。這是看板判斷的整理，不是買賣建議。</p>'; 
   var K=p.track||{}, H={L2:'做多精選',L1:'做多候補',S2:'做空精選',S1:'做空候補'}, ks=Object.keys(H).filter(function(k){ return K[k]; });
-  $('trkb').innerHTML='<p style="margin:0 0 8px">'+md(p.since)+' 起每天記錄。假設入選隔天開盤進場，看當天、第 5、第 10 個交易日收盤；做空已換成做空的賺賠。還沒扣成本（當沖約 0.24%，留倉約 0.39%）。記錄用公開資料的版本，不含你電腦裡的主力。</p>'+
-   (ks.length?'<div style="overflow-x:auto"><table class="hist"><thead><tr><th class="l">名單</th><th>期間</th><th>筆數／天數</th><th>賺錢比例</th><th>平均</th><th>比大盤</th></tr></thead><tbody>'+ks.map(function(k){ return ['1','5','10'].filter(function(n){ return K[k][n]; }).map(function(n){ var r=K[k][n]; return '<tr><td class="l">'+H[k]+'</td><td>'+n+' 天</td><td>'+r.n+'／'+r.d+'</td><td>'+r.win+'%</td><td class="num '+cls(r.r)+'">'+sg(r.r,2)+'%</td><td class="num '+cls(r.ex)+'">'+sg(r.ex,2)+'%</td></tr>'; }).join(''); }).join('')+'</tbody></table></div><p style="margin:8px 0 0">少於 20 個交易日的數字只是運氣，先不要當真。</p>':'<p style="margin:0">剛開始記錄，還沒有結果。至少累積 20 個交易日再看。</p>'); }
-document.addEventListener('input',function(e){ var c=e.target.dataset&&e.target.dataset.op; if(!c) return; S.op[c]=e.target.value; var x=S.p.list.filter(function(y){ return y.c===c; })[0];
-  document.querySelector('[data-oo="'+c+'"]').innerHTML=openTxt(x,S.side,parseFloat(e.target.value))||'<span class="mu">開盤後輸入，判斷要不要做</span>'; try{ localStorage.setItem('twlvOpen',JSON.stringify({d:S.p.date,o:S.op})); }catch(z){} });
+  $('trkb').innerHTML='<p style="margin:0 0 8px">'+md(p.since)+' 起每天記錄。假設入選隔天開盤進場，看當天、第 5、第 10 個交易日收盤；做多另外記「隔天收紅才在收盤買」。做空已換成做空的賺賠。還沒扣成本（當沖約 0.24%，留倉約 0.39%）。記錄用公開資料的版本，不含你電腦裡的主力。</p>'+
+   (ks.length?'<div style="overflow-x:auto"><table class="hist"><thead><tr><th class="l">名單</th><th>期間</th><th>筆數／天數</th><th>賺錢比例</th><th>平均</th><th>比大盤</th></tr></thead><tbody>'+ks.map(function(k){ return ['1','5','10','c5','c10'].filter(function(n){ return K[k][n]; }).map(function(n){ var r=K[k][n]; return '<tr><td class="l">'+H[k]+'</td><td>'+(n[0]==='c'?'收紅才買，到第 '+n.slice(1)+' 天':n==='1'?'開盤買，當天收盤':'開盤買，到第 '+n+' 天')+'</td><td>'+r.n+'／'+r.d+'</td><td>'+r.win+'%</td><td class="num '+cls(r.r)+'">'+sg(r.r,2)+'%</td><td class="num '+cls(r.ex)+'">'+sg(r.ex,2)+'%</td></tr>'; }).join(''); }).join('')+'</tbody></table></div><p style="margin:8px 0 0">少於 20 個交易日的數字只是運氣，先不要當真。</p>':'<p style="margin:0">剛開始記錄，還沒有結果。至少累積 20 個交易日再看。</p>'); }
+document.addEventListener('input',function(e){ var c=e.target.dataset&&e.target.dataset.op; if(!c) return; S.op[c]=e.target.value; c=c.replace('n',''); var x=S.p.list.filter(function(y){ return y.c===c; })[0];
+  document.querySelector('[data-oo="'+c+'"]').innerHTML=openTxt(x,S.side,parseFloat(S.op[c]),parseFloat(S.op[c+'n']))||opHint(S.side); try{ localStorage.setItem('twlvOpen',JSON.stringify({d:S.p.date,o:S.op})); }catch(z){} });
 function detail(x,o){ var b=br(x), k=S.kl&&S.kl[x.c], kv=function(t,v){ return '<div><b>'+t+'</b>'+v+'</div>'; };
   var z=function(s){ return (k||[]).filter(function(a){ return a[3]===s; }).map(function(a){ return '<span class="num">'+a[0]+'～'+a[1]+'</span>（碰 '+a[2]+' 天）'; }).join('<br>')||'—'; };
   var L=function(A){ return A&&A.length?A.slice(0,6).map(function(a){ return esc(a[0])+' <span class="num '+cls(a[1])+'">'+sg(a[1])+'</span>'+(a[2]?' <span class="mu">隔天倒貨率 '+a[2]+'%</span>':''); }).join('<br>'):'—'; };

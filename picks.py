@@ -13,7 +13,8 @@
   做空：營收創 12 個月新高、年增連 3 月 > 20%、上軌斜率 > 3%、券資比 ≥ 20%
 分級  精選＝三個看板同方向；候補＝兩個同方向、另一個中性。
       貼上軌＋營收年增（唯一健檢通過的進場）沒湊滿也放進候補，標「回測有賺」。
-三線點位不投票：它是明天開盤當下用的（開盤價在交界之上或之下），這裡只算好三個價位
+三線點位不投票，這裡只算好三個價位。12-28 檢查 313 天：做多「開在交界之上」並沒有比較好（隔天開盤到收盤 −0.61%，
+      開在交界之下 −0.28%），所以做多改成「隔天收盤前確認收紅才買」；做空仍參考交界（−0.26% 對 −0.48%，差別也不大）
       （算法與取整跟首頁 index.html 的 calc、roundTick 一樣，2026-12-28 使用者要求：以「三線點位」為準）。
 門檻照講義或看板既有的定義，沒有用資料挑過；**整套組合沒有回測**，所以每天記進 picks_log.csv 往後追蹤（用公開資料的版本，不含主力）。
 """
@@ -162,7 +163,8 @@ def evaluate(day, iso, nxt):
                         vote=vote, m=m3, f5=int(f5), t5=int(t5), bg=rnd(bg), sm=rnd(sm), sea=sea, fl=fl, s20=s20, su=su, pos=pos, by=by,
                         up=rnd(up), inr=bool(up is None and rh is not None), sl=sl, dn=rnd(dn), rh=rh, ce=rnd(ce), fo=rnd(fo), ind=ind.get(r[13]),
                         rev=2 if code in nh else 1 if code in y3 else 0, key=key, VL=VL, VS=VS, W=W, S=[q for q in x["S"] if q != "red"], L=x["L"],
-                        ln=[round_tick(c - .75 * A), round_tick((h + l + 2 * c) / 4), round_tick(c + .75 * A)], ma=g("ma20"), T=[tl, ts]))
+                        ln=[round_tick(c - .75 * A), round_tick((h + l + 2 * c) / 4), round_tick(c + .75 * A)], ma=g("ma20"), g5=rnd((c / R[-6][4] - 1) * 100, 1),
+                        d1=[int(Y.num(c5[-1].get(code, {}).get(q)) or 0) for q in ("fgn", "inv")], T=[tl, ts]))
     out.sort(key=lambda q: -q["b"])
     return out
 
@@ -175,7 +177,8 @@ def read_log():
 
 
 def track(log):
-    """入選隔天開盤進：當天收盤、第 5、第 10 個交易日收盤；減同一段全市場等權平均。做空的正負號已反過來。未扣成本。"""
+    """入選隔天開盤進：當天收盤、第 5、第 10 個交易日收盤；減同一段全市場等權平均。做空的正負號已反過來。未扣成本。
+    做多另有 c5、c10＝隔天收紅才在收盤買，抱到同一天。"""
     px = {}
     for path in glob.glob(os.path.join(D, "stock", "*.txt")):
         c = os.path.basename(path)[:-4]
@@ -199,6 +202,13 @@ def track(log):
             if (a, b) not in mkt:
                 q = [y for y in (ret(c, a, b) for c in px) if y is not None]
                 mkt[(a, b)] = sum(q) / len(q)
+            q = px.get(r["code"], {})
+            if n > 1 and sg == 1 and a in q and b in q and q[a][1] > q[a][0]:      # 做多另記「隔天收紅才在收盤買」
+                if ("c", a, b) not in mkt:
+                    w = [(z[b][1] / z[a][1] - 1) * 100 for z in px.values() if a in z and b in z and z[a][1]]
+                    mkt[("c", a, b)] = sum(w) / len(w)
+                y = (q[b][1] / q[a][1] - 1) * 100
+                out.setdefault(r["side"] + r["tier"], {}).setdefault("c%d" % n, []).append((r["date"], y, y - mkt[("c", a, b)]))
             y = ret(r["code"], a, b)
             if y is not None:
                 out.setdefault(r["side"] + r["tier"], {}).setdefault(str(n), []).append((r["date"], sg * y, sg * (y - mkt[(a, b)])))
