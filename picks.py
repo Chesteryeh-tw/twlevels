@@ -13,7 +13,8 @@
   做空：營收創 12 個月新高、年增連 3 月 > 20%、上軌斜率 > 3%、券資比 ≥ 20%
 分級  精選＝三個看板同方向；候補＝兩個同方向、另一個中性。
       貼上軌＋營收年增（唯一健檢通過的進場）沒湊滿也放進候補，標「回測有賺」。
-三線點位不投票：它是明天開盤當下用的（開盤價在交界之上或之下），這裡只算好三個價位。
+三線點位不投票：它是明天開盤當下用的（開盤價在交界之上或之下），這裡只算好三個價位
+      （算法與取整跟首頁 index.html 的 calc、roundTick 一樣，2026-12-28 使用者要求：以「三線點位」為準）。
 門檻照講義或看板既有的定義，沒有用資料挑過；**整套組合沒有回測**，所以每天記進 picks_log.csv 往後追蹤（用公開資料的版本，不含主力）。
 """
 import csv
@@ -27,6 +28,14 @@ import monitor as M
 D = "data"
 LOG = os.path.join(D, "picks_log.csv")
 P95, WIN, MINH, MINSIDE = 95, 750, 250, 30
+
+
+def round_tick(x):
+    """湊到最近的一檔，剛好在中間就往下（同 index.html roundTick；用整數算，避免小數誤差）"""
+    t = 1 if x < 10 else 5 if x < 50 else 10 if x < 100 else 50 if x < 500 else 100 if x < 1000 else 500
+    n = x * 100 / t
+    f = int(n + 1e-7)
+    return round((f + (n - f > .5 + 1e-7)) * t / 100, 2)
 
 
 def prcl(a, p):
@@ -153,7 +162,7 @@ def evaluate(day, iso, nxt):
                         vote=vote, m=m3, f5=int(f5), t5=int(t5), bg=rnd(bg), sm=rnd(sm), sea=sea, fl=fl, s20=s20, su=su, pos=pos, by=by,
                         up=rnd(up), inr=bool(up is None and rh is not None), sl=sl, dn=rnd(dn), rh=rh, ce=rnd(ce), fo=rnd(fo), ind=ind.get(r[13]),
                         rev=2 if code in nh else 1 if code in y3 else 0, key=key, VL=VL, VS=VS, W=W, S=[q for q in x["S"] if q != "red"], L=x["L"],
-                        ln=[rnd(c - .75 * A), rnd((h + l + 2 * c) / 4), rnd(c + .75 * A)], ma=g("ma20"), T=[tl, ts]))
+                        ln=[round_tick(c - .75 * A), round_tick((h + l + 2 * c) / 4), round_tick(c + .75 * A)], ma=g("ma20"), T=[tl, ts]))
     out.sort(key=lambda q: -q["b"])
     return out
 
