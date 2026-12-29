@@ -64,7 +64,15 @@ def main(data_dir, codes=None):
                     shares[p[0]] = int(p[1])
         if glob.glob(os.path.join(data_dir, "invhist", "*.gz")):
             H, since = invhist.holds({c: [(d, float(r[1] or 0)) for d, r in v] for c, v in chip.items() if c in shares}, codes)
-            trust = {c: [(d, "%.2f" % (h / shares[c] * 100), "%d" % round(h)) for d, h in v] for c, v in H.items() if any(h for _, h in v)}
+            F = invhist.factors()
+
+            def later(c, d):                  # 分割、大比例配股之前的張數，換成現在的股數再除
+                k = 1.0
+                for e, x in F.get(c, ()):
+                    if e > d:
+                        k *= x
+                return k
+            trust = {c: [(d, "%.2f" % (h * later(c, d) / shares[c] * 100), "%d" % round(h)) for d, h in v] for c, v in H.items() if any(h for _, h in v)}
             print("投信持股估計：%d 檔，從 %s 開始累加" % (len(trust), since))
     except Exception as e:                    # 估計值失敗不影響其他籌碼
         print("::warning::投信持股估計失敗：%s" % e)

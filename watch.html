@@ -101,6 +101,7 @@ dl.df dt{color:var(--text);font-weight:500} dl.df dd{margin:0}
 </main>
 <script src="site.js"></script>
 <script src="branchsync.js?v=20261227d"></script>
+<script src="pickrule.js?v=20261229"></script>
 <script>
 (function(){
 'use strict';
@@ -262,13 +263,10 @@ function draw(){
   if(R.length>15) $('more').innerHTML='<button class="btn" id="mb">'+(S.all?'只看前 15 檔':'顯示全部 '+R.length+' 檔')+'</button>';
 }
 /* ---------- 精選：各看板合起來判斷（picks.py）；有分點時把主力 5 日加進籌碼那一票，用同一套規則重算 ---------- */
-var SEA={spring:'春（打底）',early:'立夏（剛要起漲，隔天別追）',summer:'盛夏（主升段）',autumn:'秋（高檔出貨）',winter:'冬（下跌）'},
-  FLG={fallwarn:'入秋警訊',fw60:'入秋警訊',exit3:'跌破月線第 3 天',bear:'空頭排列',nobid:'無量下跌',base20:'20 天沒破底',fake:'無量假跌破',hot:'極端乖離'},
-  VET={yn:'營收年減',open:'剛開布林',fall:'入秋警訊',exit3:'跌破月線',nh:'營收創新高',y3:'營收連 3 月大增',up3:'走勢太強',sq:'券資比高'};
-function pv(x){ var b=S.pm&&S.pm[x.c], m=x.m.slice(); if(b&&b.m!=null) m.push(Math.abs(b.m)<1?0:b.m>0?1:-1); var t=m.reduce(function(a,c){ return a+c; },0);
-  return {m:m,v:[x.vote[0],t>=2?1:t<=-2?-1:0,x.vote[2]],b:b}; }
-function ptier(x,sd){ var k=sd==='L'?1:-1; if((sd==='L'?x.VL:x.VS).length) return 0; var v=pv(x).v.map(function(a){ return a*k; }), t=v[0]+v[1]+v[2];
-  if(t===3) return 2; return (t===2&&Math.min.apply(null,v)===0)||(sd==='L'&&x.key)?1:0; }
+var SEA=PickRule.SEA, FLG=PickRule.FLG;
+function mp5(x){ var b=S.pm&&S.pm[x.c]; return b?b.m:null; }
+function pv(x){ var r=PickRule.votes(x,mp5(x)); r.b=S.pm&&S.pm[x.c]; return r; }
+function ptier(x,sd){ return PickRule.tier(x,sd,mp5(x)); }
 function side2(x,sd){ var k=sd==='L'?1:-1, n=0; if(x.ind!=null) n+=(sd==='L'?x.ind>=60:x.ind<40)?1:(sd==='L'?x.ind<40:x.ind>=60)?-1:0; if(sd==='L'&&x.rev) n++; pv(x).m.forEach(function(a){ n+=a*k; }); return n+(sd==='L'&&x.key?10:0); }
 function picks(sd,t){ return S.p?S.p.list.filter(function(x){ return ptier(x,sd)===t; }).sort(function(a,b){ return side2(b,sd)-side2(a,sd)||b.b-a.b; }):[]; }
 function f2(v){ return v==null?'—':(+v).toLocaleString('en-US',{maximumFractionDigits:2}); }

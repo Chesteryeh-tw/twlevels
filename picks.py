@@ -164,7 +164,7 @@ def evaluate(day, iso, nxt):
                         vote=vote, m=m3, f5=int(f5), t5=int(t5), bg=rnd(bg), sm=rnd(sm), sea=sea, fl=fl, s20=s20, su=su, pos=pos, by=by,
                         up=rnd(up), inr=bool(up is None and rh is not None), sl=sl, dn=rnd(dn), rh=rh, ce=rnd(ce), fo=rnd(fo), ind=ind.get(r[13]),
                         rev=2 if code in nh else 1 if code in y3 else 0, key=key, VL=VL, VS=VS, W=W, S=[q for q in x["S"] if q != "red"], L=x["L"],
-                        ln=[round_tick(c - .75 * A), round_tick((h + l + 2 * c) / 4), round_tick(c + .75 * A)], ma=g("ma20"), g5=rnd((c / R[-6][4] - 1) * 100, 1),
+                        ln=[round_tick(c - .75 * A), round_tick((h + l + 2 * c) / 4), round_tick(c + .75 * A)], ma=g("ma20"), g5=rnd((c / R[-6][4] - 1) * 100, 1), sr=rnd(Y.num(k.get("sr")), 1),
                         d1=[int(Y.num(c5[-1].get(code, {}).get(q)) or 0) for q in ("fgn", "inv")], T=[tl, ts]))
     out.sort(key=lambda q: -q["b"])
     return out
@@ -240,8 +240,7 @@ def main():
         w = csv.DictWriter(f, ["date", "code", "side", "tier", "key", "close"], lineterminator="\n")
         w.writeheader()
         w.writerows(sorted(log, key=lambda r: (r["date"], r["side"], -int(r["tier"]), r["code"])))
-    # 網頁匯入分點後會加主力重算，所以三個看板裡至少有一個表態、又沒被兩邊都剔除的都要給
-    keep = [x for x in A if any(x["T"]) or ((not x["VL"] or not x["VS"]) and abs(x["vote"][0] + x["vote"][2]) >= 1)]
+    keep = A                                       # 母體全部都給：網頁加主力重算、籌碼看板的多空檢核卡都要用
     br = Y.rd("breadth.json")
     with open(os.path.join(D, "picks.json"), "w", encoding="utf-8") as f:
         json.dump(dict(date=iso, next=nxt, n=len(A), days=dlj["days"][-5:], tdcc=dlj["tdcc"], mk=[br["above"][-1], br["up"][-1]],

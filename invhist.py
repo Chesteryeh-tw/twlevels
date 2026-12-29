@@ -120,14 +120,15 @@ def fetch_year(y, stop):
 
 
 def factors():
-    """面額變更、彌補虧損減資：{代號: [(生效日, 張數倍數)]}。現金減資、配股沒調整（影響小）。"""
+    """面額變更、彌補虧損減資、大比例配股（1 股變 1.5 股以上，等於分割）：{代號: [(生效日, 張數倍數)]}。
+    現金減資、一般配股沒調整（影響小，公開網站的估計也沒調）。"""
     out = {}
     p = os.path.join(T.DATA, "corporate_actions.csv")
     if os.path.exists(p):
         with open(p, encoding="utf-8-sig", newline="") as fh:
             for r in csv.DictReader(fh):
                 a, b = T.pn(r["prev_close"]), T.pn(r["ref_price"])
-                if a and b and (r["type"] == "par_change" or (r["type"] == "capital_reduction" and "虧損" in r["reason"])):
+                if a and b and (r["type"] == "par_change" or (r["type"] == "capital_reduction" and "虧損" in r["reason"]) or (r["type"] == "ex_right" and a >= 1.5 * b)):
                     out.setdefault(r["code"], []).append((r["effective_date"], a / b))
     return out
 

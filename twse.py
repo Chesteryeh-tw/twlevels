@@ -224,29 +224,19 @@ def fetch_day(day, pause=1.0):
 
 # ---------------------------------------------------------------- 流通股數
 
-def load_shares(max_age_days=20, min_codes=1500):
-    """流通股數（千股）。快取一陣子，但缺太多檔就重抓。
+def load_shares():
+    """流通股數（千股）。每次都重抓官方公司基本資料（3 個請求），抓不到的沿用上次的檔。
 
-    以前這裡只看檔案的 mtime，在 GitHub Actions 上永遠失效 ——
-    每次 checkout 都會把檔案時間設成當下，所以快取「永遠是新的」，
-    上櫃那批股本從來沒被抓進來過，上櫃週轉率也就一直是空的。
-    現在改成同時看「筆數夠不夠」，缺了就重抓。
+    2026-12-29 修：以前「檔案不到 20 天就沿用」是看 mtime，GitHub Actions 每次 checkout 都把時間設成當下，
+    結果 2026-09-19 之後一次都沒更新，增資、分割、配股後的股數全是舊的（62 檔差 5% 以上）。
     """
+    m, new = {}, {}
     if os.path.exists(SHARES):
-        cached = {}
         with open(SHARES, encoding="utf-8") as fh:
             for line in fh:
                 p = line.strip().split(",")
                 if len(p) == 2 and p[0]:
-                    cached[p[0]] = p[1]
-        age = (time.time() - os.path.getmtime(SHARES)) / 86400
-        if age < max_age_days and len(cached) >= min_codes:
-            print("  流通股數：沿用快取 %d 檔" % len(cached))
-            return cached
-        print("  流通股數：快取只有 %d 檔（要 %d 檔），重抓"
-              % (len(cached), min_codes))
-
-    m = {}
+                    m[p[0]] = p[1]
     srcs = [
         "https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
         "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O",   # 上櫃，892 檔
@@ -265,18 +255,21 @@ def load_shares(max_age_days=20, min_codes=1500):
                  or it.get("已發行普通股數")
                  or it.get("IssueShares"))
             n = pn(v)
-            if code and n and n > 0 and code not in m:
-                m[code] = str(round(n / 1000))      # 千股
+            if code and n and n > 0 and code not in new:
+                new[code] = str(round(n / 1000))      # 千股
                 got += 1
         print("  流通股數：%s → %d 檔" % (url.split("/")[-1], got))
 
-    if m:
+    chg = sum(1 for c in new if c in m and m[c] != new[c])
+    print("  流通股數：跟上次不同 %d 檔" % chg)
+    m.update(new)
+    if new:
         os.makedirs(DATA, exist_ok=True)
         with open(SHARES, "w", encoding="utf-8") as fh:
             fh.write("\n".join("%s,%s" % (k, v) for k, v in sorted(m.items())))
         print("  流通股數：合計 %d 檔" % len(m))
     else:
-        print("  流通股數：全部來源都失敗，週轉率會留白")
+        print("  流通股數：全部來源都失敗，沿用上次的 %d 檔" % len(m) + "")
     return m
 
 
