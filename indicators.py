@@ -32,6 +32,7 @@
   ndays      這檔累積了幾天歷史（前端用來把資料不足的欄位標灰）
 """
 
+import json
 import os
 from datetime import datetime
 
@@ -232,6 +233,14 @@ def main():
     print("要處理 %d 檔" % len(files))
 
     out, newest, skipped = [], "", 0
+    fac = {}
+    try:                                          # 2026-12-29：均線、布林、乖離改用還原權息價（跟四季、明日名單一致；今天的價格不變）
+        import monitor as M
+        with open(os.path.join(T.DATA, "meta.json"), encoding="utf-8") as fh:
+            fac = M.factors_today(json.load(fh)["date"])
+    except Exception as e:                        # 因子出錯時照舊用原始價，不擋每天的更新
+        print("::warning title=技術指標::沒有還原權息：%s" % e)
+    n_adj = 0
     for fn in files:
         code = fn[:-4]
         series = T.read_stock(code)
@@ -239,6 +248,11 @@ def main():
         if not closes:
             skipped += 1
             continue
+        if fac.get(code):
+            cum, used = M.cum_factor(dates, closes, fac[code])
+            if used:
+                closes = [c * k / cum[-1] for c, k in zip(closes, cum)]
+                n_adj += 1
         if dates[-1] > newest:
             newest = dates[-1]
         o = compute(closes, vols)
@@ -253,6 +267,7 @@ def main():
     size = os.path.getsize(OUT)
     print("已寫入 %s：%d 檔、%d KB（最新資料日 %s，略過 %d 檔）"
           % (OUT, len(out), size // 1024, newest, skipped))
+    print("::notice title=技術指標::%d 檔用還原權息價算" % n_adj)
 
 
 if __name__ == "__main__":

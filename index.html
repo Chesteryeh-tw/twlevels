@@ -118,6 +118,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   background:var(--surface2)}
 .verdict.bull{border-left-color:var(--res);background:var(--res-bg);color:var(--res)}
 .verdict.bear{border-left-color:var(--sup);background:var(--sup-bg);color:var(--sup)}
+.verdict .vsub{display:block;font-size:12.5px;color:var(--muted)}
 .verdict.flat{border-left-color:var(--mid);background:var(--mid-bg);color:var(--mid)}
 /* 多空傾向：偏多偏空各一欄，寬螢幕並排、手機自動疊成上下 */
 .st3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:11px}.st3 .c{border:1px solid var(--line);border-radius:7px;padding:9px 12px;min-width:0}.st3 h4{margin:0 0 4px;font-size:13px}.st3 .c.up,.st3 .c.dn{color:var(--text)}.st3 .up h4{color:var(--res)}.st3 .dn h4{color:var(--sup)}.st3 ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.55}.st3 p{margin:0;font-size:12.5px;color:var(--muted)}.st3 b.r{color:var(--res)}.st3 .sub{color:var(--muted);font-size:12px}
@@ -322,6 +323,12 @@ details.manual[open]{padding-bottom:16px}
 .ev .tg{border-radius:6px;padding:1px 8px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--surface2);color:var(--muted)}
 .ev.up .tg{background:var(--res-bg);color:var(--res)} .ev.dn .tg{background:var(--sup-bg);color:var(--sup)}
 .ev.warn .tg{background:var(--mid-bg);color:var(--mid)}
+.ev .sd.l{color:var(--res);background:var(--res-bg)} .ev .sd.s{color:var(--sup);background:var(--sup-bg)} .evz.g{color:var(--muted)}
+.evf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 8px;font-size:13px} .evf label{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.ev table.evh{border-collapse:collapse;font-size:12.5px;width:100%;min-width:0} .ev .evh th,.ev .evh td{padding:3px 6px;white-space:normal;text-align:right;border-bottom:1px solid var(--line2);font-weight:400} .evh th{color:var(--muted)} .evh td:last-child{text-align:left;color:var(--muted)} .evh .p{color:var(--res)} .evh .n{color:var(--sup)}
+.ovl{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:0 0 12px;font-size:13.5px} .ovl ul{margin:4px 0 0;padding-left:18px} .ovl p{margin:4px 0 0;color:var(--muted)} .warnl{color:var(--warn);font-size:13.5px;margin:0 0 10px}
+.prow{display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px;align-items:start;margin-bottom:4px} .prow>b{font-size:13px;font-weight:500;color:var(--muted);padding-top:8px} @media(max-width:560px){.prow{grid-template-columns:minmax(0,1fr);gap:4px}.prow>b{padding-top:4px}}
+.cgb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 8px;font-size:13px} .cgb .mu{color:var(--muted)} td.acts{white-space:nowrap} a.btn{text-decoration:none;display:inline-block}
 .ev .t2{font-family:"IBM Plex Mono",monospace;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums}
 .ev .t2 .p{color:var(--res);font-weight:500} .ev .t2 .n{color:var(--sup);font-weight:500}
 .ev .body{padding:0 14px 14px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:12px}
@@ -388,28 +395,9 @@ details.manual[open]{padding-bottom:16px}
     <div class="card">
       <h2>從全市場撈出候選名單</h2>
       <p class="sub">先按一個情境，再微調條件。一次給 10 檔，不合意就往下看。</p>
-      <div class="presets" id="presets">
-        <button class="preset bull" data-preset="p1">月線上升強勢股</button>
-        <button class="preset bull" data-preset="p2">回檔量縮待買</button>
-        <button class="preset bull" data-preset="p3">連跌反彈候選</button>
-        <button class="preset bear" data-preset="p4">高檔出貨紅K</button>
-        <button class="preset bear" data-preset="p5">月線下彎量增跌</button>
-        <button class="preset bear" data-preset="p6">價背離空（半套）</button>
-        <button class="preset" data-preset="p7">隔日沖出貨警示</button>
-        <button class="preset bull" data-preset="b4">貼上軌強勢走</button>
-        <button class="preset bull" data-preset="b1">往上帶量開布林</button>
-        <button class="preset bear" data-preset="b2">往下帶量開布林</button>
-        <button class="preset bear" data-preset="b3">反彈放空點</button>
-        <button class="preset bull" data-preset="c1">開布林＋主力確認</button>
-        <button class="preset bull" data-preset="c2">投信認養股</button>
-        <button class="preset bull" data-preset="c3">大戶吃貨散戶離場</button>
-        <button class="preset bear" data-preset="c4">投信倒貨融資接</button>
-        <button class="preset bull" data-preset="c5">軋空候選</button>
-        <button class="preset bear" data-preset="c6">融資斷頭壓力</button>
-        <button class="preset bull" data-preset="c7">下跌但融資大減</button>
-        <button class="preset" data-preset="hot">高週轉高振幅</button>
-        <button class="preset" data-preset="reset">清除條件</button>
-      </div>
+      <div class="prow"><b>做多</b><div class="presets"><button class="preset bull" data-preset="b4">貼上軌強勢走</button><button class="preset bull" data-preset="p1">月線上升強勢股</button><button class="preset bull" data-preset="p2">回檔量縮待買</button><button class="preset bull" data-preset="p3">連跌反彈候選</button><button class="preset bull" data-preset="b1">往上帶量開布林</button><button class="preset bull" data-preset="c1">開布林＋法人大戶</button><button class="preset bull" data-preset="c2">投信認養股</button><button class="preset bull" data-preset="c3">大戶吃貨散戶離場</button><button class="preset bull" data-preset="c5">軋空候選</button><button class="preset bull" data-preset="c7">下跌但融資大減</button></div></div>
+      <div class="prow"><b>做空</b><div class="presets"><button class="preset bear" data-preset="p4">高檔出貨紅K</button><button class="preset bear" data-preset="p5">月線下彎量增跌</button><button class="preset bear" data-preset="p6">價背離空（半套）</button><button class="preset bear" data-preset="b2">往下帶量開布林</button><button class="preset bear" data-preset="b3">反彈放空點</button><button class="preset bear" data-preset="c4">投信倒貨融資接</button><button class="preset bear" data-preset="c6">融資斷頭壓力</button></div></div>
+      <div class="prow"><b>風險與活躍</b><div class="presets"><button class="preset " data-preset="p7">隔日沖出貨警示</button><button class="preset " data-preset="hot">高週轉高振幅</button></div></div>
       <details class="avz" id="avz" hidden><summary>避雷區：照著做長期會輸大盤的情境，只拿來檢查</summary><div class="presets" id="presetsAv"></div></details>
       <p class="presets-note" id="pnote">條件依據權證小哥教材整理。按下去會直接套用並篩選。</p>
       <div class="grid">
@@ -437,21 +425,31 @@ details.manual[open]{padding-bottom:16px}
         <div class="field"><label for="f-vr">均量比 ≥</label><input id="f-vr" inputmode="decimal"></div>
         <div class="field"><label for="f-run">連漲 ≥ / 連跌 ≥</label>
           <div class="range"><input id="f-runup" inputmode="decimal" placeholder="漲"><span>／</span><input id="f-rundn" inputmode="decimal" placeholder="跌"></div></div>
-        <div class="field"><label for="f-supt">上通斜率 ≤（%）</label><input id="f-supt" inputmode="decimal"></div>
+        <div class="field"><label for="f-supt2">上軌斜率（%）</label>
+          <div class="range"><input id="f-supt2" inputmode="decimal" placeholder="≥"><span>～</span><input id="f-supt" inputmode="decimal" placeholder="≤"></div></div>
         <div class="field"><label for="f-wchg">帶寬變化 ≥（開布林）</label><input id="f-wchg" inputmode="decimal"></div>
         <div class="field"><label for="f-wmin">擠壓：前10日最小帶寬 ≤（%）</label><input id="f-wmin" inputmode="decimal" placeholder="10"></div>
-        <div class="field"><label for="f-supt2">上通斜率 ≥（%）</label><input id="f-supt2" inputmode="decimal"></div>
         <div class="field"><label for="f-bwy" title="昨日帶寬 = 今日帶寬 − 今日帶寬變化。要求「昨天還是縮的、今天才打開」，避免選到已經開完的">昨日帶寬 ≤（%）</label><input id="f-bwy" inputmode="decimal"></div>
-        <div class="field"><label for="f-slot">下通斜率 ≤（%）</label><input id="f-slot" inputmode="decimal"></div>
-        <div class="field"><label for="f-invd">投信連買 ≥（天）</label><input id="f-invd" inputmode="decimal"></div>
-        <div class="field"><label for="f-inv">投信買超 ≥（張）</label><input id="f-inv" inputmode="decimal"></div>
-        <div class="field"><label for="f-invs">投信賣超 ≥（張，填正數）</label><input id="f-invs" inputmode="decimal"></div>
-        <div class="field"><label for="f-fgn">外資買超 ≥（張）</label><input id="f-fgn" inputmode="decimal"></div>
-        <div class="field"><label for="f-fgnd">外資連買 ≥（天）</label><input id="f-fgnd" inputmode="decimal"></div>
-        <div class="field"><label for="f-bigc">大戶週增 ≥（%）</label><input id="f-bigc" inputmode="decimal"></div>
+        <div class="field"><label for="f-slot2">下軌斜率（%）</label>
+          <div class="range"><input id="f-slot2" inputmode="decimal" placeholder="≥"><span>～</span><input id="f-slot" inputmode="decimal" placeholder="≤"></div></div>
+        <div class="field"><label for="f-invd">投信連買連賣（天，賣填負數）</label>
+          <div class="range"><input id="f-invd" inputmode="decimal" placeholder="≥"><span>～</span><input id="f-invd2" inputmode="decimal" placeholder="≤"></div></div>
+        <div class="field"><label for="f-inv">投信買賣超（張，賣填負數）</label>
+          <div class="range"><input id="f-inv" inputmode="decimal" placeholder="≥"><span>～</span><input id="f-inv2" inputmode="decimal" placeholder="≤"></div></div>
+        <div class="field"><label for="f-fgn">外資買賣超（張，賣填負數）</label>
+          <div class="range"><input id="f-fgn" inputmode="decimal" placeholder="≥"><span>～</span><input id="f-fgn2" inputmode="decimal" placeholder="≤"></div></div>
+        <div class="field"><label for="f-fgnd">外資連買連賣（天，賣填負數）</label>
+          <div class="range"><input id="f-fgnd" inputmode="decimal" placeholder="≥"><span>～</span><input id="f-fgnd2" inputmode="decimal" placeholder="≤"></div></div>
+        <div class="field"><label for="f-bigc">大戶週增減（百分點）</label>
+          <div class="range"><input id="f-bigc" inputmode="decimal" placeholder="≥"><span>～</span><input id="f-bigc2" inputmode="decimal" placeholder="≤"></div></div>
+        <div class="field"><label for="f-smc">散戶週增減（百分點）</label>
+          <div class="range"><input id="f-smc" inputmode="decimal" placeholder="≥"><span>～</span><input id="f-smc2" inputmode="decimal" placeholder="≤"></div></div>
+        <div class="field"><label for="f-hdc">集保戶數週增減（人）</label>
+          <div class="range"><input id="f-hdc" inputmode="decimal" placeholder="≥"><span>～</span><input id="f-hdc2" inputmode="decimal" placeholder="≤"></div></div>
         <div class="field"><label for="f-big">大戶持股 ≥（%）</label><input id="f-big" inputmode="decimal"></div>
-        <div class="field"><label for="f-sr">券資比 ≥（%）</label><input id="f-sr" inputmode="decimal"></div>
-        <div class="field" title="紅綠燈：綠 >160 沒壓力／黃 140–160 小賠／橘 130–140 剛從追繳線拉回來、上方套牢重／紅 <130 已在追繳區。130% 就是追繳線。"><label for="f-mr">融資維持率（%）綠>160 紅&lt;130</label>
+        <div class="field" title="做空要避開軋空：上限填 20"><label for="f-sr">券資比（%）</label>
+          <div class="range"><input id="f-sr" inputmode="decimal" placeholder="≥"><span>～</span><input id="f-sr2" inputmode="decimal" placeholder="≤"></div></div>
+        <div class="field" title="紅綠燈：綠 >160 沒壓力／黃 130–160 小賠／橘 120–130 靠近追繳線／紅 <120 已在追繳區。追繳線 2026-11-24 起由 130% 降為 120%。"><label for="f-mr1">融資維持率（%）綠>160 紅&lt;120</label>
           <div class="range"><input id="f-mr1" inputmode="decimal" placeholder="≥"><span>～</span><input id="f-mr2" inputmode="decimal" placeholder="≤"></div></div>
         <div class="field"><label for="f-mgnc">融資增減（張）</label>
           <div class="range"><input id="f-mgnc1" inputmode="decimal" placeholder="≥"><span>～</span><input id="f-mgnc2" inputmode="decimal" placeholder="≤"></div></div>
@@ -461,7 +459,7 @@ details.manual[open]{padding-bottom:16px}
             <option value="val">成交金額</option><option value="turn">週轉率</option>
             <option value="slope20">月線斜率</option><option value="bbPos">布林位階</option>
             <option value="bbW">布林帶寬</option><option value="biasY">乖離年線</option>
-            <option value="vr20">均量比</option><option value="bbWChg">帶寬變化</option><option value="slopeUp">上通斜率</option><option value="slopeLo">下通斜率</option>
+            <option value="vr20">均量比</option><option value="bbWChg">帶寬變化</option><option value="slopeUp">上軌斜率</option><option value="slopeLo">下軌斜率</option>
             <option value="inv">投信買賣超</option><option value="invD">投信連買天數</option>
             <option value="fgn">外資買賣超</option><option value="fgnD">外資連買天數</option>
             <option value="bigChg">大戶週增減</option><option value="big">大戶持股比率</option>
@@ -477,6 +475,7 @@ details.manual[open]{padding-bottom:16px}
       </div>
       <div class="filter-actions">
         <button class="btn" id="scan">開始篩選</button>
+        <button class="btn ghost" id="clrf" type="button">清除條件</button>
         <span class="count" id="fcount"></span>
       </div>
     </div>
@@ -490,16 +489,19 @@ details.manual[open]{padding-bottom:16px}
   <section class="panel" id="p-e" role="tabpanel" aria-labelledby="tab-e" hidden>
     <div class="evhead">
       <b>事件</b>
-      <span class="lg"><span><i style="background:var(--res)"></i>照方向做有賺</span><span><i style="background:var(--sup)"></i>賠</span><span id="evsub"></span></span>
+      <span class="lg"><span><i style="background:var(--res)"></i>照方向做有賺</span><span><i style="background:var(--mid)"></i>打平或只贏大盤</span><span><i style="background:var(--sup)"></i>反指標</span><span id="evsub"></span></span>
     </div>
+    <div class="evf"><span class="seg" id="evSide"><button data-v="" aria-pressed="true">全部</button><button data-v="多" aria-pressed="false">做多</button><button data-v="空" aria-pressed="false">做空</button></span>
+      <label><input type="checkbox" id="evZero"> 藏起今天 0 檔的</label></div>
     <div class="evlist" id="evlist"></div>
-    <p class="fine" style="font-size:12px;color:var(--muted);margin:12px 0 0">勝率＝照方向持有到期報酬 &gt; 0 的比例；超額＝減同日大盤；淨＝扣隔夜成本 0.386%。價格未還原除權息。</p>
+    <p class="fine" style="font-size:12px;color:var(--muted);margin:12px 0 0"><b>過關標準</b>：抱 1、5、10、20 天裡，至少有一種照方向做贏過同一天全市場（超額 &gt; 0、t ≥ 2），而且扣完成本每筆還有 0.15% 以上；不到 0.15% 的一點滑價就沒了，只算打平。同時過關的取抱最短的那個。<br>
+    勝率＝照方向報酬 &gt; 0 的比例；超額＝比同一天全市場平均多多少；淨＝扣成本（抱 1 天算當沖 0.235%，其他 0.386%；做空沒算借券費和借不到券，實際會再差一點）。價格沒有還原除權息；10 月用還原價重算過，過關的結果都沒變。</p>
   </section>
 
   <section class="panel" id="p-t" role="tabpanel" aria-labelledby="tab-t" hidden>
     <div class="card">
-      <h2>單檔走勢：波段、斐波那契、未來高點推估</h2>
-      <p class="sub">輸入一檔股票，畫出波段回撤，並用四種方法推估突破後的可能高點。</p>
+      <h2>單檔走勢：波段、反彈壓力、上下目標</h2>
+      <p class="sub">畫出最近一段的支撐、前一段大跌的反彈壓力，再列出往上與往下的可能價位。會自動帶入查詢的第一檔。</p>
       <div class="tbar">
         <input id="t-code" spellcheck="false" placeholder="2301 或 光寶科">
         <button class="btn" id="t-go">分析</button>
@@ -553,7 +555,8 @@ details.manual[open]{padding-bottom:16px}
   <details class="info"><summary>定義與公式</summary><div class="foot" id="foot"></div></details>
 </div>
 
-<script src="branchsync.js?v=20261227d"></script>
+<script src="site.js?v=20261229"></script>
+<script src="branchsync.js?v=20261229"></script>
 <script src="holders.js?v=20261227"></script>
 <script>
 (function(){
@@ -578,18 +581,18 @@ function pc1(x){return nn(x)?(x>0?'+':'')+x.toFixed(1)+'%':'—';}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
-/* 融資維持率紅綠燈 —— 130% 是追繳線，166.7% 是剛融資買進的起點（成數 60%）。
-   距警戒 ＝ 維持率 − 130，看「還有幾個百分點才被追繳」比看維持率本身直覺。 */
-var MR_CALL = 130;
-function mrLv(v){ return v<130?'lvr':(v<140?'lvo':(v<160?'lvy':'lvg')); }
-function mrName(v){ return v<130?'紅燈':(v<140?'橘燈':(v<160?'黃燈':'綠燈')); }
+/* 融資維持率紅綠燈 —— 追繳線讀 site.js 的 TWRULE.call（2026-11-24 起 120%，之前 130%）；166.7% 是剛融資買進的起點（成數 60%）。
+   距警戒 ＝ 維持率 − 追繳線，看「還有幾個百分點才被追繳」比看維持率本身直覺。 */
+var MR_CALL = TWRULE.call, MR_OR = MR_CALL+10;
+function mrLv(v){ return v<MR_CALL?'lvr':(v<MR_OR?'lvo':(v<160?'lvy':'lvg')); }
+function mrName(v){ return v<MR_CALL?'紅燈':(v<MR_OR?'橘燈':(v<160?'黃燈':'綠燈')); }
 function mrGap(v){ return nn(v)?((v-MR_CALL>0?'+':'')+Math.round(v-MR_CALL)):'—'; }
 function mrTip(v){
   if(!nn(v)) return '';
   return mrName(v)+'　維持率 '+n0s(v)+'%　距警戒 '+mrGap(v)+
-    '（維持率 − 130% 追繳線）\n' +
-    (v<130 ? '已跌破追繳線，券商開始追繳，賣壓隨時滾出來。'
-     : v<140 ? '剛從追繳線上方一點點，上面還套著大量融資，反彈容易被解套賣壓壓回去。'
+    '（維持率 − '+MR_CALL+'% 追繳線）\n' +
+    (v<MR_CALL ? '已跌破追繳線，券商開始追繳，賣壓隨時滾出來。'
+     : v<MR_OR ? '剛從追繳線上方一點點，上面還套著大量融資，反彈容易被解套賣壓壓回去。'
      : v<160 ? '融資戶小賠，還撐得住，但不算乾淨。'
      : '融資戶還在賺或小虧，沒有追繳壓力。');
 }
@@ -599,7 +602,7 @@ function mrHTML(v){
 }
 /* 整體維持率：全市場（含上市／上櫃）總現值 ÷ 總融資金額。
    單一檔可能失真，但把全市場加總起來，是很穩的市場情緒溫度計。 */
-var MR_MULT={'1':0.6,'2':0.5};
+var MR_MULT={'1':0.6,'2':0.6};   // 上市、上櫃都是 60%（12-29 更正，上櫃原本誤用舊制 50%）
 var _mrCache=null, _mrKey='';
 function overallMR(){
   var key=(state.chipMeta&&state.chipMeta.date||'')+'|'+state.rows.length;
@@ -686,11 +689,19 @@ function retracement(A,B){
   return out;
 }
 function retracePos(A,B,px){ var s=B.v-A.v; return s>0?(B.v-px)/s:null; }
+/* 12-29 更正：已經回檔過的，從回檔低 C 加「波段幅度 × 倍數」；還沒回檔的，從波段低 A 算（原本從波段高 B 加，等於多加一整段，1.272 倍會算成 2.272 倍） */
 function fibExtension(leg){
-  var A=leg.A,B=leg.B,C=leg.C||{v:B.v,i:B.i};
-  var span=B.v-A.v, out=[],i;
-  for(i=0;i<EXT.length;i++) out.push({r:EXT[i], price:C.v+span*EXT[i]});
-  return {base:C.v, span:span, levels:out};
+  var A=leg.A,B=leg.B,C=leg.C, L=C?EXT:EXT.filter(function(x){ return x>1; });
+  var base=C?C.v:A.v, span=B.v-A.v;
+  return {base:base, span:span, levels:L.map(function(x){ return {r:x, price:base+span*x}; })};
+}
+/* 前一段大跌：近一年最高點 → 之後的最低點；現價還在兩者中間才列反彈壓力 */
+function bigDrop(bars,useHL,px){
+  var n=bars.length, s=Math.max(0,n-250), hi=-1,i,HI=function(b){ return useHL?b.h:b.c; },LO=function(b){ return useHL?b.l:b.c; };
+  for(i=s;i<n;i++) if(hi<0||HI(bars[i])>=HI(bars[hi])) hi=i;
+  if(hi>=n-1) return null; var lo=hi+1; for(i=hi+1;i<n;i++) if(LO(bars[i])<LO(bars[lo])) lo=i;
+  var H=HI(bars[hi]), L=LO(bars[lo]); if(H/L-1<.15||px<=L||px>=H) return null;
+  return {H:H,L:L,hd:bars[hi].d,ld:bars[lo].d,levels:[.236,.382,.5,.618,.786,1].map(function(x){ return {r:x,price:L+(H-L)*x}; })};
 }
 function measuredMove(bars,win,useHL){
   var n=bars.length; if(n<win+1) return null;
@@ -716,7 +727,8 @@ function channel(bars,fromI,ahead,useHL){
     dn=Math.min(dn,(useHL?bars[j].l:bars[j].c)-fit);
   }
   var lastX=n-1-fromI;
-  return {slope:slope,rising:slope>0,
+  var my=sy/m, sst=0, sse=0; for(k=0;k<m;k++){ sst+=(ys[k]-my)*(ys[k]-my); sse+=Math.pow(ys[k]-icpt-slope*xs[k],2); }
+  return {r2:sst>0?1-sse/sst:0,slope:slope,rising:slope>0,
     midNow:icpt+slope*lastX, upNow:icpt+slope*lastX+up, loNow:icpt+slope*lastX+dn,
     upAhead:icpt+slope*(lastX+ahead)+up, ahead:ahead, from:fromI,
     icpt:icpt, upOff:up, loOff:dn};
@@ -728,14 +740,16 @@ function roundStep(p){
 function priorHighsAndRounds(bars,piv,px,count){
   count=count||3;
   var highs=[],i,j;
-  for(i=0;i<piv.length;i++) if(piv[i].t==='H'&&piv[i].v>px) highs.push(piv[i].v);
+  for(i=0;i<piv.length;i++) if(piv[i].t==='H'&&piv[i].v>px&&!piv[i].tent&&bars.length-1-piv[i].i>=5) highs.push(piv[i].v);   // 剛走出來的本波高點不算「前波」
+  var yr=Math.max.apply(null,bars.slice(-250,-5).map(function(b){ return b.h; })); if(yr>px) highs.push(yr);              // 近一年最高點一定要列
   highs.sort(function(a,b){return a-b;});
   var uniq=[];
   for(j=0;j<highs.length;j++)
     if(!uniq.length||Math.abs(highs[j]-uniq[uniq.length-1])>px*0.005) uniq.push(highs[j]);
   var st=roundStep(px), rounds=[], r=Math.ceil(px/st)*st;
   while(rounds.length<count){ if(r>px) rounds.push(+r.toFixed(2)); r+=st; }
-  return {highs:uniq.slice(0,count), rounds:rounds, step:st};
+  var top=uniq.slice(0,count); if(uniq.length>count) top[count-1]=uniq[uniq.length-1];
+  return {highs:top, rounds:rounds, step:st, year:yr>px?yr:null};
 }
 function indicators(bars){
   var cl=[],vo=[],i;
@@ -961,7 +975,7 @@ function loadServer(manual){
     .catch(function(){ return null; });
 
   Promise.all([pMarket,pDaily,pDays,pChips,pIdx,pCal]).then(function(res){
-    renderAll();
+    renderAll(); runScan();
     if(manual) say('已讀取：資料日 '+prettyDate(res[0].meta.date)+'，共 '+res[0].rows.length+' 檔'+
       (res[1]?('，指標 '+Object.keys(state.ind).length+' 檔'):'，指標檔還沒產生')+
       (res[3]?('，籌碼 '+Object.keys(state.chip).length+' 檔'):'，籌碼檔還沒產生')+'。',true);
@@ -969,7 +983,7 @@ function loadServer(manual){
     if(manual) say('讀取失敗：'+e.message+'。可能是自動更新還沒跑過，或網路不通。',false);
     if(state.empty) renderAll();
   }).then(function(){
-    busy=false; btn.disabled=false; btn.textContent='更新';
+    state.done=true; busy=false; btn.disabled=false; btn.textContent='更新';
   });
 }
 
@@ -1019,6 +1033,9 @@ function prettyDate(s){
   var y=+s.slice(0,4),m=+s.slice(4,6),dd=+s.slice(6,8);
   return y+'-'+('0'+m).slice(-2)+'-'+('0'+dd).slice(-2)+'（週'+WD[new Date(y,m-1,dd).getDay()]+'）';
 }
+// 這組點位用在哪一天：資料日的下一個交易日（讀官方市場日曆）
+function nextOpen(s){ if(!/^\d{8}$/.test(s||'')) return ''; var d=fromYmd(s); for(var i=0;i<20;i++){ d.setDate(d.getDate()+1); if(isOpenDay(d)) return (d.getMonth()+1)+'/'+d.getDate(); } return ''; }
+function dayLab(){ var s=state.meta&&state.meta.date; return s?(+s.slice(4,6))+'/'+(+s.slice(6,8)):'前日'; }
 function shortDate(s){
   if(!s||s.length<8) return '';
   return (+s.slice(4,6))+'/'+(+s.slice(6,8));
@@ -1067,23 +1084,19 @@ function renderReadout(){
     '這組點位適用於 <b>'+prettyDate(state.meta.date)+' 的下一個交易日</b>。'+
     '公式：振幅 A = 高－低；壓力 = 收＋0.75A；交界 = (高＋低＋2×收) ÷ 4；支撐 = 收－0.75A，'+
     '再依台股檔位取整（平手往下）。<br>'+
-    '布林通道 = 20 日均線 ± 2 倍標準差；月線斜率 = MA20(今)/MA20(昨)−1；'+
-    '乖離年線 = 收盤/MA240−1；均量比 = 今日量 ÷ 前 20 日均量；'+'帶寬 = 上軌/下軌−1，數值極低（&lt; 5% ~ 10%）代表上下軌極度壓縮、進入擠壓（Squeeze）；'+
-    '帶寬變化 = 今日帶寬−昨日帶寬，快速轉正即「張口、開布林」。開布林要配合上軌斜率向上與帶量才算數，'+
-    '而且盤後要另外確認籌碼面是不是主力在買，否則容易是假突破。<br>'+
-    '<b>上軌與下軌在多頭、空頭時看的不是同一條線。</b>多頭看上軌：上軌翹是進場條件，離開上軌的黑K是短線賣點；'+
-    '空頭看下軌：下軌斜率 &lt; −3% 是講義的做空綠燈，離開下軌的紅K是短線回補點。'+
-    '反過來那一側的軌道則是「避開條件」而不是反向訊號 —— 做空要避開上軌斜率 &gt; 3% 與月線斜率 &gt; 1% 的強勢股（嘎空太恐怖），'+
-    '做多要避開下軌斜率 &lt; −3% 與月線斜率 &lt; −1% 的弱勢股（只能短多）。'+
-    '進場點也不對稱：講義寫「做多找翹上軌；做空找位階高」，空單要等月線下彎的股票反彈到中軌之上才進。<br>'+
-    '籌碼：三大法人買賣超與融資融券為每個交易日更新，單位是張；'+
-    '大戶＝持股千張以上、散戶＝持股百張以下，佔集保庫存的比率，集保每週五更新一次，所以大戶Δ 是「週」變化。<br>'+
-    '融資維持率 = 現價 ÷（估計平均成本 × 融資成數）× 100，成數上市 60%、上櫃 50%；剛融資買進是 166.7%，'+
-    '跌到 130% 就是追繳線。<b>距警戒 = 維持率 − 130</b>，看還剩幾個百分點被追繳比看維持率本身直覺。'+
-    '顏色是紅綠燈不是漲跌：綠 &gt;160／黃 140–160／橘 130–140／紅 &lt;130。'+
-    '標頭與「資料」分頁的<b>整體維持率</b>是把全市場的總現值除以總融資金額，當市場情緒的溫度計。'+
-    '證交所只公佈融資張數不公佈金額，所以平均成本是用 300 天的融資餘額增減配股價反推的估計值。<br>'+
-    '<b>主力買賣超</b>＝前 15 大買超分點加前 15 大賣超分點的淨張數，用你在<a href="import.html">資料匯入</a>讀進來的分點在瀏覽器裡算；篩選條件沒有用到主力，仍用投信與千張大戶代替。<br>'+
+    '最高等於最低（一價鎖死）時振幅是 0，三個點位算不出來，卡片會直接註明。<br>'+
+    '均線、布林、乖離都用<b>還原權息價</b>算（12-29 起，跟四季、明日名單一致），今天的價格不變。布林通道 = 20 日均線 ± 2 倍標準差；'+
+    '月線斜率、上軌斜率、下軌斜率 = 今天的線 ÷ 昨天的線 − 1（都是<b>單日</b>變化）；<b>位階</b> = (收盤 − 月線) ÷ 標準差 × 5，上軌 = 10、月線 = 0、下軌 = −10；'+
+    '乖離年線 = 收盤 ÷ MA240 − 1；均量比 = 今日量 ÷ 前 20 日均量；布林帶寬 = 上軌 ÷ 下軌 − 1（下軌 ≤ 0 時不算），數字會比用月線當分母的券商軟體大一點，&lt; 10% 是擠壓；'+
+    '三線帶寬 = (壓力 − 支撐) ÷ 收盤，跟布林無關。帶寬變化 = 今日帶寬 − 昨日帶寬。<br>'+
+    '<b>多頭看上軌、空頭看下軌。</b>上軌往上翹是講義的進場條件之一；上軌斜率 &gt; 3% 或月線斜率 &gt; 1% 的強勢股不要空；下軌斜率 &lt; −3% 或月線斜率 &lt; −1% 的弱勢股不要接。'+
+    '講義的「往上帶量開布林」回測是反指標，隔天別追。<br>'+
+    '籌碼：三大法人、融資融券每個交易日更新，單位是張（融資融券晚上 9 點半後才有）；大戶＝持股千張以上、散戶＝百張以下，占集保庫存的比率，每週更新一次。<br>'+
+    '融資維持率 = 現價 ÷（估計平均成本 × 融資成數 60%）× 100，剛融資買進是 166.7%，跌到 <b>'+MR_CALL+'%</b> 追繳（'+TWRULE.callFrom+' 起由 130% 調降，主管機關說會視市場狀況調回）。'+
+    '距警戒 = 維持率 − '+MR_CALL+'。紅綠燈：綠 &gt;160／黃 '+MR_OR+'–160／橘 '+MR_CALL+'–'+MR_OR+'／紅 &lt;'+MR_CALL+'。交易所只公布張數，平均成本是用 300 天的餘額增減反推的估計值。'+
+    '最上面一列的「整體維持率」是全市場總現值 ÷ 總融資金額，當天融資還沒公布時不顯示。<br>'+
+    '<b>走勢分頁</b>：波段轉折＝從高點回落、或從低點反彈超過你選的門檻（5～20%）才算。推估法一（斐波那契）：有回檔低點 C 就從 C 加上波段幅度的倍數，還沒回檔就從波段低點 A 算；法二（量測）：20 日箱型高度 ≤ 20% 才用；法三（通道）：對收盤做直線迴歸，不到 20 天不往外推；法四：前波高點與整數關卡。都沒有回測過，只當參考價。<br>'+
+    '<b>主力買賣超</b>＝前 15 大買超分點加前 15 大賣超分點的淨張數，用你在<a href="import.html">資料匯入</a>讀進來的分點在瀏覽器裡算；「篩選」沒有主力條件，用投信與千張大戶代替；要看主力請到<a href="watch.html">明日名單</a>或<a href="seasons.html">四季</a>。<br>'+
     '資料來源：臺灣證券交易所、證券櫃檯買賣中心、臺灣集中保管結算所公開資料。<br>'+
     '本頁只做計算與整理，不構成任何投資建議。';
 }
@@ -1148,15 +1161,12 @@ function chipLine(code){
     (nn(k.mgnChg)?(' <span class="'+(k.mgnChg>0?'r':'s')+'">'+n0(k.mgnChg)+'</span>'):''));
   if(nn(k.mgnRate)) bits.push('<span title="'+esc(mrTip(k.mgnRate))+'">融資維持率 '+
     '<b class="lv '+mrLv(k.mgnRate)+'">'+n0s(k.mgnRate)+'%</b>'+
-    ' <span class="chip '+(k.mgnRate<140?'note':(k.mgnRate<160?'':'cool'))+'">距警戒 '+mrGap(k.mgnRate)+'</span>'+
+    ' <span class="chip '+(k.mgnRate<MR_OR?'note':(k.mgnRate<160?'':'cool'))+'">距警戒 '+mrGap(k.mgnRate)+'</span>'+
     (nn(k.mgnCost)?('（估計成本 '+n2(k.mgnCost)+'）'):'')+'</span>');
   if(nn(k.sr)) bits.push('券資比 <b>'+n1(k.sr)+'%</b>'+
     (k.sr>20?' <span class="chip note">空單多</span>':''));
   flush('資券');
-  if(nn(k.big)) bits.push('大戶(千張↑) <b>'+n1(k.big)+'%</b>'+
-    (nn(k.bigChg)?(' <span class="'+(k.bigChg>0?'r':'s')+'">'+pc1(k.bigChg)+'</span>'):''));
-  if(nn(k.small)) bits.push('散戶(百張↓) <b>'+n1(k.small)+'%</b>');
-  if(nn(k.holders)) bits.push('集保戶數 <b>'+Math.round(k.holders).toLocaleString('en-US')+'</b>');
+  if(nn(k.holders)) bits.push('集保戶數 <b>'+Math.round(k.holders).toLocaleString('en-US')+'</b>'+(nn(k.holdersChg)?' <span class="mu">一週 '+n0(k.holdersChg)+'</span>':''));
   flush('集保');
   return out;
 }
@@ -1177,17 +1187,18 @@ function railHTML(r,o,isExample){
       '<div class="verdict flat">一價到底（漲停或跌停鎖死），振幅為 0，三個點位算不出來。'+
       '　今日漲跌停 '+n2(o.up)+' / '+n2(o.down)+'</div></div>';
   }
-  var vcls='flat', vtxt='交界剛好等於昨收 —— 開盤就卡在分界線上，訊號會非常敏感。';
-  if(o.gap<0){ vcls='bull'; vtxt='交界比昨收低 '+n2(-o.gap)+' 元 → 平盤開盤即在交界之上，偏多起跑。'; }
-  else if(o.gap>0){ vcls='bear'; vtxt='交界比昨收高 '+n2(o.gap)+' 元 → 平盤開盤在交界之下，偏空起跑。'; }
+  var vcls='flat', vtxt='交界剛好等於收盤價，開平盤就卡在分界線上。';
+  if(o.gap<0){ vcls='bull'; vtxt='交界比收盤低 '+n2(-o.gap)+' 元，開平盤會在交界之上。'; }
+  else if(o.gap>0){ vcls='bear'; vtxt='交界比收盤高 '+n2(o.gap)+' 元，開平盤會在交界之下。'; }
+  vcls='flat'; vtxt+='<span class="vsub">交界只用來看盤中強弱，不能當買賣理由：近 329 天，開在交界之上的股票，當天開盤買、收盤賣平均 −0.42%，開在之下的 −0.27%，並沒有比較會漲。</span>';
   var chg = o.chgPct===null?'':' <span class="'+(o.chgPct>=0?'up':'down')+'">'+pc(o.chgPct)+'</span>';
 
   return '<div class="rail'+(isExample?' example':'')+'">'+
     '<div class="rail-top"><div class="rail-id">'+
       '<span class="rail-code">'+esc(r.code)+'</span><span class="rail-name">'+esc(r.name)+'</span>'+
       (r.mkt?'<span class="chip">'+MKT[r.mkt]+'</span>':'')+
-      (isExample?'<span class="chip">試算</span>':'')+'</div>'+
-      '<div class="rail-last">前日 高 '+n2(r.h)+'　低 '+n2(r.l)+'　收 <b>'+n2(r.c)+'</b>'+chg+'</div></div>'+
+      (isExample?'<span class="chip">試算</span>':(nextOpen(state.meta&&state.meta.date)?'<span class="chip">適用 '+nextOpen(state.meta.date)+' 盤中</span>':''))+'</div>'+
+      '<div class="rail-last">'+(isExample?'前日':dayLab())+' 高 '+n2(r.h)+'　低 '+n2(r.l)+'　收 <b>'+n2(r.c)+'</b>'+chg+'</div></div>'+
     '<div class="band">'+
       '<div class="band-fill" style="left:0;width:'+pmid.toFixed(2)+'%"></div>'+
       '<div class="band-mid" style="left:'+pmid.toFixed(2)+'%"></div>'+
@@ -1196,7 +1207,7 @@ function railHTML(r,o,isExample){
       '<div class="tickmk l t-sup"><span class="lab">支撐位</span><span class="val">'+n2(o.sup)+'</span></div>'+
       '<div class="tickmk t-mid" style="left:'+midPos.toFixed(2)+'%"><span class="lab">交界位</span><span class="val">'+n2(o.mid)+'</span></div>'+
       '<div class="tickmk dash row2" style="left:'+clPos.toFixed(2)+'%">'+
-        '<span class="lab">昨收</span><span class="val">'+n2(r.c)+'</span></div>'+
+        '<span class="lab">'+(isExample?'昨收':dayLab()+' 收')+'</span><span class="val">'+n2(r.c)+'</span></div>'+
       '<div class="tickmk r t-res"><span class="lab">壓力位</span><span class="val">'+n2(o.res)+'</span></div></div>'+
     '<div class="grps">'+grp('價量','<div class="metrics">'+
       '<span>振幅 <b>'+n2(o.amp)+'</b>（<b>'+n1(o.ampPct)+'%</b>）</span>'+
@@ -1211,7 +1222,7 @@ function railHTML(r,o,isExample){
     chipLine(r.code)+'</div>'+
     biasBlock(r,o)+
     '<div class="verdict '+vcls+'">'+vtxt+'</div>'+
-    (isExample?'':'<div class="rail-act"><button class="btn xs" data-trend="'+esc(r.code)+'">看走勢圖</button></div>')+
+    (isExample?'':'<div class="rail-act"><button class="btn xs" data-trend="'+esc(r.code)+'">看走勢圖</button><a class="btn xs" href="chips.html#'+esc(r.code)+'">籌碼看板</a><a class="btn xs" href="bias.html#'+esc(r.code)+'">乖離點位</a><a class="btn xs" href="seasons.html#'+esc(r.code)+'">四季</a></div>')+
     '</div>';
 }
 
@@ -1257,6 +1268,7 @@ function runQuery(){
     }
   }
   document.getElementById('results').innerHTML=html;
+  if(toks.length){ var h0=findAll(toks[0]); if(h0.length===1) setHash(h0[0].code); }
 }
 
 /* ==================== 篩選 ==================== */
@@ -1266,19 +1278,19 @@ function setv(id,v){var el=document.getElementById(id);if(el)el.value=(v===null|
 var F=['f-val','f-lot','f-turn','f-amp','f-ampy','f-chg1','f-chg2','f-pos1','f-pos2','f-px1','f-px2',
        'f-slope1','f-slope2','f-bpos1','f-bpos2','f-bw1','f-bw2','f-bias1','f-bias2',
        'f-vr','f-runup','f-rundn','f-supt','f-wchg','f-wmin','f-supt2','f-slot','f-bwy',
-       'f-invd','f-inv','f-invs','f-fgn','f-fgnd','f-bigc','f-big','f-sr',
+       'f-slot2','f-invd','f-invd2','f-inv','f-inv2','f-fgn','f-fgn2','f-fgnd','f-fgnd2','f-bigc','f-bigc2','f-smc','f-smc2','f-hdc','f-hdc2','f-big','f-sr','f-sr2',
        'f-mgnc1','f-mgnc2','f-mr1','f-mr2'];
 
 /* ==================== 回測標籤（data/bt_tags.json，由 bttags.py 產生） ====================
    判準和回測報告完全相同（btreport.auto_tag）。選股當下就看到「反指標」，不用事後翻報告。 */
 var BT=null;
-var BT_NOTEST={c1:'需要券商分點資料，還沒辦法回測',c3:'集保只有最近幾週，還沒辦法回測',p7:null};
+var BT_NOTEST={c1:'大戶持股每週一期，只存了約一年，還沒辦法回測',c3:'大戶持股每週一期，只存了約一年，還沒辦法回測',p7:null};
 function btCred(t){ var a=Math.abs(t||0); return a>=3?'高':(a>=2?'中':'低'); }
 function btShort(k){
   if(BT_NOTEST[k]) return {cls:'no',txt:'無法回測'};
   var x=BT&&BT.tags&&BT.tags[k]; if(!x) return null;
   if(x.cls==='dn') return {cls:'dn',txt:'⚠ 反指標'};
-  if(x.cls==='warn') return {cls:'warn',txt:'⚠ 只當濾網'};
+  if(x.cls==='warn') return {cls:'warn',txt:/打平/.test(x.tag)?'只觀察':'⚠ 只當濾網'};
   if(x.cls==='up') return {cls:'up',txt:'✓ '+x.tag};
   return {cls:'no',txt:'未驗證'};
 }
@@ -1288,7 +1300,7 @@ function btBox(k){
   var days=BT.days?(BT.days.toLocaleString('en-US')+' 個交易日'):'';
   var head, cls=x.cls;
   if(cls==='dn') head='⚠ 反指標（'+x.tag.replace(/^反指標（|）$/g,'')+'）：照這個方向進場會穩定賠，可信度'+btCred(x.t)+'（反向）';
-  else if(cls==='warn') head='⚠ 贏大盤但賠錢：只能當「不要碰」的濾網，不能拿來進場';
+  else if(cls==='warn') head=/打平/.test(x.tag)?'扣完成本打平（淨 '+pc(x.net)+'）：一點滑價就沒了，只能觀察':'⚠ 贏大盤但賠錢：只能當「不要碰」的濾網，不能拿來進場';
   else if(cls==='up') head='✓ '+x.tag+'：扣成本後淨 '+(x.net>0?'+':'')+x.net.toFixed(2)+'%，可信度'+btCred(x.t);
   else head='未通過驗證：數字再漂亮也可能是雜訊，當參考就好';
   return '<div class="btbox '+cls+'"><b class="h">回測（'+days+'）'+head+'</b><br>'+esc((x.why||'').replace('輸大盤 +','輸大盤 '))+'</div>';
@@ -1314,12 +1326,12 @@ var PRESETS={
   p3:{note:'多方策略5「敲開連續多日跌停」：連跌 3 天以上、成交金額夠大、今天量能明顯放大。',
       s:{val:1,rundn:3,vr:1.5,sort:'vr20'}},
   p4:{note:'空方策略3「高檔出貨紅K隔日空」：乖離年線 > 40%、前一日紅K ≥ 3%、月線已下彎，'+
-        '並套上講義做空實務的避開條件「上通斜率 ≤ 3%」—— 上軌還在往外開的強勢股不能空。技術面兩個硬條件都到齊。',
+        '並套上講義做空實務的避開條件「上軌斜率 ≤ 3%」—— 上軌還在往外開的強勢股不能空。技術面兩個硬條件都到齊。',
       s:{val:1,lot:1000,bias1:40,chg1:3,slope2:0,supt:3,sort:'biasY'}},
-  p5:{note:'空方結論「找主投賣、月線下彎放空」：月線下彎、跌破月線、位階為負，且避開上通斜率 > 3% 的強勢股。',
+  p5:{note:'空方結論「找主投賣、月線下彎放空」：月線下彎、跌破月線、位階為負，且避開上軌斜率 > 3% 的強勢股。',
       s:{val:1,slope2:-1,bpos2:0,chg2:0,supt:3,sort:'slope20',dir:'asc'}},
   p6:{note:'空方策略2「價籌背離空」的技術面半套：量 > 300 張、漲幅 > 3%、月線下彎、已有乖離，'+
-        '並套上做空的避開條件「上通斜率 ≤ 3%」。籌碼那一半拿不到，命中率會比原版差。',
+        '並套上做空的避開條件「上軌斜率 ≤ 3%」。籌碼那一半拿不到，命中率會比原版差。',
       s:{lot:300,chg1:3,slope2:0,bias1:20,supt:3,sort:'chgPct'}},
   p7:{note:'12大籌碼「均量比 > 3 且有大量隔日沖，當天黑K機率大幅提升」。這裡只篩得到量的部分。',
       s:{val:1,vr:3,chg1:5,sort:'vr20'}},
@@ -1328,19 +1340,19 @@ var PRESETS={
       s:{val:1,wchg:0.5,supt2:1,bpos1:0,chg1:1,vr:1.5,wmin:10,bwy:15,sort:'bbWChg'}},
   b2:{note:'反過來的「擠壓 → 往下張口」：前 10 日曾壓縮到 10% 以下，今天帶寬拉開但下軌往下走（斜率 &lt; −1%）、位階為負，<b>而且要帶量</b>下殺 —— 講義原文「往下<b>帶量</b>開布林是個好空點」。同樣要回頭確認是不是主力在倒貨。',
       s:{val:1,wchg:0.5,slot:-1,bpos2:0,chg2:-1,vr:1.5,wmin:10,supt:3,bwy:15,sort:'bbWChg'}},
-  c1:{note:'<b>開布林＋主力確認</b>：b1 的「擠壓 → 張口」條件，再加上投信連買 2 天以上、大戶持股比率當週增加。'+
-        '這就是你說的那道關卡 —— 張口如果只有散戶在買，很容易是假突破；有投信與千張大戶同時進場，才算有人撐。'+
-        '<br>注意：分點主力還是拿不到，這裡用的是投信與大戶，方向對但沒有分點細。',
+  c1:{note:'<b>開布林＋法人大戶</b>：b1 的「擠壓 → 張口」條件，再加上投信連買 2 天以上、大戶持股比率當週增加。'+
+        '張口如果只有散戶在買，很容易是假突破；有投信與千張大戶同時進場，才算有人撐。'+
+        '<br>這裡用投信與大戶代替主力，沒有用到分點。',
       s:{val:1,wchg:0.5,supt2:1,bpos1:0,chg1:1,vr:1.5,wmin:10,invd:2,bigc:0,sort:'bbWChg'}},
   c2:{note:'<b>投信認養股</b>：投信連續買超 3 天以上、月線上升、位階翻正。教材說投信連買是最好追蹤的法人腳步，因為它要作帳、不能亂跑。',
       s:{val:1,invd:3,slope1:0,bpos1:0,sort:'invD'}},
   c3:{note:'<b>大戶吃貨、散戶離場</b>：千張大戶持股比率當週增加 0.5% 以上、月線沒下彎。集保每週五更新，所以這個訊號一週動一次，適合波段不適合當沖。',
       s:{val:1,bigc:0.5,slope1:-0.5,sort:'bigChg'}},
   c4:{note:'<b>投信倒貨＋融資還在加</b>：投信連續賣超、但融資餘額反而增加 —— 法人在出、散戶在接，教材裡的典型出貨型態。',
-      s:{val:1,invs:100,mgnc1:0,slope2:0.5,sort:'inv',dir:'asc'}},
+      s:{val:1,inv2:-100,mgnc1:0,slope2:0.5,sort:'inv',dir:'asc'}},
   c5:{note:'<b>軋空候選</b>：券資比偏高（融券相對融資多）、月線上升、帶量上漲。空單壓力越大，軋上去的力道越強。',
       s:{val:1,sr:20,slope1:0,chg1:1,vr:1.5,sort:'sr'}},
-  c6:{note:'<b>融資斷頭壓力</b>：融資維持率已跌破 130% 追繳線、月線下彎、融資餘額還在高檔。'+
+  c6:{note:'<b>融資斷頭壓力</b>：融資維持率 130% 以下、月線下彎、融資餘額還在高檔。130% 是原本的追繳線，回測用的就是它；2026-11-24 起追繳線降為 120%，130% 以下的還不一定會被追繳。'+
         '融資戶大面積套牢，券商追繳一旦開始，賣壓會自己滾出來。'+
         '<br>反過來看也成立：斷頭洗乾淨常常就是低點，所以這張單子是「看戲」用的，不是照著做空的清單。'+
         '<br>注意：平均成本是用 300 天融資餘額增減反推的估計值（證交所只公佈張數不公佈金額）。',
@@ -1348,7 +1360,7 @@ var PRESETS={
   c7:{note:'<b>下跌但融資大減（籌碼乾淨）</b>：融資維持率 ≥ 160%（綠燈）、今天收黑、融資餘額反而減少。'+
         '「股價下跌而融資大減，才是真的在換手」—— 跌的時候融資自己跑掉，代表浮額被洗掉，'+
         '後面反彈上方沒有一堆套牢融資等著解套。'+
-        '<br>反過來要避開的是「紅燈剛拉回來」的股票（維持率 130～140%，橘燈），上方還套著大量融資。'+
+        '<br>反過來要避開的是「紅燈剛拉回來」的股票（維持率剛站回追繳線上方，橘燈），上方還套著大量融資。'+
         '<br>注意：這是市場通則不是講義原文，而且維持率的平均成本是估計值。',
       s:{val:1,mr1:160,chg2:0,mgnc2:-100,sort:'mgnChg',dir:'asc'}},
   b3:{note:'<b>反彈放空點（做空找位階高）</b>：月線下彎、股價卻反彈到中軌之上（位階 &gt; 0）、'+
@@ -1356,7 +1368,7 @@ var PRESETS={
         '空單要等弱勢股反彈到通道上緣才進，停損才抓得住。<br>'+
         '上軌斜率 ≤ 3% 這個條件是講義做空實務原文的避開條件：上軌還在往外開的股票不能空，強勢股嘎空太恐怖。',
       s:{val:1,slope2:0,bpos1:0,supt:3,sort:'bbPos'}},
-  b4:{note:'<b>貼上軌強勢走</b>：收盤貼著布林上軌（位階 ≥ 8），而且上軌還在往外開（上通斜率 ≥ 3%）。'+
+  b4:{note:'<b>貼上軌強勢走</b>：收盤貼著布林上軌（位階 ≥ 8），而且上軌還在往外開（上軌斜率 ≥ 3%）。'+
         '<br><b>出場</b>：回測裡最好的是「<b>收盤跌破月線，隔天開盤賣，最多抱 20 天</b>」，平均抱 14.4 天。'+
         '用「離開上軌的黑K」就出場反而會把優勢殺光（平均 3.7 天就被洗掉）。'+
         '<br><b>勝率只有約 37%</b>，一半以上的交易是賠的，靠少數大漲的那幾筆撐起平均；一次只買一兩檔，結果可能跟平均差很多。2022 空頭年是負的。'+
@@ -1371,46 +1383,7 @@ function applyPreset(p){
   var s=P.s;
   document.getElementById('f-mkt').value='';
   for(var i=0;i<F.length;i++) setv(F[i],null);
-  setv('f-val', s.val===undefined?null:s.val);
-  setv('f-lot', s.lot===undefined?null:s.lot);
-  setv('f-turn',s.turn===undefined?null:s.turn);
-  setv('f-amp', s.amp===undefined?null:s.amp);
-  setv('f-ampy',s.ampy===undefined?null:s.ampy);
-  setv('f-chg1',s.chg1===undefined?null:s.chg1);
-  setv('f-chg2',s.chg2===undefined?null:s.chg2);
-  setv('f-pos1',s.pos1===undefined?null:s.pos1);
-  setv('f-pos2',s.pos2===undefined?null:s.pos2);
-  setv('f-px1', s.px1===undefined?null:s.px1);
-  setv('f-px2', s.px2===undefined?null:s.px2);
-  setv('f-slope1',s.slope1===undefined?null:s.slope1);
-  setv('f-slope2',s.slope2===undefined?null:s.slope2);
-  setv('f-bpos1',s.bpos1===undefined?null:s.bpos1);
-  setv('f-bpos2',s.bpos2===undefined?null:s.bpos2);
-  setv('f-bw1', s.bw1===undefined?null:s.bw1);
-  setv('f-bw2', s.bw2===undefined?null:s.bw2);
-  setv('f-bias1',s.bias1===undefined?null:s.bias1);
-  setv('f-bias2',s.bias2===undefined?null:s.bias2);
-  setv('f-vr',  s.vr===undefined?null:s.vr);
-  setv('f-runup',s.runup===undefined?null:s.runup);
-  setv('f-rundn',s.rundn===undefined?null:s.rundn);
-  setv('f-supt',s.supt===undefined?null:s.supt);
-  setv('f-wchg',s.wchg===undefined?null:s.wchg);
-  setv('f-wmin',s.wmin===undefined?null:s.wmin);
-  setv('f-bwy', s.bwy===undefined?null:s.bwy);
-  setv('f-supt2',s.supt2===undefined?null:s.supt2);
-  setv('f-slot',s.slot===undefined?null:s.slot);
-  setv('f-invd',s.invd===undefined?null:s.invd);
-  setv('f-inv', s.inv===undefined?null:s.inv);
-  setv('f-invs',s.invs===undefined?null:s.invs);
-  setv('f-fgn', s.fgn===undefined?null:s.fgn);
-  setv('f-fgnd',s.fgnd===undefined?null:s.fgnd);
-  setv('f-bigc',s.bigc===undefined?null:s.bigc);
-  setv('f-big', s.big===undefined?null:s.big);
-  setv('f-sr',  s.sr===undefined?null:s.sr);
-  setv('f-mgnc1',s.mgnc1===undefined?null:s.mgnc1);
-  setv('f-mgnc2',s.mgnc2===undefined?null:s.mgnc2);
-  setv('f-mr1',s.mr1===undefined?null:s.mr1);
-  setv('f-mr2',s.mr2===undefined?null:s.mr2);
+  for(i=0;i<F.length;i++){ var fk=F[i].slice(2); if(s[fk]!==undefined) setv(F[i],s[fk]); }
   document.getElementById('f-sort').value=s.sort||'val';
   document.getElementById('f-dir').value=s.dir||'desc';
   document.getElementById('pnote').innerHTML=btBox(p)+P.note;
@@ -1489,7 +1462,7 @@ var EV_DESC={
   p7:'均量比 > 3、漲 ≥ 5%。', b1:'帶寬壓縮後，往上帶量張口。', b2:'帶寬壓縮後，往下帶量張口。',
   b3:'月線下彎，反彈到中軌之上。', b4:'收盤貼上軌、上軌外開。出場：收盤跌破月線，隔天開盤賣，最多抱 20 天。勝率約 37%，靠少數大漲的撐起平均。上面那排數字是固定抱幾天的版本。',
   c1:'往上帶量開布林＋投信連買＋大戶週增。', c2:'投信連買 ≥ 3 天、月線上升、站上中軌。', c3:'千張大戶週增 ≥ 0.5%。',
-  c4:'投信賣超、融資增加。', c5:'券資比 ≥ 20%、月線上升、帶量上漲。', c6:'融資維持率 < 130%、月線下彎。',
+  c4:'投信賣超、融資增加。', c5:'券資比 ≥ 20%、月線上升、帶量上漲。', c6:'融資維持率 < 130%、月線下彎（130% 是回測用的舊追繳線，現在是 120%）。',
   c7:'維持率 ≥ 160%、收黑、融資減少。', hot:'週轉率 ≥ 10%、振幅 ≥ 5%。'
 };
 var EV_RANK={up:0,warn:1,no:2,dn:3};
@@ -1508,6 +1481,11 @@ function evPicks(k){
 }
 function evPct(x,dec){ return nn(x)?((x>0?'+':'')+x.toFixed(dec==null?2:dec)+'%'):'—'; }
 function evCls(x){ return nn(x)&&x!==0?(x>0?'p':'n'):''; }
+var EVF={side:'',zero:false}; try{ EVF=Object.assign(EVF,JSON.parse(localStorage.getItem('twlvEVF')||'{}')); }catch(e){}
+function evfSet(){ try{ localStorage.setItem('twlvEVF',JSON.stringify(EVF)); }catch(e){} renderEvents(); }
+(function(){ var z=document.getElementById('evZero'), sg=document.getElementById('evSide'); z.checked=EVF.zero; z.onchange=function(){ EVF.zero=z.checked; evfSet(); };
+  var paint=function(){ Array.prototype.forEach.call(sg.children,function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-v')===EVF.side); }); }; paint();
+  sg.onclick=function(e){ var b=e.target.closest('button'); if(!b) return; EVF.side=b.getAttribute('data-v'); paint(); evfSet(); }; })();
 function renderEvents(){
   var box=document.getElementById('evlist'); if(!box) return;
   var keys=Object.keys(PRESETS).filter(function(k){ return k!=='reset'; });
@@ -1515,28 +1493,32 @@ function renderEvents(){
     var t=BT&&BT.tags&&BT.tags[k], nt=BT_NOTEST[k];
     return {k:k, t:t, nt:nt, cls:nt?'no':(t?t.cls:'no'), picks:evPicks(k)};
   });
-  info.sort(function(a,b){ var ra=a.nt?4:(EV_RANK[a.cls]==null?2:EV_RANK[a.cls]), rb=b.nt?4:(EV_RANK[b.cls]==null?2:EV_RANK[b.cls]); return ra-rb; });
+  var rk=function(x){ return x.nt?4:(EV_RANK[x.cls]==null?2:EV_RANK[x.cls]); };
+  info=info.filter(function(x){ var sd=x.t&&x.t.side; if(x.nt&&!sd) sd='多'; return (!EVF.side||sd===EVF.side||sd==='—')&&!(EVF.zero&&x.picks&&!x.picks.length); });
+  info.sort(function(a,b){ return rk(a)-rk(b)||((b.t&&b.t.net)||0)-((a.t&&a.t.net)||0); });
   document.getElementById('evsub').textContent=(state.meta&&state.meta.date?shortDate(state.meta.date)+' 收盤':'')+
     (BT&&BT.days?'｜回測 '+BT.days.toLocaleString('en-US')+' 天':'');
   var open={}; Array.prototype.forEach.call(box.querySelectorAll('details[open]'),function(d){ open[d.getAttribute('data-k')]=1; });
-  var hdA=0;
-  box.innerHTML=info.map(function(x){
-    var t=x.t, sg=(t&&t.side==='空')?-1:1, cnt=x.picks?x.picks.length:null;
-    var tag=x.nt?'無法回測':(t?t.tag:'未驗證');
+  var last=-1, HDS=['扣完成本還有賺','打平，或只贏大盤：只能觀察、當濾網','沒過關：四種天數都沒過標準','避雷區：照這些方向隔天進場，長期輸大盤','還不能回測：大戶資料不夠久'];
+  box.innerHTML=info.length?info.map(function(x){
+    var t=x.t, sg=(t&&t.side==='空')?-1:1, cnt=x.picks?x.picks.length:null, z=t&&t.hz&&t.hz[t.h];
+    var tag=x.nt?'無法回測':(t?t.tag:'未驗證'), sd=x.nt?'多':(t&&t.side);
     var line=['<span>今天 '+(cnt==null?'—':cnt)+' 檔</span>'];
     if(t&&!x.nt){
-      line.push('<span>抱 '+t.h+' 日</span>');
+      line.push('<span>抱 '+t.h+' 天</span>');
       line.push('<span>勝率 '+(nn(t.win)?t.win.toFixed(0)+'%':'—')+'</span>');
-      var ex=nn(t.excess)?sg*t.excess:null;
+      var ex=nn(t.excess)?sg*t.excess:null, net=z?z[2]:t.net;
       line.push('<span class="'+evCls(ex)+'">超額 '+evPct(ex)+'</span>');
-      if(nn(t.net)) line.push('<span class="'+evCls(t.net)+'">淨 '+evPct(t.net)+'</span>');
+      if(nn(net)) line.push('<span class="'+evCls(net)+'">淨 '+evPct(net)+'</span>');
+      if(z&&nn(z[1])) line.push('<span>t '+z[1].toFixed(1)+'</span>');
+      if(nn(t.n)) line.push('<span>'+t.n.toLocaleString('en-US')+' 筆</span>');
     }
-    var hd=(x.cls==='dn'&&!hdA)?(hdA=1,'<div class="evz">避雷區：照這些情境的方向隔天進場，長期輸大盤</div>'):'';
+    var g=rk(x), hd=g!==last?(last=g,'<div class="evz'+(g===3?'':' g')+'">'+HDS[g]+'</div>'):'';
     return hd+'<div class="ev '+x.cls+'"><i></i><details data-k="'+x.k+'"'+(open[x.k]?' open':'')+'><summary>'+
-      '<span class="t1"><span class="nm">'+esc(evName(x.k))+(t&&t.side&&t.side!=='—'?'<span class="sd">'+esc(t.side)+'</span>':'')+'</span>'+
+      '<span class="t1"><span class="nm">'+esc(evName(x.k))+(sd?'<span class="sd '+(sd==='多'?'l':sd==='空'?'s':'')+'">'+(sd==='—'?'以買進算':esc(sd))+'</span>':'')+'</span>'+
       '<span class="tg">'+esc(tag)+'</span></span><span class="t2">'+line.join('')+'</span></summary>'+
       '<div class="body" data-body="'+x.k+'"></div></details></div>';
-  }).join('');
+  }).join(''):'<p class="fine">沒有符合的事件。</p>';
   Array.prototype.forEach.call(box.querySelectorAll('details'),function(d){
     d.addEventListener('toggle',function(){ if(d.open) evBody(d.getAttribute('data-k')); });
     if(d.open) evBody(d.getAttribute('data-k'));
@@ -1548,14 +1530,16 @@ function evBody(k){
   h.push('<p class="desc">'+esc(EV_DESC[k]||'')+'</p>');
   if(nt) h.push('<p class="fine">'+esc(nt)+'。</p>');
   else if(t){
-    var ex=nn(t.excess)?sg*t.excess:null, tt=nn(t.t)?sg*t.t:null;
+    var ex=nn(t.excess)?sg*t.excess:null, tt=nn(t.t)?sg*t.t:null, HZ=t.hz||{}, nt2=HZ[t.h]?HZ[t.h][2]:t.net;
     h.push('<div class="kpi">'+
       '<div><small>超額</small><b class="'+evCls(ex)+'">'+evPct(ex)+'</b></div>'+
-      '<div><small>淨（扣成本）</small><b class="'+evCls(t.net)+'">'+evPct(t.net)+'</b></div>'+
+      '<div><small>淨（扣成本）</small><b class="'+evCls(nt2)+'">'+evPct(nt2)+'</b></div>'+
       '<div><small>t 值</small><b>'+(nn(tt)?tt.toFixed(1):'—')+'</b></div>'+
       '<div><small>勝率</small><b>'+(nn(t.win)?t.win.toFixed(1)+'%':'—')+'</b></div>'+
       '<div><small title="平均賺 ÷ 平均賠">賺賠比</small><b>'+(nn(t.payoff)?t.payoff.toFixed(2):'—')+'</b></div>'+
       '<div><small title="累計超額從高點往下最大的一段">最大回落</small><b>'+(nn(t.mdd)?t.mdd.toFixed(1)+' 點':'—')+'</b></div></div>');
+    var hk=['1','5','10','20'].filter(function(q){ return HZ[q]; });
+    if(hk.length) h.push('<table class="evh"><tr><th>抱幾天</th><th>超額</th><th>t</th><th>淨</th><th></th></tr>'+hk.map(function(q){ var v=HZ[q], ok=v[0]>0&&v[1]>=2; return '<tr><td>'+q+'</td><td class="'+evCls(v[0])+'">'+evPct(v[0])+'</td><td>'+(nn(v[1])?v[1].toFixed(1):'—')+'</td><td class="'+evCls(v[2])+'">'+evPct(v[2])+'</td><td>'+(ok&&v[2]>=.15?'過關':[v[0]>0?'':'沒贏大盤',ok||!(v[0]>0)?'':'差距不穩定（t < 2）',v[2]>=.15?'':v[2]>0?'扣完打平':'扣完賠'].filter(Boolean).join('、'))+'</td></tr>'; }).join('')+'</table>');
     h.push('<div class="curve" data-curve="'+k+'"></div>');
   }
   var ps=evPicks(k);
@@ -1627,8 +1611,7 @@ function bias(r,o,d,k){
   if(slopeUp0) bullHit.push('上軌翹 '+pc1(d.slopeUp)+(d.slopeUp>3?'（紅燈，講義說做空要避開）':''));
   if(k.invD>0) bullHit.push('投信買，已連買 '+k.invD+' 天');
   if(bullHit.length) up(bullHit.length>=3?4:(bullHit.length===2?2:1),
-    '多方四大條件中了 '+bullHit.length+'/3：'+bullHit.join('、')+
-    (bullHit.length>=3?' —— 四條裡拿得到的全中':''));
+    '多方四大條件（主力買、投信買、上軌翹、月線升）中了 '+bullHit.length+' 條：'+bullHit.join('、')+'。主力買沒算在內，看右邊的籌碼欄');
   miss.push('主力買賣超（要券商分點資料，免費取得不到）');
 
   // ── 波段空單的獲利要素（講義原文五條，拿得到三條；同樣算「中幾條」）
@@ -1639,7 +1622,7 @@ function bias(r,o,d,k){
   if(nn(k.holdersChg)&&k.holdersChg>0)
                bearHit.push('集保戶數增加 '+n0(k.holdersChg)+' 人（講義：集保戶數增→股價跌）');
   if(bearHit.length) dn(bearHit.length>=3?4:(bearHit.length===2?2:1),
-    '空單獲利要素中了 '+bearHit.length+'/4：'+bearHit.join('、'));
+    '空單獲利要素中了 '+bearHit.length+' 條（共 5 條，主力賣超沒算在內）：'+bearHit.join('、'));
   if(nn(k.holdersChg)&&k.holdersChg<0)
     up(1,'集保戶數減少 '+n0(k.holdersChg)+' 人：講義「集保戶數減→股價漲」');
 
@@ -1660,11 +1643,11 @@ function bias(r,o,d,k){
         '空它反而虧 2.3%。講義那條可能是講當沖不是波段，自己斟酌〕');
 
   /* ── 多空不對稱的「避開條件」──────────────────────────────
-     講義做空結論：「避開強勢股，強勢股嘎空太恐怖」；2-3 做空實務：「避開上通斜率超過 3%」。
+     講義做空結論：「避開強勢股，強勢股嘎空太恐怖」；2-3 做空實務：「避開上軌斜率超過 3%」。
      這兩條不是反向訊號（不加多方分），是「這個方向不要做」的否決條件，所以另外列。
      反過來多方也有一條：月線斜率 < −1 的超級弱勢股，講義說做多只能短多。 */
   if(nn(d.slopeUp)&&d.slopeUp>3)
-    noShort.push('上軌斜率 '+pc1(d.slopeUp)+'：講義做空實務明寫「避開上通斜率超過 3%」，上軌還在往外開就不是空點');
+    noShort.push('上軌斜率 '+pc1(d.slopeUp)+'：講義做空實務明寫「避開上軌斜率超過 3%」，上軌還在往外開就不是空點');
   if(nn(d.slope20)&&d.slope20>1)
     noShort.push('月線斜率 '+pc1(d.slope20)+'：超級強勢股，講義「避開強勢股，強勢股嘎空太恐怖」');
   if(nn(d.slopeLo)&&d.slopeLo<-3)
@@ -1715,13 +1698,13 @@ function bias(r,o,d,k){
   // ── 法人在出、散戶用融資接
   if(nn(k.inv)&&k.inv<0&&nn(k.mgnChg)&&k.mgnChg>0)
     dn(1,'投信賣超但融資反增 '+n0(k.mgnChg)+' 張：講義「融資增加代表散戶看多」，法人出散戶接');
-  // ── 融資維持率紅綠燈：130% 是追繳線。距警戒 = 維持率 − 130。
+  // ── 融資維持率紅綠燈：距警戒 = 維持率 − 追繳線（TWRULE.call）。
   //    （這條不在講義裡，是市場通用的融資成數／追繳線算法）
   if(nn(k.mgnRate)){
     var mg=mrGap(k.mgnRate);
-    if(k.mgnRate<130)
-      dn(2,'融資維持率 '+n0s(k.mgnRate)+'% 紅燈（距警戒 '+mg+'）：已跌破 130% 追繳線，融資戶套牢、隨時可能斷頭殺出〔非講義，市場通則〕');
-    else if(k.mgnRate<140)
+    if(k.mgnRate<MR_CALL)
+      dn(2,'融資維持率 '+n0s(k.mgnRate)+'% 紅燈（距警戒 '+mg+'）：已跌破 '+MR_CALL+'% 追繳線，融資戶套牢、隨時可能斷頭殺出〔非講義，市場通則〕');
+    else if(k.mgnRate<MR_OR)
       dn(1,'融資維持率 '+n0s(k.mgnRate)+'% 橘燈（距警戒 '+mg+'）：剛從追繳線上方拉回來，上方還套著大量融資，彈上去就有解套賣壓〔非講義，市場通則〕');
     // ── 「股價下跌而融資大減，才是真的在換手」：綠燈 + 今天下跌 + 融資明顯減少 → 籌碼相對乾淨
     else if(k.mgnRate>=160 && nn(r.chg) && r.chg<0 && nn(k.mgnChg) && nn(k.mgn) && k.mgn>0 &&
@@ -1754,7 +1737,9 @@ function dispOf(code){ var d=KLV&&KLV.disp&&KLV.disp[code]; return d&&d[1]>0?d:n
 /* 方法與判定：data/bt_check.json（有效策略健檢，2026-12-26 事先登記）。up＝健檢「維持」而且扣完每筆淨 ≥ 0.15%（同回測標籤標準），其他用灰框 */
 var VHOLD={S1:'跌破月線賣，最多 20 天',S2:'跌破月線賣，最多 20 天',S3:'',S4:'',S5:'抱 10 天'};
 function vhold(k){ return VHOLD[k]||'回測是每月 11 日公布後馬上買、抱 20 天'+(RVF&&RVF.d?'（這期 '+RVF.d.slice(4,6)+'-'+RVF.d.slice(6)+'）':''); }
-function vtxt(v){ return v.j?'扣成本與滑價後每筆 '+pc(v.net)+'，勝率 '+n1(v.win)+'%；'+(v.up?'健檢通過':v.net<.15?'贏大盤，但扣完等於沒賺':'只小贏隨機挑的股票'):''; }
+/* 營收那兩條回測是「每月 11 日公布後馬上買、抱 20 天」：公布後第 3 個交易日以後就不是新的買點（12-29） */
+function rvDay(){ var d=RVF&&RVF.d, m=state.meta&&state.meta.date, T=state.taiex; if(!d||!m||!T) return null; return T.filter(function(x){ return x.d>=d&&x.d<=m; }).length; }
+function vtxt(v){ return v.j?'扣成本與滑價後每筆 '+pc(v.net)+'，勝率 '+n1(v.win)+'%；'+(v.pass?'健檢通過':v.net<.15?'贏大盤，但扣完等於沒賺':'只小贏隨機挑的股票'):''; }
 function verOf(code,o,d,k){
   d=d||{}; k=k||{}; var a=[];
   if(!(nn(o.valE)&&o.valE>=1)) return a;
@@ -1762,7 +1747,7 @@ function verOf(code,o,d,k){
   if(k.invD===1&&nn(k.inv)&&k.inv>=300) a.push(['S5','投信首日大買']);
   if(RVF&&RVF.new_high&&RVF.new_high[code]) a.push(['S3','營收創 12 個月新高']);
   if(RVF&&RVF.yoy3&&RVF.yoy3[code]) a.push(['S4','營收連 3 月年增 > 20%']);
-  return a.map(function(x){ var c=CK&&CK.s&&CK.s[x[0]]; var z=c&&c.L&&c.L[3]||{}; return {k:x[0],n:x[1],j:c?c.judge:'',net:z.net,win:z.win,up:!!c&&c.judge==='維持'&&z.net>=.15}; });
+  return a.map(function(x){ var c=CK&&CK.s&&CK.s[x[0]]; var z=c&&c.L&&c.L[3]||{}; var pass=!!c&&c.judge==='維持'&&z.net>=.15, day=/^S[34]$/.test(x[0])?rvDay():null, late=day!=null&&day>3; return {k:x[0],n:x[1],j:c?c.judge:'',net:z.net,win:z.win,pass:pass,late:late,day:day,up:pass&&!late}; });
 }
 // 今天命中哪些「反指標」情境（標籤來自 bt_tags.json，跟篩選頁同一套條件）；整批算一次就存起來
 function avoidMap(){
@@ -1773,8 +1758,9 @@ function avoidMap(){
 }
 function statCell(it){
   var c=it.r.code, V=verOf(c,it.o,it.d,it.k), A=avoidMap()[c]||[], D=dispOf(c);
+  var lt=V.filter(function(v){ return v.late; }); V=V.filter(function(v){ return !v.late; });
   var h=(D?'<span class="stt dn" title="處置到 '+D[0]+'，期間不能當沖">處置中</span>':'')+
-    V.map(function(v){ return '<span class="stt '+(v.up?'up':'')+'" title="'+esc(v.n+'：'+vhold(v.k)+'；'+vtxt(v).replace(/<[^>]*>/g,''))+'">'+esc(v.n)+'</span>'; }).join('')+
+    V.map(function(v){ return '<span class="stt '+(v.up?'up':'')+'" title="'+esc(v.n+'：'+vhold(v.k)+(v.late?'；公布後第 '+v.day+' 個交易日了，不是新的買點':'')+'；'+vtxt(v).replace(/<[^>]*>/g,''))+'">'+esc(v.n)+'</span>'; }).join('')+(lt.length?'<span class="stt" title="'+esc(lt.map(function(v){ return v.n; }).join('、')+'：公布後第 '+lt[0].day+' 個交易日了，不是新的買點')+'">營收強・過進場日</span>':'')+
     [[A.filter(function(x){ return x[2]===1; }),'隔天別追','只抱 1 天會輸大盤：'],[A.filter(function(x){ return x[2]!==1; }),'避雷','反指標：']].map(function(g){
       return g[0].length?'<span class="stt dn" title="'+esc(g[2]+g[0].map(function(x){ return x[0]+'（'+x[1]+'）'; }).join('、'))+'">'+g[1]+'</span>':''; }).join('')+
     (it.b.vetoes||[]).map(function(v){ return '<span class="stt" title="'+esc(v.list.join('\n'))+'">不宜'+v.side+'</span>'; }).join('');
@@ -1791,12 +1777,12 @@ function spark(D,i,col){                                  // D＝[[日期,大戶
     a.map(function(x,k){ return '<rect x="'+(X(k)-bw/2).toFixed(1)+'" y="0" width="'+bw.toFixed(1)+'" height="'+H+'" fill="transparent"><title>'+x[0].slice(4,6)+'/'+x[0].slice(6)+'　'+x[i].toFixed(2)+'%</title></rect>'; }).join('')+'</svg>'; }
 function ckHTML(v,c,px){
   var H=Holders.get(c), m=v[0], g=v[1], T=v[2].map(function(r){ return [r.d,Holders.big(r,H[0]),Holders.small(r,H[1])]; }), N=[1,5,10,20], md=function(d){ return +d.slice(4,6)+'/'+ +d.slice(6); }, h='';
-  var row=function(t,x){ return x&&x.v?'<tr><th>'+t+'<small>到 '+md(x.last)+'</small></th>'+x.v.map(function(q,i){ return '<td>'+ckNum(q,N[i])+'</td>'; }).join('')+'</tr>':''; };
+  var row=function(t,x){ var old=x&&state.meta&&x.last<state.meta.date; return x&&x.v?'<tr><th>'+t+'<small'+(old?' style="color:var(--warn)" title="還沒反映 '+dayLab()+' 的買賣"':'')+'>到 '+md(x.last)+(old?'，比行情舊':'')+'</small></th>'+x.v.map(function(q,i){ return '<td>'+ckNum(q,N[i])+'</td>'; }).join('')+'</tr>':''; };
   var R=row('主力',m)+row('八大行庫',g);
   if(R) h+='<table class="ckt"><tr><th>買賣超（張）</th>'+N.map(function(n){ return '<th>'+n+' 日</th>'; }).join('')+'</tr>'+R+'</table>';
   if(!m||!g) h+='<p>'+(!m&&!g?'主力、八大行庫':!m?'主力':'八大行庫')+'還沒匯入，到<a href="import.html">資料匯入</a></p>'; else if(!m.v) h+='<p>這檔沒有分點資料</p>';
   if(T.length){ var a=T[0], b=T[T.length-1], one=function(t,i,col,side){ if(b[i]==null) return ''; var p=T.length>1?T[T.length-2]:null, d=function(x,y){ return x==null||y==null?'—':(x-y>0?'+':'')+(x-y).toFixed(2); };
-      return '<tr><th>'+t+' <span class="mu">'+Holders.money(H[i-1],px)+'</span>'+Holders.sel(c,side)+'</th><td><b>'+b[i].toFixed(1)+'%</b></td><td>'+d(b[i],p&&p[i])+'</td><td>'+d(b[i],a[i])+'</td><td class="sp">'+spark(T,i,col)+'</td></tr>'; };
+      return '<tr><th>'+t+' <span class="mu">'+(Holders.money(H[i-1],px)?'每戶'+Holders.money(H[i-1],px)+(i===1?'以上':'以下'):'')+'</span>'+Holders.sel(c,side)+'</th><td><b>'+b[i].toFixed(1)+'%</b></td><td>'+d(b[i],p&&p[i])+'</td><td>'+d(b[i],a[i])+'</td><td class="sp">'+spark(T,i,col)+'</td></tr>'; };
     h+='<table class="ckt"><tr><th>持股（到 '+md(b[0])+'）</th><th>比率</th><th>1 週</th><th>'+(T.length-1)+' 週</th><th></th></tr>'+one('大戶',1,'var(--l1)','big')+one('散戶',2,'var(--l2)','small')+'</table>'; }
   else h+='<p>沒有集保持股資料</p>';
   return h; }
@@ -1808,19 +1794,25 @@ function fillCk(){ Array.prototype.forEach.call(document.querySelectorAll('.ckb[
   CKC[c].then(function(v){ el.innerHTML=ckHTML(v,c,+el.getAttribute('data-px')); }); }); }
 Holders.on(function(c){ if(CKC[c]) CKC[c].then(function(v){ Array.prototype.forEach.call(document.querySelectorAll('.ckb[data-ckc="'+c+'"]'),function(el){ el.innerHTML=ckHTML(v,c,+el.getAttribute('data-px')); }); }); });
 BranchSync.start('bsync',function(){ CKC={}; runQuery(); });   // 首頁也自動檢查新檔（12-27）
+function fillRv(){ Array.prototype.forEach.call(document.querySelectorAll('[data-rvp]'),function(el){ var c=el.getAttribute('data-rvp'); el.removeAttribute('data-rvp');
+  fetchBars(c).then(function(B){ var a=B.filter(function(b){ return b.d>=RVF.d; })[0]; if(a&&a.o) el.textContent='，從那天開盤到現在 '+pc1((B[B.length-1].c/a.o-1)*100); }).catch(function(){}); }); }
 function biasBlock(r,o){
-  setTimeout(fillCk,0);
+  setTimeout(fillCk,0); setTimeout(fillRv,0);
   var d=ind(r.code), k=chip(r.code), b=bias(r,o,d,k), V=verOf(r.code,o,d,k), A=avoidMap()[r.code]||[], D=dispOf(r.code);
   var li=function(a){ return '<ul>'+a.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ul>'; }, X=[];
   if(D) X.push('<b>處置中</b>，到 '+D[0].slice(5)+'（期間不能當沖，成交會變少）');
   if(RVF&&RVF.yoy_neg&&RVF.yoy_neg[r.code]&&V.some(function(v){ return v.k==='S1'; })) X.push('<b>強勢但營收年減</b>：貼上軌強勢走只有營收年增的才賺，年減的長期每筆 −0.88%');
   A.forEach(function(x){ X.push('<b>'+esc(x[0])+'</b>：反指標，隔天開盤'+(x[1]==='空'?'空':'買')+'、抱 '+x[2]+' 天，平均比大盤差 '+Math.abs(x[3]).toFixed(2)+'%'); });
+  var Z=((KLV&&KLV.kl&&KLV.kl[r.code])||[]), zr=Z.filter(function(z){ return z[3]==='R'; })[0], zs=Z.filter(function(z){ return z[3]==='S'; })[0];
+  if(zr&&zr[0]<=r.c) X.push('<b>正在壓力區裡</b>（'+n2(zr[0])+'～'+n2(zr[1])+'），還沒站上去之前，往上的空間不明');
+  else if(zr&&zs&&r.c>zs[0]){ var sp=(zr[0]-r.c)/(r.c-zs[0]); if(sp<1) X.push('<b>離壓力太近</b>：往上只剩 '+pc1((zr[0]/r.c-1)*100)+'，跌破支撐要賠 '+pc1((zs[0]/r.c-1)*100)+'，空間÷風險 '+sp.toFixed(2)+'（明日名單要 1.5 以上）'); }
+  if(nn(k&&k.invD)&&nn(k.fgnD)&&k.invD*k.fgnD<0&&Math.min(Math.abs(k.invD),Math.abs(k.fgnD))>=3) X.push('<b>外資、投信對作</b>：投信連'+(k.invD>0?'買 ':'賣 ')+Math.abs(k.invD)+' 天、外資連'+(k.fgnD>0?'買 ':'賣 ')+Math.abs(k.fgnD)+' 天');
   (b.vetoes||[]).forEach(function(v){ X.push('講義說不要做'+v.side+'：'+v.list.join('；')); });
   (b.warn||[]).forEach(function(w){ X.push(w); });
   return '<div class="st3">'+
     '<div class="c up"><h4>回測過的做多方法</h4>'+(V.length?li(V.map(function(v){
-        return '<b'+(v.up?' class="r"':'')+'>'+esc(v.n)+'</b>　'+vhold(v.k)+(v.j?'<br><span class="sub">'+vtxt(v)+'</span>':''); })):'<p>沒有命中</p>')+'</div>'+
-    '<div class="c dn"><h4>避雷</h4>'+(X.length?li(X):'<p>沒有</p>')+'</div>'+
+        return '<b'+(v.up?' class="r"':'')+'>'+esc(v.n)+'</b>　'+(v.late?'<span class="chip note">已過進場日</span> '+(v.day<=20?'公布後第 '+v.day+' 個交易日，不是新的買點':'這一期抱 20 天已經結束')+'<span data-rvp="'+esc(r.code)+'"></span>。':'')+vhold(v.k)+(v.j?'<br><span class="sub">'+vtxt(v)+'</span>':''); })):'<p>沒有命中</p>')+'</div>'+
+    '<div class="c dn"><h4>避雷與風險</h4>'+(X.length?li(X):'<p>檢查過的項目都沒有（處置、反指標、離壓力太近、外資投信對作、講義的避開條件）</p>')+'</div>'+
     '<div class="c"><h4>籌碼</h4><div class="ckb" data-ck="'+esc(r.code)+'" data-px="'+(+r.c||'')+'"><p>讀取中…</p></div></div></div>'+
     (b.bull.length||b.bear.length?'<details class="lec"><summary>講義條件逐條看：偏多 '+b.bull.length+'、偏空 '+b.bear.length+'（沒有整組回測過，不計分）</summary><div class="biasbox flat">'+
       (b.bull.length?'<div class="biascol"><div class="t up">偏多</div>'+li(b.bull)+'</div>':'')+
@@ -1844,35 +1836,41 @@ function sortVal(it,key){
 var COLS=[
   ['股票','',''],
   ['狀態','bias','紅框＝健檢通過的做多方法（停在上面看抱多久、每筆賺多少）；灰框的方法＝回測過但扣完幾乎沒賺，或只小贏隨機。綠框＝避雷：處置中，或今天命中反指標情境（「隔天別追」是只抱 1 天會輸大盤，跟抱好幾天的方法不衝突）。灰框「不宜空／不宜多」＝講義的避開條件。排序：命中多的在前、避雷的在後。'],
-  ['昨收','close','前一個交易日的收盤價。'],
-  ['漲跌','chgPct','前一日漲跌幅。'],
-  ['量(張)','vol','前一日成交張數。'],
+  ['收盤','close','資料日的收盤價。'],
+  ['漲跌','chgPct','資料日的漲跌幅。'],
+  ['量(張)','vol','資料日成交張數。'],
   ['週轉率','turn','成交張數 ÷ 流通股數。越高代表換手越兇、越適合短線；上櫃有些股票拿不到股本會顯示「—」。'],
   ['均量比','vr20','今日量 ÷ 前 20 日均量。> 3 是爆量 —— 教材說若同時有大量隔日沖，當天收黑K的機率大增，偏空。'],
   ['月線斜率','slope20','MA20 今天比昨天的變化。> 1% 是超級強勢股（要做空只能短空）；< −1% 是超級弱勢股（要做多只能短多）。這是教材最看重的一條。'],
   ['位階','bbPos','布林通道裡的位置：上軌 10、中軌 0、下軌 −10。講義：「月線往上、股價在上通道跟月線間震盪＝多頭」「月線往下、股價在下通道跟月線間＝空頭」—— 要配合月線方向看，光看位階不算數。<b>進場點兩邊不一樣</b>：講義寫「做多找翹上軌；做空找位階高」，也就是多單順著上軌走，空單要等月線下彎的股票反彈到中軌之上再空，不是追殺已經在下軌的低點。'],
   ['帶寬','bbW','上軌 ÷ 下軌 − 1。< 5% 是極度擠壓（Squeeze），等著看往哪邊張口；> 20% 波動大、適合當沖。'],
-  ['帶寬變化','bbWChg','今天帶寬 − 昨天帶寬。由負轉正＝通道開口打開，就是「開布林」。要配合上通／下通斜率才知道是往上還往下開。'],
-  ['上通斜率','slopeUp','布林上軌今天比昨天的變化。<b>上軌是多方那一側的線</b>：做多看上軌翹不翹（翹＝「主力買，投信買，上軌翹，月線升」四條件之一），做空則是拿它當避開條件 —— 講義做空實務明寫「避開上通斜率超過 3%」，上軌還在往外開就不是空點，強勢股嘎空太恐怖。所以 > 3% 對做多是加分、對做空是紅燈，同一個數字兩邊意義相反。'],
-  ['下通斜率','slopeLo','布林下軌今天比昨天的變化。<b>下軌是空方那一側的線</b>：做空看下軌有沒有往下開，講義給的綠燈門檻是 < −3%，整條通道往下擴代表空頭軌道成形；做多則是拿它當避開條件，下軌還在往外開的股票不要去接刀。門檻跟上軌的 +3% 對稱，但用途是反過來的。<b>回測注意</b>：拿 2025-09～2026-08 的日線回測，「下軌 < −3% 拿來空」後面 20 天平均是虧 2.3%（那些股票反而會反彈），「下軌 −3～0% 拿來空」才是小賺。也就是在波段這個尺度上，這個綠燈門檻是反過來的 —— 講義那條可能是講當沖。本站沒有自作主張改掉講義的算法，只把回測結果標在這裡給你判斷。'],
+  ['帶寬變化','bbWChg','今天帶寬 − 昨天帶寬。由負轉正＝通道開口打開，就是「開布林」。要配合上通／下軌斜率才知道是往上還往下開。'],
+  ['上軌斜率','slopeUp','布林上軌今天比昨天的變化。<b>上軌是多方那一側的線</b>：做多看上軌翹不翹（翹＝「主力買，投信買，上軌翹，月線升」四條件之一），做空則是拿它當避開條件 —— 講義做空實務明寫「避開上軌斜率超過 3%」，上軌還在往外開就不是空點，強勢股嘎空太恐怖。所以 > 3% 對做多是加分、對做空是紅燈，同一個數字兩邊意義相反。'],
+  ['下軌斜率','slopeLo','布林下軌今天比昨天的變化。<b>下軌是空方那一側的線</b>：做空看下軌有沒有往下開，講義給的綠燈門檻是 < −3%，整條通道往下擴代表空頭軌道成形；做多則是拿它當避開條件，下軌還在往外開的股票不要去接刀。門檻跟上軌的 +3% 對稱，但用途是反過來的。<b>回測注意</b>：拿 2025-09～2026-08 的日線回測，「下軌 < −3% 拿來空」後面 20 天平均是虧 2.3%（那些股票反而會反彈），「下軌 −3～0% 拿來空」才是小賺。也就是在波段這個尺度上，這個綠燈門檻是反過來的 —— 講義那條可能是講當沖。本站沒有自作主張改掉講義的算法，只把回測結果標在這裡給你判斷。'],
   ['乖離年線','biasY','收盤 ÷ MA240 − 1。> 30% 教材歸類為高檔出貨股，> 40% 是空方策略3 的門檻，偏空。'],
   ['連漲/跌','runNet','連續上漲（紅）或連續下跌（綠）幾天。連跌 3 天以上是教材「敲開連續跌停」的反彈候選。'],
-  ['投信(張)','inv','投信前一日買賣超張數。紅正綠負。'],
+  ['投信(張)','inv','投信資料日買賣超張數。紅正綠負。'],
   ['投信連買','invD','投信連續買超或賣超幾天。教材說投信要作帳、不能亂跑，是最好追蹤的一支法人 —— 連買 3 天以上偏多，連賣 3 天以上偏空。'],
-  ['外資(張)','fgn','外資（不含外資自營商）前一日買賣超張數。'],
+  ['外資(張)','fgn','外資（不含外資自營商）資料日買賣超張數。'],
   ['大戶%','big','持股 1,000 張以上的人合計佔集保庫存的比率。越高代表籌碼越集中在大戶手上。'],
   ['大戶Δ','bigChg','大戶比率這一週的增減（集保每週五更新）。講義：「大戶增、散戶減 → 股價向上；大戶減、散戶增 → 股價向下」，而且「有主力照顧的股票，大戶持股比率增加、散戶持股比率下降」。'],
-  ['融資維持率','mgnRate','融資戶現在賺還賠。＝現價 ÷（估計平均成本 × 融資成數）× 100。剛融資買進時是 166.7%（講義：融資成數 60%），跌到 130% 券商就開始追繳、再跌就斷頭。這欄的顏色是紅綠燈不是漲跌：綠 >160（沒壓力）／黃 140–160（小賠還撐得住）／橘 130–140（剛從追繳線拉回來，上方套著大量融資）／紅 <130（已在追繳區）。滑鼠移上去會顯示「距警戒」＝ 維持率 − 130，看還剩幾個百分點被追繳，比看維持率本身直覺。綠燈＋股價下跌而融資大減，才是真的在換手，籌碼相對乾淨；反過來紅燈剛拉回來的最好避開。平均成本是用 300 天的融資餘額增減配股價反推的（證交所只公佈張數不公佈金額），是估計值。'],
+  ['融資維持率','mgnRate','融資戶現在賺還賠。＝現價 ÷（估計平均成本 × 融資成數 60%）× 100。剛融資買進時是 166.7%，跌到追繳線（2026-11-24 起 120%，之前 130%）券商就開始追繳、再跌就斷頭。顏色是紅綠燈不是漲跌：綠 >160／黃 130–160／橘 120–130／紅 <120。平均成本是用 300 天的融資餘額增減配股價反推的估計值。當天的融資晚上 9 點半後才公布，在那之前是「—」。'],
   ['散戶Δ','smallChg','散戶（百張以下）持股比率的週增減。講義：「散戶大買、股價高檔→偏空」「散戶大賣、股價低檔→偏多」，一般視為股市反指標。'],
   ['戶數Δ','holdersChg','集保戶數的週增減。講義：「集保戶數減 → 股價漲；集保戶數增 → 股價跌」—— 戶數增加代表股票分散到多數人手上。'],
   ['券資比','sr','融券餘額 ÷ 融資餘額。講義：「> 30% 為高券資比」—— 空單多，未來回補的買盤就強，反而偏多。'],
   ['支撐','sup','收盤 − 0.75×振幅。跌破這裡多單要小心。'],
-  ['交界','mid','(高＋低＋2×收) ÷ 4。開盤在交界之上偏多起跑，之下偏空起跑。'],
+  ['交界','mid','(高＋低＋2×收) ÷ 4。講義用它看盤中強弱；近 329 天檢查，開在交界之上的當天並沒有比較會漲。'],
   ['壓力','res','收盤 ＋ 0.75×振幅。站上這裡空單要小心。'],
-  ['金額(億)','val','前一日成交金額。太小的標的滑價會很傷，通常至少要 1 億以上。'],
+  ['金額(億)','val','資料日成交金額。太小的標的滑價會很傷，通常至少要 1 億以上。'],
   ['','','']
 ];
 
+/* 欄位群組（12-29）：手機、小螢幕不用一直左右捲；股票、狀態、收盤、漲跌、按鈕固定顯示 */
+var CG={vol:'p',turn:'p',vr20:'p',sup:'p',mid:'p',res:'p',val:'p',slope20:'t',bbPos:'t',bbW:'t',bbWChg:'t',slopeUp:'t',slopeLo:'t',biasY:'t',runNet:'t',inv:'c',invD:'c',fgn:'c',fgnD:'c',big:'c',bigChg:'c',mgnRate:'c',smallChg:'c',holdersChg:'c',sr:'c'}, CGS='';
+try{ CGS=localStorage.getItem('twlvCG')||''; }catch(e){}
+function cgCSS(){ var e=document.getElementById('cgcss')||document.head.appendChild(Object.assign(document.createElement('style'),{id:'cgcss'}));
+  e.textContent=CGS?COLS.map(function(c,i){ return CG[c[1]]&&CG[c[1]]!==CGS?'#ftable th:nth-child('+(i+1)+'),#ftable td:nth-child('+(i+1)+')':''; }).filter(Boolean).join(',')+'{display:none} #ftable table{min-width:0}':''; }
+function cgBar(){ return '<div class="cgb"><span class="mu">欄位</span><span class="seg">'+[['','全部'],['p','量價與三線'],['t','均線布林'],['c','籌碼']].map(function(x){ return '<button type="button" data-cg="'+x[0]+'" aria-pressed="'+(CGS===x[0])+'">'+x[1]+'</button>'; }).join('')+'</span></div>'; }
 function theadHTML(){
   var key=document.getElementById('f-sort').value;
   var asc=document.getElementById('f-dir').value==='asc';
@@ -1912,15 +1910,13 @@ function scanWith(f){
   var y1=f.bias1,y2=f.bias2;
   var vr=f.vr,ru=f.runup,rd=f.rundn,st=f.supt;
   var wc=f.wchg,wm=f.wmin,st2=f.supt2,sl=f.slot,ay=f.ampy,bwy=f.bwy;
-  var invd=f.invd,inv=f.inv,invs=f.invs;
-  var fgn=f.fgn,fgnd=f.fgnd;
-  var bigc=f.bigc,big=f.big,sr=f.sr;
+  var CR=[['invD',f.invd,f.invd2],['inv',f.inv,f.inv2],['fgn',f.fgn,f.fgn2],['fgnD',f.fgnd,f.fgnd2],['bigChg',f.bigc,f.bigc2],['smallChg',f.smc,f.smc2],['holdersChg',f.hdc,f.hdc2]];   // 籌碼區間：[欄位, 下限, 上限]
+  var big=f.big,sr=f.sr,sr2=f.sr2,sl2=f.slot2;
   var mg1=f.mgnc1,mg2=f.mgnc2,mr1=f.mr1,mr2=f.mr2;
   var needInd = bwy!==null||ay!==null||s1!==null||s2!==null||b1!==null||b2!==null||w1!==null||w2!==null||
                 y1!==null||y2!==null||vr!==null||ru!==null||rd!==null||st!==null||
-                wc!==null||wm!==null||st2!==null||sl!==null;
-  var needChip = invd!==null||inv!==null||invs!==null||fgn!==null||fgnd!==null||
-                 bigc!==null||big!==null||sr!==null||mg1!==null||mg2!==null||mr1!==null||mr2!==null;
+                wc!==null||wm!==null||st2!==null||sl!==null||sl2!==null;
+  var needChip = CR.some(function(x){ return x[1]!==null||x[2]!==null; })||big!==null||sr!==null||sr2!==null||mg1!==null||mg2!==null||mr1!==null||mr2!==null;
   var out=[], missing=0, missChip=0;
 
   for(var i=0;i<state.rows.length;i++){
@@ -1953,6 +1949,7 @@ function scanWith(f){
       if(st!==null && (!nn(d.slopeUp)||d.slopeUp>st)) continue;
       if(st2!==null && (!nn(d.slopeUp)||d.slopeUp<st2)) continue;
       if(sl!==null && (!nn(d.slopeLo)||d.slopeLo>sl)) continue;
+      if(sl2!==null && (!nn(d.slopeLo)||d.slopeLo<sl2)) continue;
       if(wc!==null && (!nn(d.bbWChg)||d.bbWChg<wc)) continue;
       if(ay!==null && (!nn(d.ampY)||d.ampY<ay)) continue;
       if(bwy!==null && (!nn(d.bbW)||!nn(d.bbWChg)||d.bbW-d.bbWChg>bwy)) continue;
@@ -1960,15 +1957,10 @@ function scanWith(f){
     }
     if(needChip){
       if(!k){ missChip++; continue; }
-      if(invd!==null && k.invD<invd) continue;
-      if(inv!==null && (!nn(k.inv)||k.inv<inv)) continue;
-      // 賣超填正數比較直覺：填 100 就是「投信至少倒了 100 張」
-      if(invs!==null && (!nn(k.inv)||k.inv>-invs)) continue;
-      if(fgn!==null && (!nn(k.fgn)||k.fgn<fgn)) continue;
-      if(fgnd!==null && k.fgnD<fgnd) continue;
-      if(bigc!==null && (!nn(k.bigChg)||k.bigChg<bigc)) continue;
+      if(CR.some(function(x){ var v=k[x[0]]; return x[1]!==null&&(!nn(v)||v<x[1])||x[2]!==null&&(!nn(v)||v>x[2]); })) continue;
       if(big!==null && (!nn(k.big)||k.big<big)) continue;
       if(sr!==null && (!nn(k.sr)||k.sr<sr)) continue;
+      if(sr2!==null && nn(k.sr) && k.sr>sr2) continue;          // 沒有融券的（空白）不算超過上限
       if(mg1!==null && (!nn(k.mgnChg)||k.mgnChg<mg1)) continue;
       if(mg2!==null && (!nn(k.mgnChg)||k.mgnChg>mg2)) continue;
       if(mr1!==null && (!nn(k.mgnRate)||k.mgnRate<mr1)) continue;
@@ -2012,6 +2004,7 @@ function cell(v,fmt,cls){
   return '<td'+(cls?' class="'+cls+'"':'')+'>'+fmt(v)+'</td>';
 }
 function showMore(){
+  if(!Object.keys(state.ind).length&&!state.done){ document.getElementById('ftable').innerHTML='<div class="notfound" style="margin-top:18px">指標與籌碼讀取中…</div>'; document.getElementById('fmore').style.display='none'; return; }
   if(!scanRes.length){
     document.getElementById('ftable').innerHTML='<div class="notfound" style="margin-top:18px">沒有股票符合這組條件，把門檻放寬一點試試。</div>';
     document.getElementById('fmore').style.display='none';
@@ -2019,7 +2012,7 @@ function showMore(){
   }
   var wrap=document.getElementById('ftable');
   if(!shown){
-    wrap.innerHTML='<div class="tablewrap"><table><thead><tr>'+theadHTML()+
+    cgCSS(); wrap.innerHTML=cgBar()+'<div class="tablewrap"><table><thead><tr>'+theadHTML()+
       '</tr></thead><tbody></tbody></table></div>';
   }
   var add=scanRes.slice(shown,shown+10), tb=wrap.querySelector('tbody'), html='';
@@ -2080,7 +2073,7 @@ function showMore(){
       '<td><span class="m">'+n2(o.mid)+'</span></td>'+
       '<td><span class="r">'+n2(o.res)+'</span></td>'+
       cell(o.valE,n1)+
-      '<td><button class="btn xs" data-trend="'+esc(r.code)+'">走勢</button></td></tr>';
+      '<td class="acts"><button class="btn xs" data-trend="'+esc(r.code)+'">走勢</button> <a class="btn xs" href="chips.html#'+esc(r.code)+'">籌碼</a></td></tr>';
   }
   tb.insertAdjacentHTML('beforeend',html);
   shown+=add.length;
@@ -2092,8 +2085,16 @@ function showMore(){
 /* ==================== 走勢 ==================== */
 var TH=15, SRC='hl', WIN=240, curCode='', barCache={};
 
+var ADJ=null;
+function adjOf(){ return ADJ=ADJ||fetch('data/adj.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():{f:{}}; }).catch(function(){ ADJ=null; return {f:{}}; }); }
+// 還原權息：歷史價格換算成今天的基準，除權息的跳空才不會被當成波段轉折（今天的價格不變）
+function adjBars(bars,F){ if(!F||!F.length) return bars; var q=0,m=1,cum=bars.map(function(b){ while(q<F.length&&F[q][0]<=b.d){ m*=F[q][1]; q++; } return m; }), z=cum[cum.length-1];
+  return bars.map(function(b,i){ var k=cum[i]/z; return {d:b.d,o:b.o*k,h:b.h*k,l:b.l*k,c:b.c*k,v:b.v}; }); }
 function fetchBars(code){
   if(barCache[code]) return Promise.resolve(barCache[code]);
+  return Promise.all([adjOf(),fetchRaw(code)]).then(function(v){ return barCache[code]=adjBars(v[1],v[0].f&&v[0].f[code]); });
+}
+function fetchRaw(code){
   return fetch('data/stock/'+encodeURIComponent(code)+'.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error('這檔沒有歷史檔（HTTP '+r.status+'）'); return r.text(); })
     .then(function(t){
@@ -2110,7 +2111,6 @@ function fetchBars(code){
       }
       bars.sort(function(a,b){ return a.d<b.d?-1:(a.d>b.d?1:0); });
       if(!bars.length) throw new Error('歷史檔是空的。');
-      barCache[code]=bars;
       return bars;
     });
 }
@@ -2119,7 +2119,7 @@ function svgChart(bars,leg,fib,view){
   // 手機用比較窄的 viewBox，字在縮放後才不會變成螞蟻
   var narrow = (window.innerWidth||1000) < 700;
   var W=narrow?560:1000, H=narrow?400:340;
-  var PL=narrow?22:30, PR=narrow?102:98, PT=16, PB=28;
+  var PL=narrow?42:50, PR=narrow?102:98, PT=16, PB=28;
   var FS=12;
   var s=view.from, e=bars.length-1, n=e-s+1;
   if(n<2) return '<div class="notfound">資料太少，畫不出圖。</div>';
@@ -2132,16 +2132,22 @@ function svgChart(bars,leg,fib,view){
 
   var g='';
   // 斐波水平線
+  var lyPrev=-99;
   for(i=0;i<fib.length;i++){
     var y=Y(fib[i].price);
     if(y<PT-2||y>H-PB+2) continue;
+    var ly=Math.max(y+FS*0.35,lyPrev+FS+1); lyPrev=ly;
     var maj=(fib[i].r===0||fib[i].r===1||fib[i].r===0.5);
     g+='<line x1="'+PL+'" y1="'+y.toFixed(1)+'" x2="'+(W-PR)+'" y2="'+y.toFixed(1)+
        '" stroke="var(--line)" stroke-width="'+(maj?1.4:1)+'" '+(maj?'':'stroke-dasharray="4 4"')+' opacity="0.9"/>'+
-       '<text x="'+(W-PR+6)+'" y="'+(y+FS*0.35).toFixed(1)+'" font-size="'+FS+'" fill="var(--muted)" '+
+       '<text x="'+(W-PR+6)+'" y="'+ly.toFixed(1)+'" font-size="'+FS+'" fill="var(--muted)" '+
        'font-family="IBM Plex Mono,monospace">'+(fib[i].r*100).toFixed(1).replace('.0','')+'% '+
        '<tspan fill="var(--text)">'+fib[i].price.toFixed(2)+'</tspan></text>';
   }
+  // 左側價格刻度
+  var stp=Math.pow(10,Math.floor(Math.log((hi-lo)/4)/Math.LN10)), q=(hi-lo)/4/stp; stp*=q>5?10:q>2?5:q>1?2:1;
+  for(var yv=Math.ceil(lo/stp)*stp; yv<hi; yv+=stp){ var yy=Y(yv); if(yy<PT+4||yy>H-PB-2) continue;
+    g+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+yy.toFixed(1)+'" y2="'+yy.toFixed(1)+'" stroke="var(--line2)" stroke-width="1"/><text x="'+(PL-5)+'" y="'+(yy+4).toFixed(1)+'" text-anchor="end" font-size="'+(FS-1)+'" fill="var(--muted)" font-family="IBM Plex Mono,monospace">'+(stp<1?yv.toFixed(stp<.1?2:1):Math.round(yv))+'</text>'; }
   // 收盤折線
   var dstr='';
   for(i=s;i<=e;i++) dstr+=(i===s?'M':'L')+X(i).toFixed(1)+' '+Y(bars[i].c).toFixed(1);
@@ -2178,7 +2184,7 @@ function svgChart(bars,leg,fib,view){
     'data-s="'+s+'" data-e="'+e+'" data-pl="'+PL+'" data-pr="'+PR+'" data-w="'+W+'">'+g+'</svg>'+
     '<div class="tip" id="t-tip"></div></div>'+
     '<div class="legend">'+
-      '<span><i style="border-color:var(--accent)"></i>收盤價</span>'+
+      '<span><i style="border-color:var(--accent)"></i>收盤價</span>'+(SRC==='hl'?'<span>圓點是盤中最高、最低，所以會離開收盤線</span>':'')+
       '<span><i style="border-color:var(--line)"></i>斐波那契回撤</span>'+
       '<span><i style="border-color:var(--sup)"></i>波段低 A</span>'+
       '<span><i style="border-color:var(--res)"></i>波段高 B</span>'+
@@ -2187,59 +2193,44 @@ function svgChart(bars,leg,fib,view){
 }
 
 function projHTML(bars,piv,leg,px){
-  var out='';
+  var out='', T=[];                                          // T＝所有目標價，最後找重疊的區間
   // 1 斐波那契擴張
   var ex=fibExtension(leg), items='';
-  for(var i=0;i<ex.levels.length;i++){
-    var L=ex.levels[i];
-    if(L.price<=px) continue;
-    items+='<li><span>'+L.r+' 倍</span><b>'+L.price.toFixed(2)+'</b></li>';
-  }
-  out+='<div class="projcard"><h4>1. 費波納契擴張</h4>'+
-    '<p class="why">從'+(leg.C?'回檔低 '+leg.C.v.toFixed(2):'波段高 '+leg.B.v.toFixed(2))+
-    ' 起算，加上波段幅度 '+ex.span.toFixed(2)+' 的倍數。</p>'+
+  ex.levels.forEach(function(L){ if(L.price<=px) return; T.push([L.price,'斐波那契 '+L.r]); items+='<li><span>'+L.r+' 倍</span><b>'+L.price.toFixed(2)+'</b></li>'; });
+  out+='<div class="projcard"><h4>1. 斐波那契擴張</h4><p class="why">'+
+    (leg.C?'從回檔低 '+leg.C.v.toFixed(2)+' 起算':'還沒回檔，從波段低 '+leg.A.v.toFixed(2)+' 起算')+'，加上波段幅度 '+ex.span.toFixed(2)+' 的倍數。</p>'+
     (items?('<ul>'+items+'</ul>'):'<p class="none">目前價位已高過所有擴張目標。</p>')+'</div>';
-
-  // 2 型態量測
-  var mm=measuredMove(bars,20,SRC==='hl');
-  out+='<div class="projcard"><h4>2. 型態量測法</h4>';
-  if(!mm){ out+='<p class="none">歷史不足 21 天。</p>'; }
-  else{
-    out+='<p class="why">近 20 日箱型 '+mm.boxLo.toFixed(2)+'～'+mm.boxHi.toFixed(2)+
-      '，高度 '+mm.height.toFixed(2)+'。突破箱頂後量等幅。</p>'+
-      '<ul><li><span>'+(mm.broken?'已突破，目標':'尚未突破，突破後目標')+'</span><b>'+
-      mm.target.toFixed(2)+'</b></li>'+
-      '<li><span>箱頂（要先站上）</span><b>'+mm.boxHi.toFixed(2)+'</b></li></ul>';
-  }
+  // 2 型態量測：20 日高低差 > 20% 就不是盤整的箱子
+  var mm=measuredMove(bars,20,SRC==='hl'), wd=mm?mm.height/mm.boxLo*100:0;
+  out+='<div class="projcard"><h4>2. 箱型量測</h4>';
+  if(!mm) out+='<p class="none">歷史不足 21 天。</p>';
+  else if(wd>20) out+='<p class="none">不適用：前 20 天（不含今天）高低差 '+n1(wd)+'%（'+mm.boxLo.toFixed(2)+'～'+mm.boxHi.toFixed(2)+'），是急漲急跌，不是盤整的箱子。高低差 20% 以內才量。</p>';
+  else { T.push([mm.target,'箱型']);
+    out+='<p class="why">前 20 天（不含今天）的箱子 '+mm.boxLo.toFixed(2)+'～'+mm.boxHi.toFixed(2)+'，高度 '+mm.height.toFixed(2)+'。突破箱頂後往上量一樣的高度。</p>'+
+      '<ul><li><span>'+(mm.broken?'已突破，目標':'還沒突破，突破後目標')+'</span><b>'+mm.target.toFixed(2)+'</b></li><li><span>箱頂（要先站上）</span><b>'+mm.boxHi.toFixed(2)+'</b></li></ul>'; }
   out+='</div>';
-
-  // 3 上升通道
-  var ch=channel(bars,leg.A.i,20,SRC==='hl');
+  // 3 通道
+  var ch=channel(bars,leg.A.i,20,SRC==='hl'), N=ch?bars.length-leg.A.i:0;
   out+='<div class="projcard"><h4>3. 上升通道線</h4>';
-  if(!ch){ out+='<p class="none">波段太短，畫不出通道。</p>'; }
-  else if(!ch.rising){
-    out+='<p class="why">這一段的迴歸斜率是負的（每天 '+ch.slope.toFixed(3)+
-      ' 元），不是上升通道，不適合往上推估。</p>'+
-      '<ul><li><span>通道上緣（今日）</span><b>'+ch.upNow.toFixed(2)+'</b></li></ul>';
-  } else {
-    out+='<p class="why">從波段低起算做迴歸，每天約 +'+ch.slope.toFixed(3)+
-      ' 元。上緣＝迴歸線加上這段期間的最大正偏離。</p>'+
-      '<ul><li><span>通道上緣（今日）</span><b>'+ch.upNow.toFixed(2)+'</b></li>'+
-      '<li><span>通道上緣（20 個交易日後）</span><b>'+ch.upAhead.toFixed(2)+'</b></li>'+
-      '<li><span>通道中線（今日）</span><b>'+ch.midNow.toFixed(2)+'</b></li></ul>';
-  }
+  if(!ch) out+='<p class="none">波段太短，畫不出通道。</p>';
+  else if(!ch.rising) out+='<p class="none">不適用：這一段的趨勢線往下（每天 '+ch.slope.toFixed(3)+' 元），不是上升通道。</p>';
+  else { var lim=N<20; T.push([ch.upNow,'通道上緣']); if(!lim&&ch.upAhead>px) T.push([ch.upAhead,'通道 20 天後']);
+    out+='<p class="why">從波段低起算 '+N+' 天做直線迴歸，每天約 +'+ch.slope.toFixed(3)+' 元，貼合度（R²）'+ch.r2.toFixed(2)+'。</p>'+
+      '<ul><li><span>通道上緣（今天）</span><b>'+ch.upNow.toFixed(2)+'</b></li>'+(lim?'':'<li><span>通道上緣（20 個交易日後）</span><b>'+ch.upAhead.toFixed(2)+'</b></li>')+
+      '<li><span>通道中線（今天）</span><b>'+ch.midNow.toFixed(2)+'</b></li></ul>'+(lim?'<p class="none">只有 '+N+' 天，不到 20 天的急漲往外延伸會嚴重失真，所以不推估之後的價位。</p>':''); }
   out+='</div>';
-
   // 4 前波高點／整數關卡
   var pr=priorHighsAndRounds(bars,piv,px,3), li='';
-  for(var j=0;j<pr.highs.length;j++)
-    li+='<li><span>前波高點</span><b>'+pr.highs[j].toFixed(2)+'</b></li>';
-  for(var k=0;k<pr.rounds.length;k++)
-    li+='<li><span>整數關卡</span><b>'+pr.rounds[k].toFixed(2)+'</b></li>';
-  out+='<div class="projcard"><h4>4. 前波高點／整數關卡</h4>'+
-    '<p class="why">現價之上還沒被消化掉的壓力。整數關卡以 '+pr.step+' 元為一級。</p>'+
+  pr.highs.forEach(function(h){ T.push([h,h===pr.year?'近一年最高':'前波高點']); li+='<li><span>'+(h===pr.year?'近一年最高':'前波高點')+'</span><b>'+h.toFixed(2)+'</b></li>'; });
+  pr.rounds.forEach(function(h){ T.push([h,'整數關卡']); li+='<li><span>整數關卡</span><b>'+h.toFixed(2)+'</b></li>'; });
+  out+='<div class="projcard"><h4>4. 前波高點／整數關卡</h4><p class="why">現價之上可能的套牢區。整數關卡以 '+pr.step+' 元為一級。</p>'+
     (li?('<ul>'+li+'</ul>'):'<p class="none">上方沒有前波高點。</p>')+'</div>';
-  return out;
+  // 重疊區：2% 以內湊到兩種以上不同方法
+  T=T.filter(function(t){ return t[0]>px; }).sort(function(a,b){ return a[0]-b[0]; }); var Z=[], used=0;
+  for(var i=0;i<T.length;i++){ if(i<used) continue; var g=T.filter(function(t){ return t[0]>=T[i][0]&&t[0]<=T[i][0]*1.02; }), kinds={}; g.forEach(function(t){ kinds[t[1].slice(0,2)]=1; });
+    if(Object.keys(kinds).length>=2){ Z.push(g); used=i+g.length; } }
+  var top=Z.slice(0,3).map(function(g){ return '<li><b>'+n2(g[0][0])+(g.length>1&&g[g.length-1][0]!==g[0][0]?'～'+n2(g[g.length-1][0]):'')+'</b>（'+pc1((g[0][0]/px-1)*100)+'）：'+g.map(function(t){ return t[1]; }).filter(function(x,k,a){ return a.indexOf(x)===k; }).join('、')+'</li>'; }).join('');
+  return {cards:out,zone:'<div class="ovl"><b>幾種方法重疊的價位</b>'+(top?'<ul>'+top+'</ul>':'<p>沒有兩種以上方法落在 2% 以內，這些目標參考性低。</p>')+'</div>'};
 }
 
 function indCard(k,v,note,cls){
@@ -2263,10 +2254,10 @@ function indPanel(o){
   h+=indCard('前10日最小帶寬', nn(o.bbWMin10)?n1(o.bbWMin10)+'%':null,
         (nn(o.bbWMin10)&&o.bbWMin10<=10)?'張口前有先擠壓':'—',
         (nn(o.bbWMin10)&&o.bbWMin10<=10)?'flag':'');
-  h+=indCard('上通斜率', nn(o.slopeUp)?pc1(o.slopeUp):null,
+  h+=indCard('上軌斜率', nn(o.slopeUp)?pc1(o.slopeUp):null,
         o.slopeUp>3?'多方的線｜> 3% 做空要避開':(o.slopeUp>0?'多方的線｜上軌翹':'多方的線'),
         o.slopeUp>3?'flag':'');
-  h+=indCard('下通斜率', nn(o.slopeLo)?pc1(o.slopeLo):null,
+  h+=indCard('下軌斜率', nn(o.slopeLo)?pc1(o.slopeLo):null,
         o.slopeLo<-3?'空方的線｜< −3% 做空綠燈':'空方的線',
         o.slopeLo<-3?'flag':'');
   h+=indCard('乖離年線', nn(o.biasY)?pc1(o.biasY):null,
@@ -2315,6 +2306,12 @@ function renderTrend(code,bars){
   var rp=retracePos(leg.A,leg.B,px);
   var chart=svgChart(bars,leg,fib,{from:from});
 
+  var drop=bigDrop(bars,useHL,px), dh='';
+  if(drop){ dh='<h3>前一段大跌的反彈壓力（'+shortDate(drop.hd)+' 高 '+n2(drop.H)+' → '+shortDate(drop.ld)+' 低 '+n2(drop.L)+'）</h3><p class="sub" style="margin-bottom:10px">現在 '+n2(px)+' 是大跌後的反彈，已彈回跌幅的 '+n1((px-drop.L)/(drop.H-drop.L)*100)+'%。做多看反彈到哪裡會遇到賣壓，做空看哪裡可能彈不上去。</p>'+
+    '<div class="fibwrap"><table class="fib"><thead><tr><th>反彈</th><th>價位</th><th>相對現價</th><th>距離</th></tr></thead><tbody>'+drop.levels.map(function(x){ return '<tr'+(Math.abs(x.price-px)<=px*.015?' class="hit"':'')+'><td>'+(x.r*100).toFixed(1).replace('.0','')+'%</td><td>'+x.price.toFixed(2)+'</td><td>'+(x.price>px?'壓力':'已站上')+'</td><td>'+pc1((x.price/px-1)*100)+'</td></tr>'; }).join('')+'</tbody></table></div>'; }
+  var span=leg.B.v-leg.A.v, lows=[1.272,1.618].map(function(x){ return [x,leg.B.v-span*x]; }).filter(function(x){ return x[1]>0; });
+  var nearR=[['季線',o.ma60],['布林上軌',o.bbUp],['年線',o.ma240]].filter(function(x){ return nn(x[1])&&x[1]>=px&&x[1]/px-1<=.02; });
+  var pj=projHTML(bars,piv,leg,px);
   var stats='<div class="statrow">'+
     '<div class="stat"><div class="k">現價</div><div class="v">'+n2(px)+'</div></div>'+
     '<div class="stat"><div class="k">波段高 B</div><div class="v" style="color:var(--res)">'+n2(leg.B.v)+'</div></div>'+
@@ -2336,10 +2333,12 @@ function renderTrend(code,bars){
     '<h3>斐波那契回撤（A '+n2(leg.A.v)+' → B '+n2(leg.B.v)+'）</h3>'+
     '<div class="fibwrap"><table class="fib"><thead><tr><th>回撤</th><th>價位</th><th>相對現價</th><th>距離</th></tr></thead>'+
     '<tbody>'+fibrows+'</tbody></table></div>'+
-    '<h3>未來高點推估（四種方法）</h3>'+
-    '<p class="sub" style="margin-bottom:10px">回撤只能估支撐，估不了創新高後的高點。這四種是常見的推估法，'+
-    '它們算出來的數字不會一致 —— 重疊的區間才是比較有意義的目標。</p>'+
-    '<div class="proj">'+projHTML(bars,piv,leg,px)+'</div>'+
+    (lows.length?'<p class="sub" style="margin:8px 0 0">跌破波段低 '+n2(leg.A.v)+' 的話，下一段可能的低點：'+lows.map(function(x){ return x[0]+' 倍 '+n2(x[1])+'（'+pc1((x[1]/px-1)*100)+'）'; }).join('、')+'。</p>':'')+
+    dh+
+    '<h3>往上的目標（四種方法）</h3>'+
+    '<p class="sub" style="margin-bottom:10px">都是常見的畫線算法，沒有回測過，只當參考價，不是預測。價格已還原權息。</p>'+
+    (nearR.length?'<p class="warnl">眼前就有壓力：'+nearR.map(function(x){ return x[0]+' '+n2(x[1])+'（'+pc1((x[1]/px-1)*100)+'）'; }).join('、')+'</p>':'')+
+    pj.zone+'<div class="proj">'+pj.cards+'</div>'+
     '<h3>技術指標</h3>'+indPanel(o)+
     '</div>';
 
@@ -2389,7 +2388,7 @@ function openTrend(code){
       '<div class="notfound">符合「<b>'+esc(code)+'</b>」的有 '+hits.length+' 檔，請直接輸入代號。</div>';
     show('t'); return;
   }
-  curCode=code;
+  curCode=code; setHash(code);
   document.getElementById('t-code').value=code;
   show('t');
   document.getElementById('t-out').innerHTML='<div class="notfound">讀取 '+esc(code)+' 的歷史資料…</div>';
@@ -2439,7 +2438,7 @@ function mrHeadHTML(){
   if(state.empty||!Object.keys(state.chip).length) return '';
   var o=overallMR(); if(!o.all) return '';
   return '<span title="'+esc('全市場融資戶整體的維持率（總現值 ÷ 總融資金額）。\n'+
-    '低於 166.7% 代表平均已經在虧，越靠近 130% 追繳線越危險。\n詳細拆解看「資料」分頁。')+
+    '低於 166.7% 代表平均已經在虧，越靠近 '+MR_CALL+'% 追繳線越危險。\n詳細拆解看「資料」分頁。')+
     '">整體維持率 <b class="lv '+mrLv(o.all.rate)+'">'+n1(o.all.rate)+'%</b></span>';
 }
 /* 整體融資維持率：全市場的融資戶現在整體賺還賠。單一檔會失真，全市場加總很穩。 */
@@ -2458,8 +2457,8 @@ function renderOverall(){
   box.innerHTML='<span class="ttl">整體融資維持率（資料日 '+
     (state.chipMeta&&state.chipMeta.date?prettyDate(state.chipMeta.date):'—')+'）</span>'+
     one('全市場',o.all)+one('上市',o['1'])+one('上櫃',o['2'])+
-    '<span class="why">把每檔的融資餘額 × 現價當成總現值，除以融資餘額 × 估計平均成本 × 融資成數（上市 60%、上櫃 50%）算出來的總融資金額。'+
-    '低於 166.7% 表示全市場的融資戶平均已經在虧，越靠近 130% 追繳線，指數一跌就越容易出現連環斷頭。'+
+    '<span class="why">把每檔的融資餘額 × 現價當成總現值，除以融資餘額 × 估計平均成本 × 融資成數 60% 算出來的總融資金額。'+
+    '低於 166.7% 表示全市場的融資戶平均已經在虧，越靠近 '+MR_CALL+'% 追繳線，指數一跌就越容易出現連環斷頭。'+
     '單一檔的估計成本會失真，但全市場加總起來夠穩，可以當市場情緒的溫度計。</span>';
 }
 function say(txt,ok){
@@ -2477,7 +2476,9 @@ function show(w){
 document.getElementById('tab-q').onclick=function(){show('q');};
 document.getElementById('tab-f').onclick=function(){show('f');};
 document.getElementById('tab-e').onclick=function(){show('e');};
-document.getElementById('tab-t').onclick=function(){show('t');};
+document.getElementById('tab-t').onclick=function(){ show('t'); if(!curCode||curCode!==firstCode()){ var c=firstCode(); if(c) openTrend(c); } };
+// 走勢分頁自動帶入：查詢的第一檔
+function firstCode(){ var t=(document.getElementById('q').value.split(/[\s,，、;；]+/).filter(Boolean)[0])||'', H=t?findAll(t):[]; return H.length===1?H[0].code:(hashCode()||curCode||''); }
 document.getElementById('tab-d').onclick=function(){show('d');};
 document.getElementById('go').onclick=runQuery;
 document.getElementById('q').addEventListener('keydown',function(e){
@@ -2486,6 +2487,8 @@ document.getElementById('q').addEventListener('keydown',function(e){
 document.body.addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('button[data-trend]');
   if(t){ openTrend(t.getAttribute('data-trend')); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  var cg=e.target.closest&&e.target.closest('button[data-cg]');
+  if(cg){ CGS=cg.getAttribute('data-cg'); try{ localStorage.setItem('twlvCG',CGS); }catch(x){} cgCSS(); Array.prototype.forEach.call(document.querySelectorAll('[data-cg]'),function(b){ b.setAttribute('aria-pressed',b===cg); }); return; }
   var th=e.target.closest&&e.target.closest('th[data-k]');
   if(th){ sortBy(th.getAttribute('data-k')); return; }
   var b=e.target.closest&&e.target.closest('button[data-code]');
@@ -2510,6 +2513,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.preset'),function(b){
   b.onclick=function(){ applyPreset(b.getAttribute('data-preset')); };
 });
 document.getElementById('scan').onclick=runScan;
+document.getElementById('clrf').onclick=function(){ applyPreset('reset'); };
 document.getElementById('more10').onclick=showMore;
 document.getElementById('toq').onclick=function(){
   document.getElementById('q').value=scanRes.slice(0,shown).map(function(x){return x.r.code;}).join(' ');
@@ -2547,13 +2551,16 @@ document.getElementById('clear').onclick=function(){
   loadServer(true);
 };
 
+function hashCode(){ var h=decodeURIComponent((location.hash||'').slice(1)); return /^[0-9A-Z]{4,6}$/.test(h)?h:''; }
+function setHash(c){ if(c&&location.hash!=='#'+c) history.replaceState(null,'','#'+c); }
 try{ var lq=localStorage.getItem('twlv1q'); if(lq) document.getElementById('q').value=lq; }catch(e){}
+(function(){ var h=hashCode(), q=document.getElementById('q'); if(h&&q.value.split(/[\s,，、;；]+/).indexOf(h)<0) q.value=h; })();
+window.addEventListener('hashchange',function(){ var h=hashCode(); if(h){ document.getElementById('q').value=h; show('q'); runQuery(); } });
 loadLocal();
 renderAll();
 applyPreset('reset');
 loadServer(false);
 })();
 </script>
-<script src="site.js"></script>
 </body>
 </html>

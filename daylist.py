@@ -26,6 +26,7 @@
     rev   強勢＋營收創 12 個月新高（data/watch.json）
 提醒（warn）：lim 今天漲停（漲 ≥ 9.5%）、open 剛帶量開布林（＝backtest.py b1，隔天追會輸）、hot 高週轉高振幅（隔天追會輸）、sq 券資比 ≥ 20%（嘎空）、
   up3 上軌斜率 > 3%、exd 下一個交易日除權息、attn 近 10 天被列注意
+價格、均線 2026-12-29 起都用還原權息價（今天的價格不變）。
 門檻都照講義或既有回測定義，沒有用新資料挑過；整份名單沒有回測，標未驗證。
 """
 import datetime as dt
@@ -83,12 +84,13 @@ def main():
     nxt = next_day(day)
     ago = (dt.date.fromisoformat(iso) - dt.timedelta(days=14)).isoformat()
     st, wl = mon["strat"], {x["code"] for x in watch["list"]}
-    days20 = [r[0] for r in M.load_rows(os.path.join(D, "stock", "2330.txt"))[-20:]]      # 分點算 N 日占量用；停牌過的股票給 null
+    days20 = [r[0] for r in M.load_rows(os.path.join(D, "stock", "2330.txt"))[-20:]]      # 分點算 N 日占量用；沒交易的那天給 null
     out, cnt, cut = [], {}, dict(disp=0, lock=0, up3=0)
+    fac = M.factors_today(day)
     for code, d in daily.items():
         if len(code) != 4 or code.startswith("00") or code not in mon["rows"]:
             continue
-        R = M.load_rows(os.path.join(D, "stock", code + ".txt"))
+        R = M.adj_rows(M.load_rows(os.path.join(D, "stock", code + ".txt")), fac.get(code))       # 還原權息（12-29）
         if len(R) < 61 or R[-1][0] != day:
             continue
         o, h, l, c, v = R[-1][1:6]
@@ -174,7 +176,7 @@ def main():
             pos=pos, s20=s20, su=su, bw=bw, by=by, vr=vr, S=S, L=L, W=W,
             # 籌碼（張；d＝連幾天，正買負賣）
             f=rnd(fgn, 0), fd=num(k.get("fgnD")), t=rnd(inv, 0), td=invd, ds=rnd(num(r.get("dlrSelf")), 0), dh=rnd(num(r.get("dlrHedge")), 0),
-            vs=[int(r[5]) for r in R[-20:]] if [r[0] for r in R[-20:]] == days20 else None,
+            vs=(lambda q: [int(q[z]) if z in q else None for z in days20])({r[0]: r[5] for r in R[-25:]}),      # 停牌那天給 null（12-29 前整檔給 null，5 日主力會誤標缺）
             m=num(k.get("mgn")), mc=num(k.get("mgnChg")), sr=sr, big=num(k.get("big")), bc=num(k.get("bigChg")), sc=num(k.get("smallChg"))))
     out.sort(key=lambda x: -x["b"])
     td = sorted(glob.glob(os.path.join(D, "tdcc", "*.txt")))

@@ -170,6 +170,26 @@ def cum_factor(D, C, evs):
     return cum, used
 
 
+def adj_rows(R, evs):
+    """還原權息後的日線（以最新一天的價格為準，今天的價格不變）。明日名單、技術指標共用（12-29）。"""
+    if not evs or not R:
+        return R
+    cum, used = cum_factor([r[0] for r in R], [r[4] for r in R], evs)
+    if not used:
+        return R
+    z = cum[-1]
+    return [(r[0], r[1] * k / z, r[2] * k / z, r[3] * k / z, r[4] * k / z, r[5]) for r, k in zip(R, cum)]
+
+
+def factors_today(day8):
+    """還原因子；檔案讀不到就回空的（當作不還原）。"""
+    try:
+        return load_factors("%s-%s-%s" % (day8[:4], day8[4:6], day8[6:]))[0]
+    except (OSError, ValueError) as e:
+        print("::warning title=還原權息::讀不到因子，先用原始價：%s" % e)
+        return {}
+
+
 def wave(H, C, ma, N):
     """N 日新高起算的跌破月線次數；回傳 (次數, 高點索引)。"""
     k, hi, e = 0, None, 1e-5                                       # e：剛好等於月線不算跌破，也避免小數誤差（網頁同一個值）
@@ -411,7 +431,7 @@ def main():
         r1 = lambda x: None if x is None else round(x, 2)
         if fresh:
             rows[code] = [names.get(code, ""), C[t], r1(chg), r1(s20), r1(sU), r1(sL), r1(pos), r1(bw), r1(biasY),
-                          r1(vr), seas, flags, yld, ind, chk, wv, warn, dv]
+                          r1(vr), seas, flags, yld, ind, chk, wv, warn, dv, [int(sum(V[-5:])), int(sum(V[-10:])), int(sum(V[-20:]))]]
             if ind and not code.startswith("00"):
                 grp.setdefault(ind, []).append((chg, pct(C[t], C[t - 20]), C[t] > ma20[t], seas, flags, chk))
 
@@ -422,13 +442,14 @@ def main():
                 base = RC[k0] if k0 is not None else None
                 cum = pct(RC[t], base) if base else None
                 held = RC[k0 + 1:] if k0 is not None else []
+                mdd = round((min(held) / base - 1) * 100, 1) if base and held else None         # 處置期間收盤最低比基準價（12-29）
                 nobow = bool(base and len(held) >= 2 and min(held) > base * 0.95)
                 s60d = (dt.date.fromisoformat(s) - dt.timedelta(days=60)).isoformat()
                 nth = sum(1 for x in band.get(code, []) if s60d <= x[0] <= s)
                 left = trading_days_after(today, e, closed)
                 disp.append(dict(code=code, name=names.get(code, ""), start=s, end=e, mm=mm, left=left,
                                  close=C[t], cum=r1(cum), pos=r1(pos), s20=r1(s20), ind=ind,
-                                 last="" if fresh else iso(D[-1]), nobow=nobow, nth=nth,
+                                 last="" if fresh else iso(D[-1]), nobow=nobow, nth=nth, mdd=mdd, chg=r1(chg), vr=r1(vr),
                                  comeback=bool(s20 is not None and s20 > 0 and pos is not None and pos <= 5),
                                  comeback3=bool(s20 is not None and s20 > 0 and pos is not None and pos <= 3)))
 

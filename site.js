@@ -1,10 +1,14 @@
 /* twlevels 全站頂列（2026-12-21 改版）。頁籤只改這裡。
    用法：<nav class="sitenav" data-page="chips"></nav> ＋ <script src="site.js"></script>
-   籌碼看板、乖離點位、四季互相切換時，網址後面的 #代號 會跟著帶過去。 */
+   三線點位、籌碼看板、乖離點位、四季互相切換時，網址後面的 #代號 會跟著帶過去。 */
+/* 會隨主管機關公告改變的制度，全站只寫這裡（2026-12-29）。改回時只要改數字。
+   call＝融資追繳線：2026-11-24 起 130% → 120%（證交所公告，金管會說會視市場狀況調回）
+   banDown＝平盤以下不得融券、借券放空：2026-11-23 起；ban＝最後一次查到仍有效的日期 */
+window.TWRULE={call:120,callFrom:'2026-11-24',banDown:true,banFrom:'2026-11-23',ban:'2026-12-14'};
 (function(){
   var PAGES=[['./','三線點位','index'],['chips.html','籌碼看板','chips'],['bias.html','乖離點位','bias'],
              ['seasons.html','四季','seasons'],['bt.html','回測','bt'],['watch.html','明日名單','watch'],['import.html','資料匯入','import']];
-  var CARRY={chips:1,bias:1,seasons:1};
+  var CARRY={index:1,chips:1,bias:1,seasons:1};
   function code(){ var h=(location.hash||'').replace('#',''); return /^[0-9A-Z]{4,6}$/.test(h)?h:''; }
   function render(nav){
     var cur=nav.getAttribute('data-page')||'', c=code();

@@ -286,8 +286,8 @@ table.rt th:first-child,table.rt td:first-child{text-align:left}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="branchsync.js?v=20261227d"></script>
-<script src="pickrule.js?v=20261229"></script>
+<script src="branchsync.js?v=20261229"></script>
+<script src="pickrule.js?v=20261229b"></script>
 <script src="holders.js?v=20261227"></script>
 <script>
 (function(){
@@ -1107,12 +1107,13 @@ function renderCheck(){
   var w=windowStats(S.code,String(PK.date).replace(/-/g,''),5), mp=w?w.conc:null, R=PickRule, V=R.votes(x,mp), L=R.tier(x,'L',mp), T=R.tier(x,'S',mp), up=[],dn=[],rk=[], pc=function(a,b){ return ((a/b-1)*100).toFixed(1).replace(/^(?=\d)/,'+')+'%'; };
   var sea=x.sea.map(function(k){ return R.SEA[k]; }).concat(x.fl.filter(function(k){ return /fallwarn|fw60|exit3|bear/.test(k); }).map(function(k){ return R.FLG[k]; })).filter(function(t,i,a){ return a.indexOf(t)===i; }).join('、');
   if(V.v[0]) (V.v[0]>0?up:dn).push('四季：'+sea);
-  ['外資 5 日','投信 5 日','大戶 4 週','主力 5 日'].forEach(function(n,i){ var a=V.m[i]; if(a) (a>0?up:dn).push(n+(i===2?(a>0?'增加、散戶減少':'減少、散戶增加'):i===3?(a>0?'買超 ':'賣超 ')+Math.abs(mp).toFixed(1)+'%':(a>0?'買超 ':'賣超 ')+fmt0(Math.abs(i?x.t5:x.f5))+' 張')); });
-  if(V.v[2]>0) up.push('位置：'+(x.up==null?'上方沒有壓力':'到壓力 '+x.up+'（'+pc(x.up,x.p)+'）')+'，停損 '+x.sl+'（'+pc(x.sl,x.p)+'）');
-  if(V.v[2]<0) dn.push('位置：'+(x.dn==null?'下方沒有支撐':'到支撐 '+x.dn+'（'+pc(x.dn,x.p)+'）')+'，離壓力 '+x.rh+' 只有 '+pc(x.rh,x.p));
+  ['外資 5 日','投信 5 日','大戶 4 週','主力 5 日'].forEach(function(n,i){ var a=V.m[i]; if(a) (a>0?up:dn).push(n+(i===3&&V.dup?'（跟法人同一邊，不另外加票）':'')+(i===2?(a>0?'增加、散戶減少':'減少、散戶增加'):i===3?(a>0?'買超 ':'賣超 ')+Math.abs(mp).toFixed(1)+'%':(a>0?'買超 ':'賣超 ')+fmt0(Math.abs(i?x.t5:x.f5))+' 張')); });
+  if(V.v[2]>0) up.push('位置：'+(x.up==null?'上方沒有壓力':(x.up===x.ce?'到天花板 ':'到壓力 ')+x.up+'（'+pc(x.up,x.p)+'）')+'，停損 '+x.sl+'（'+pc(x.sl,x.p)+'）');
+  if(V.v[2]<0) dn.push('位置：'+(x.dn==null?'下方沒有支撐':(x.dn===x.fo?'到地板 ':'到支撐 ')+x.dn+'（'+pc(x.dn,x.p)+'）')+'，離壓力 '+x.rh+' 只有 '+pc(x.rh,x.p));
   if(x.rev) up.push(x.rev===2?'營收創 12 個月新高':'營收連 3 月年增 > 20%'); if(x.VL.indexOf('yn')>=0) dn.push('營收年減或沒有營收資料');
   if(x.ind!=null){ if(x.ind>=60) up.push('族群強：'+x.i+' '+x.ind+'% 站上月線'); if(x.ind<40) dn.push('族群弱：'+x.i+' 只有 '+x.ind+'% 站上月線'); }
-  if(x.m[0]*x.m[1]<0) rk.push('外資、投信對作：外資 5 日'+(x.f5>0?'買 ':'賣 ')+fmt0(Math.abs(x.f5))+'、投信'+(x.t5>0?'買 ':'賣 ')+fmt0(Math.abs(x.t5))+' 張');
+  if(x.m[0]*x.m[1]<0) rk.push('外資、投信對作：外資 5 日'+(x.f5>0?'買 ':'賣 ')+fmt0(Math.abs(x.f5))+'、投信'+(x.t5>0?'買 ':'賣 ')+fmt0(Math.abs(x.t5))+' 張'+(x.v5&&Math.min(Math.abs(x.f5),Math.abs(x.t5))/x.v5>=.1?'，量很大，可能是 ETF 換股':''));
+  if(x.blk) rk.push('今天大跌收黑（'+x.g+'%）'); if(T&&x.slow) rk.push('波動小：近 20 天平均振幅 '+x.a20+'%，放空扣成本難賺');
   if(x.ma&&x.p/x.ma>=1.2) rk.push('漲多：離月線 '+pc(x.p,x.ma)+(x.ce&&x.p>x.ce?'，高於天花板 '+pc(x.p,x.ce):'')); if(x.g5>=20) rk.push('5 天已漲 '+x.g5+'%'); if(x.pos>10) rk.push('收在布林上軌之外（位階 '+x.pos.toFixed(1)+'）');
   if(V.v[2]===0&&x.up==null&&x.sl&&x.sl/x.p<.9) rk.push('停損太遠：最近支撐 '+x.sl+'（'+pc(x.sl,x.p)+'）');
   (x.d1||[]).forEach(function(q,i){ if(q<0&&x.m[i]>0) rk.push((i?'投信':'外資')+'最後一天轉賣'); });
@@ -1504,6 +1505,6 @@ Promise.all([loadNames(),loadShares(),migrate()]).then(function(r){
 });
 })();
 </script>
-<script src="site.js"></script>
+<script src="site.js?v=20261229"></script>
 </body>
 </html>

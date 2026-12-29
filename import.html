@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 var(--sans)}
 h1{font-size:18px;margin:4px 0 12px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px;box-shadow:var(--shadow)}
 .card h2{font-size:15px;margin:0 0 8px}
-.mu{color:var(--muted)} .num{font-family:var(--mono);font-variant-numeric:tabular-nums} .ok{color:var(--sup)} .bad{color:var(--res)}
+.mu{color:var(--muted)} .num{font-family:var(--mono);font-variant-numeric:tabular-nums} .ok{color:var(--sup)} .bad{color:var(--res)} .wa{color:var(--warn);font-weight:500}
 .btn{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:8px;padding:7px 14px;min-height:38px;font:inherit;font-size:14px;cursor:pointer}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .btn:disabled{opacity:.5;cursor:default}
@@ -49,20 +49,22 @@ label{cursor:pointer}
     <h2>其他</h2>
     <div class="row"><button class="btn" id="man">手動選分點檔案</button><input type="file" id="file" multiple accept=".csv" hidden>
       <button class="btn" id="clr">清除已匯入的資料</button><span id="oth" class="mu"></span></div>
-    <p class="mu" style="margin:8px 0 0;font-size:12.5px">手動選檔給不支援連結資料夾的瀏覽器用（手機、Safari、Firefox）：選整理包裡的 <span class="num">branch_clean_*</span>、<span class="num">stock_status_*</span>、<span class="num">broker_class</span>。</p>
+    <p class="mu" style="margin:8px 0 0;font-size:12.5px">手動選檔給不支援連結資料夾的瀏覽器用（手機、Safari、Firefox）：選整理包裡的 <span class="num">branch_clean_*</span>、<span class="num">stock_status_*</span>、<span class="num">broker_class</span>。八大行庫不能手動選檔，要用電腦版 Chrome 或 Edge 連結資料夾。</p>
+    <p class="mu" id="use" style="margin:6px 0 0;font-size:12.5px"></p>
   </section>
 </div>
-<script src="site.js"></script>
-<script src="branchsync.js?v=20261227d"></script>
+<script src="site.js?v=20261229"></script>
+<script src="branchsync.js?v=20261229"></script>
 <script>
 (function(){
 var $=function(i){ return document.getElementById(i); }, B=BranchSync, O=null, running=false;
 function nf(x){ return Number(x||0).toLocaleString('en-US'); }
-function put(k,st,t){ var e=$('s-'+k); e.className=st==='ok'?'ok':st==='bad'?'bad':'mu'; e.textContent=t; }
+var LAG={br:0,gov:0};
+function put(k,st,t){ var e=$('s-'+k), lag=st==='ok'?LAG[k]:0; e.className=lag?'wa':st==='ok'?'ok':st==='bad'?'bad':'mu'; e.textContent=lag?'落後行情 '+lag+' 個交易日'+(t.indexOf('已是最新')>=0?'（電腦裡沒有更新的檔）'+t.replace('已是最新',''):'；'+t):t; }
 async function show(){
-  var s=await B.state();
-  $('d-br').innerHTML=s.br?'到 <b class="num">'+B.dash(s.br.last)+'</b><small>'+B.dash(s.br.first)+' 起，'+s.br.days+' 個交易日、'+nf(s.br.codes)+' 檔</small>':'<span class="mu">還沒匯入</span>';
-  $('d-gov').innerHTML=s.gov?'到 <b class="num">'+B.dash(s.gov.last)+'</b><small>保留最近 '+s.gov.days+' 個交易日</small>':'<span class="mu">還沒匯入</span>';
+  var s=await B.state(); LAG={br:s.br?s.br.behind:0,gov:s.gov?s.gov.behind:0}; ['br','gov'].forEach(function(k){ var e=$('s-'+k); if(/已是最新|剛讀了/.test(e.textContent)&&!/^落後/.test(e.textContent)) put(k,'ok',e.textContent); });
+  $('d-br').innerHTML=s.br?'到 <b class="num">'+B.dash(s.br.last)+'</b><small>'+B.dash(s.br.first)+' 起，'+s.br.days+' 個交易日、'+nf(s.br.codes)+' 檔（含 ETF 和中間下市、停牌的）</small>'+(s.br.gaps.length?'<small class="wa">中間缺 '+s.br.gaps.length+' 天：'+s.br.gaps.slice(-5).map(B.dash).join('、')+(s.br.gaps.length>5?' 等':'')+'</small>':'<small>中間沒有缺日子</small>'):'<span class="mu">還沒匯入</span>';
+  $('d-gov').innerHTML=s.gov?'到 <b class="num">'+B.dash(s.gov.last)+'</b><small>'+B.dash(s.gov.first)+' 起，保留最近 '+s.gov.days+' 個交易日</small>':'<span class="mu">還沒匯入</span>';
   $('fold').innerHTML=!s.can?'<span class="bad">這個瀏覽器不能連結資料夾，請用電腦版 Chrome 或 Edge，或用下面的手動選檔。</span>'
     :'<span>資料夾：<b>'+(s.dir?s.dir.replace(/[<>&]/g,''):'還沒選')+'</b></span><button class="btn" id="pick">'+(s.dir?'換資料夾':'選資料夾')+'</button>'+(s.dir&&B.isPack(s.dir)?'<span class="bad">這是一包舊資料，讀不到之後的新檔，請改選 D:\\BrokerDB</span>':s.dir&&s.dir!=='BrokerDB'?'<span class="mu">選 D:\\BrokerDB 才能一次讀到兩種資料</span>':'');
   if($('pick')) $('pick').onclick=function(){ run(true); };
@@ -91,9 +93,14 @@ $('file').onchange=async function(){ var L=this.files; if(!L||!L.length||running
 var arm=0; $('clr').onclick=async function(){ if(running) return; if(!arm){ arm=1; this.textContent='再按一次就清除（電腦裡的檔案不受影響）'; var b=this; setTimeout(function(){ arm=0; b.textContent='清除已匯入的資料'; },5000); return; }
   await B.clear(); location.reload(); };
 // 自動更新的資料：只列日期
-Promise.all(['data/meta.json','data/daylist.json','data/events/events.json','data/fin.json'].map(function(u){ return fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); })).then(function(v){
-  var L=[['行情、三大法人、融資融券',v[0]&&B.dash(v[0].date),'每個交易日'],['大戶、散戶持股（集保）',v[1]&&v[1].tdcc&&B.dash(v[1].tdcc),'集保每週公布一期'],['注意、處置、除權息等事件',v[2]&&v[2].asof,'每個交易日'],['財報',v[3]&&v[3].updated,'公司公布後更新']];
-  $('auto').innerHTML=L.map(function(x){ return '<div class="at"><b>'+x[0]+'</b><span>到 <b class="num">'+(x[1]||'—')+'</b></span><span class="mu">'+x[2]+'</span></div>'; }).join(''); });
+Promise.all(['data/meta.json','data/daylist.json','data/events/events.json','data/fin.json','data/watch.json','data/rev_flags.json','data/adj.json'].map(function(u){ return fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); })).then(function(v){
+  var q='', c={}; if(v[3]&&v[3].q) Object.keys(v[3].q).forEach(function(k){ var a=v[3].q[k], z=a[a.length-1]; if(z){ var n=z[0]+' 年第 '+z[1]+' 季'; c[n]=(c[n]||0)+1; } }); q=Object.keys(c).sort().slice(-1)[0]||'';
+  var ym=v[4]&&(v[4].list||[]).map(function(x){ return x.ym||''; }).sort().slice(-1)[0], uf=v[5]&&String(v[5].usable_from||'');
+  var L=[['行情、三大法人',v[0]&&B.dash(v[0].date),'每個交易日'],['融資融券',v[1]&&(v[1].mgn?v[1].date:'還沒有 '+v[1].date.slice(5)+' 的'),'晚上 9 點半後公布，約 11 點半更新'],['大戶、散戶持股（集保）',v[1]&&v[1].tdcc&&B.dash(v[1].tdcc),'集保每週公布一期'],
+    ['月營收',ym?ym.slice(0,4)+' 年 '+(+ym.slice(5))+' 月':'—',uf?B.dash(uf)+' 起適用；每月 11 日換下一期':'每月 11 日更新'],['財報',q||'—',q?c[q].toLocaleString('en-US')+' 家已公布；'+(v[3].updated||'')+' 檢查過':'公司公布後更新'],
+    ['注意、處置、除權息等事件',v[2]&&v[2].asof,'每個交易日'],['還原權息的價格因子',v[6]&&v[6].date,'每個交易日；均線、布林、乖離都用它']];
+  $('auto').innerHTML=L.map(function(x){ return '<div class="at"><b>'+x[0]+'</b><span>'+(/^\d{4}-/.test(x[1]||'')?'到 ':'')+'<b class="num">'+(x[1]||'—')+'</b></span><span class="mu">'+x[2]+'</span></div>'; }).join(''); });
+if(navigator.storage&&navigator.storage.estimate) navigator.storage.estimate().then(function(e){ if(e.usage) $('use').textContent='這個網站目前用掉瀏覽器約 '+Math.round(e.usage/1048576)+' MB（上限約 '+Math.round(e.quota/1073741824)+' GB）。'; });
 (async function(){
   O=await B.opts(); $('c-br').checked=O.br; $('c-gov').checked=O.gov; $('c-auto').checked=O.auto;
   var s=await show(); if(s.can&&s.dir&&s.perm==='granted'&&O.auto&&(O.br||O.gov)) go(await B.dir(),O);

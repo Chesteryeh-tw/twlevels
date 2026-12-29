@@ -68,6 +68,7 @@ td a,.st a{color:var(--accent);text-decoration:none}
 .dir.long{color:var(--res);background:var(--res-bg)} .dir.short{color:var(--sup);background:var(--sup-bg)}
 #pick{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:13px} #pick label{color:var(--muted)} #pick .b{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer} #pke{color:var(--warn)}
 .gd{margin:0 0 14px} details.info.gd>div{color:var(--text)} .gd h3{font-size:14px;margin:16px 0 6px} .gd p{margin:0 0 6px} .gd ol{margin:0;padding-left:20px} .gd li{margin:3px 0} .gd .fn{color:var(--muted);margin-top:6px}
+.anti1{font-size:11px;color:var(--warn);background:var(--warn-bg);border-radius:5px;padding:0 5px;margin-left:4px} .fl2{display:inline-block;font-size:11.5px;color:var(--warn);background:var(--warn-bg);border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}
 table.gt{table-layout:fixed} .gt th,.gt td{white-space:normal;text-align:left;vertical-align:top;cursor:auto;line-height:1.6} .gt tbody tr:last-child td{border-bottom:0} .gt .sea{margin-left:0}
 .s5 th:nth-child(1){width:64px} .s5 th:nth-child(2){width:17%} .s5 th:nth-child(4){width:22%} .s5 th:nth-child(5){width:22%} .s3 th:nth-child(1){width:140px} .s3 th:nth-child(3){width:34%}
 .empty{color:var(--muted);font-size:13px;padding:6px 0}
@@ -85,14 +86,14 @@ table.gt{table-layout:fixed} .gt th,.gt td{white-space:normal;text-align:left;ve
       <ol><li><b>看某一檔</b>：在最上面的「看哪一檔」輸入代號或名稱。從籌碼看板、乖離點位切過來時，會自動帶同一檔，可以直接改。</li>
         <li><b>找股票</b>：先點季節按鈕，再用標籤、產業縮小範圍，最後點任一列看走勢圖。</li>
         <li><b>看走勢圖</b>：底部色條是每天的季節；<span class="up">紅線是關鍵壓力</span>、<span class="dn">綠線是關鍵支撐</span>，各標出價區的上緣和下緣；白線是現價（淺色模式是黑線）。</li>
-        <li><b>加主力條件</b>：匯入分點後會自動勾選。春、夏要主力買超，秋、冬要主力賣超，名單會更嚴。</li></ol>
+        <li><b>加主力條件</b>：匯入分點後會自動勾選。春、夏要主力買超，秋、冬要主力賣超，名單會更嚴；下面族群表的盛夏檔數也會跟著變。</li></ol>
       <h3>五個季節與做法</h3><table class="gt s5"><thead><tr><th>季節</th><th>股票在做什麼</th><th>怎麼判斷（全部符合才算）</th><th>課程的做法</th><th>我們的回測</th></tr></thead><tbody><tr><td data-h="季節"><span class="sea spring">春</span></td><td data-h="股票在做什麼">跌完打底，整理很久</td><td data-h="怎麼判斷（全部符合才算）">月線幾乎走平（一天變動 1% 以內）<br>布林很窄（帶寬 &lt; 10%）<br>殖利率 &gt; 5%</td><td data-h="課程的做法">分批存股，等放量突破再加碼</td><td data-h="我們的回測">還沒測</td></tr><tr><td data-h="季節"><span class="sea early">立夏</span></td><td data-h="股票在做什麼">剛要起漲，布林剛打開</td><td data-h="怎麼判斷（全部符合才算）">上軌一天上升 &gt; 1%、股價貼近上軌（位階 &gt; 8）<br>月線還沒快速上升（&lt; 0.5%）<br>量 &gt; 500 張、年線乖離 &lt; 30%</td><td data-h="課程的做法">剛突破時買進</td><td data-h="我們的回測"><b class="dn">反指標</b>：隔天開盤追會穩定小賠（1,356 天）</td></tr><tr><td data-h="季節"><span class="sea summer">盛夏</span></td><td data-h="股票在做什麼">主升段，沿著上軌漲</td><td data-h="怎麼判斷（全部符合才算）">月線一天上升 &gt; 0.5%<br>上軌一天上升 &gt; 1%</td><td data-h="課程的做法">順勢抱著，不要放空；跌破月線三天沒站回就出場</td><td data-h="我們的回測">接近目前唯一賺錢的「貼上軌強勢走」，但這組條件還沒單獨測</td></tr><tr><td data-h="季節"><span class="sea autumn">秋</span></td><td data-h="股票在做什麼">高檔出貨，漲不動了</td><td data-h="怎麼判斷（全部符合才算）">月線走平或下彎（一天 −1%～0）<br>年線乖離 &gt; 30%</td><td data-h="課程的做法">停止逢低買進；反彈紅K找空點</td><td data-h="我們的回測">還沒測</td></tr><tr><td data-h="季節"><span class="sea winter">冬</span></td><td data-h="股票在做什麼">一路往下跌</td><td data-h="怎麼判斷（全部符合才算）">月線、上軌、下軌一天都下降 &gt; 0.5%</td><td data-h="課程的做法">休息；下跌沒量不要接刀</td><td data-h="我們的回測">還沒測</td></tr></tbody></table>
       <p class="fn">做法是課程的說法，不是買賣建議；「還沒測」就是還不知道有沒有用。一檔可能同時符合兩季，都不符合就是「未定」。</p>
-      <h3>標籤是什麼</h3><table class="gt s3"><thead><tr><th>標籤</th><th>意思</th><th>課程的用法</th></tr></thead><tbody><tr><td data-h="標籤">入秋警訊</td><td data-h="意思">創波段新高之後，收盤跌破月線兩次、月線不再上升，而且還在高檔（年線乖離 &gt; 10%）。再創新高就重新算</td><td data-h="課程的用法">準備離場，不再逢低買</td></tr><tr><td data-h="標籤">紀律退出</td><td data-h="意思">跌破月線第 3 天還沒站回</td><td data-h="課程的用法">強制出場</td></tr><tr><td data-h="標籤">極端乖離</td><td data-h="意思">股價是年線的 3 倍以上</td><td data-h="課程的用法">漲過頭，不追</td></tr><tr><td data-h="標籤">空頭排列</td><td data-h="意思">收盤 &lt; 10 日線 &lt; 20 日線 &lt; 60 日線</td><td data-h="課程的用法">不做多；反彈到壓力才考慮空</td></tr><tr><td data-h="標籤">無量下跌</td><td data-h="意思">在月線下，5 天跌 3% 以上，而且量縮</td><td data-h="課程的用法">不要接刀</td></tr><tr><td data-h="標籤">20 天沒破底</td><td data-h="意思">進過冬天，但最低點已經 20 天沒再破、月線不再下彎、量回溫</td><td data-h="課程的用法">可能冬天要過了，開始觀察</td></tr><tr><td data-h="標籤">無量假跌破</td><td data-h="意思">1～3 天前跌破前 20 天低點但量縮，今天收回來</td><td data-h="課程的用法">留意是不是洗盤</td></tr><tr><td data-h="標籤">量窒息</td><td data-h="意思">今天的量不到前 20 天均量的 8 成</td><td data-h="課程的用法">整理中，等放量</td></tr><tr><td data-h="標籤">春的提醒 ⚠</td><td data-h="意思">殖利率 &gt; 15%、營建股、股價淨值比 &gt; 3、近 5 年有年份沒配息或忽高忽低</td><td data-h="課程的用法">存股前先確認配息是不是一次性</td></tr></tbody></table>
+      <h3>標籤是什麼</h3><table class="gt s3"><thead><tr><th>標籤</th><th>意思</th><th>課程的用法</th></tr></thead><tbody><tr><td data-h="標籤">入秋警訊</td><td data-h="意思">創波段新高之後，收盤跌破月線兩次、月線不再上升，而且還在高檔（年線乖離 &gt; 10%）。再創新高就重新算</td><td data-h="課程的用法">準備離場，不再逢低買</td></tr><tr><td data-h="標籤">紀律退出</td><td data-h="意思">跌破月線第 3 天還沒站回</td><td data-h="課程的用法">強制出場</td></tr><tr><td data-h="標籤">極端乖離</td><td data-h="意思">股價是年線的 3 倍以上</td><td data-h="課程的用法">漲過頭，不追</td></tr><tr><td data-h="標籤">空頭排列</td><td data-h="意思">收盤 &lt; 10 日線 &lt; 20 日線 &lt; 60 日線</td><td data-h="課程的用法">不做多；反彈到壓力才考慮空</td></tr><tr><td data-h="標籤">無量下跌</td><td data-h="意思">在月線下，5 天跌 3% 以上，而且量縮</td><td data-h="課程的用法">不要接刀</td></tr><tr><td data-h="標籤">20 天沒破底</td><td data-h="意思">進過冬天，但最低點已經 20 天沒再破、月線不再下彎、近 5 天均量比之前 20 天多（所以可能跟只看今天的「量窒息」同時出現）</td><td data-h="課程的用法">可能冬天要過了，開始觀察</td></tr><tr><td data-h="標籤">無量假跌破</td><td data-h="意思">1～3 天前跌破前 20 天低點但量縮，今天收回來</td><td data-h="課程的用法">留意是不是洗盤</td></tr><tr><td data-h="標籤">量窒息</td><td data-h="意思">今天的量不到前 20 天均量的 8 成</td><td data-h="課程的用法">整理中，等放量</td></tr><tr><td data-h="標籤">春的提醒 ⚠</td><td data-h="意思">殖利率 &gt; 15%、營建股、股價淨值比 &gt; 3、近 5 年有年份沒配息或忽高忽低</td><td data-h="課程的用法">存股前先確認配息是不是一次性</td></tr></tbody></table>
       <h3>表格欄位</h3><table class="gt s3"><thead><tr><th>欄位</th><th>意思</th><th>怎麼看</th></tr></thead><tbody><tr><td data-h="欄位">月斜、上軌斜</td><td data-h="意思">月線、布林上軌今天比昨天變動多少 %</td><td data-h="怎麼看">正＝往上，負＝往下；數字越大，方向越明顯</td></tr><tr><td data-h="欄位">位階</td><td data-h="意思">股價在布林通道的哪裡</td><td data-h="怎麼看">0＝在月線，10＝在上軌，−10＝在下軌</td></tr><tr><td data-h="欄位">帶寬</td><td data-h="意思">布林上軌比下軌高多少 %</td><td data-h="怎麼看">&lt; 10% 是盤整壓縮；越大代表波動越大</td></tr><tr><td data-h="欄位">年線乖離</td><td data-h="意思">股價比年線高或低多少 %</td><td data-h="怎麼看">&gt; 30% 算高檔</td></tr><tr><td data-h="欄位">量比</td><td data-h="意思">今天的量 ÷ 前 20 天均量</td><td data-h="怎麼看">1 是平常量，2 是放大一倍</td></tr><tr><td data-h="欄位">主力 5／10／20</td><td data-h="意思">前 15 大買超、賣超分點合計，近 5、10、20 天的張數</td><td data-h="怎麼看">紅＝買超，綠＝賣超；要先到<a href="import.html">資料匯入</a>讀分點</td></tr></tbody></table>
       <details class="info"><summary>算法與資料來源</summary><div>
         門檻來自《四季投資法》講義。講義沒寫斜率、帶寬怎麼算，這裡用同一位老師其他課程的算法（斜率＝今 ÷ 昨 − 1，帶寬＝上軌 ÷ 下軌 − 1），已用課程畫面三檔核對過。<br>
-        主力條件：春、盛夏的 5／10／20 日都買超，立夏再加 1 日；秋、冬的 5／10／20 日都賣超。主力在你的瀏覽器裡算，不會上傳。<br>
+        主力條件：春、盛夏的 5／10／20 日都買超，立夏再加 1 日；秋、冬的 5／10／20 日都賣超，而且都要達到同期成交量的 1%（講義只寫買超、賣超，1% 是 12-29 加的，跟明日名單一致）。主力在你的瀏覽器裡算，不會上傳。<br>
         斜率、布林、年線乖離、跌破月線都用還原權息價算，避免除息日被當成下跌；K 線圖仍畫原始價格。<br>
         入秋警訊的波段新高可選 60 日或 20 日；「原本」是近 20 天內跌破 2 次以上，不會歸零。年線乖離 &gt; 10%、淨值比 &gt; 3、配息最多是最少的 3 倍以上，這三個門檻是 Claude 訂的。<br>
         殖利率、產業別是證交所、櫃買的官方資料。今天沒成交、停牌的股票不列。<br>
@@ -143,13 +144,13 @@ table.gt{table-layout:fixed} .gt th,.gt td{white-space:normal;text-align:left;ve
 
   <section class="card">
     <h2>策略名單 <span class="tag unv">未驗證</span></h2>
-    <p class="mu" style="margin:0 0 10px;font-size:13px">講義、課程寫明但還沒回測的規則，每天照定義列出符合的股票。只是觀察名單，不是買賣建議；回測過才會改標籤。</p>
+    <p class="mu" style="margin:0 0 10px;font-size:13px">講義、課程寫明但還沒回測的規則，每天照定義列出符合的股票；今天已漲停、大跌、處置中的會加黃標排在後面。只是觀察名單，不是買賣建議；回測過才會改標籤。</p>
     <div class="grid" id="strat"></div>
   </section>
 </div>
-<script src="site.js"></script>
+<script src="site.js?v=20261229"></script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="branchsync.js?v=20261227d"></script>
+<script src="branchsync.js?v=20261229"></script>
 <script>
 (function(){
 var $=function(i){ return document.getElementById(i); };
@@ -179,10 +180,12 @@ var STRAT=[
 var MN={m:null,last:'',n:0};
 var NEED={spring:[1,[1,2,3]],early:[1,[0,1,2,3]],summer:[1,[1,2,3]],autumn:[-1,[1,2,3]],winter:[-1,[1,2,3]]};
 function mainOK(c,s){ var m=MN.m&&MN.m[c]; if(!m) return false; var q=NEED[s];
-  return q[1].every(function(i){ return m[i][1]<=1&&m[i][0]*q[0]>0; }); }      // 缺 1 天以內才判斷
+  return q[1].every(function(i){ var v=vol(c,i), min=v?v*MINP:0; return m[i][1]<=1&&m[i][0]*q[0]>0&&Math.abs(m[i][0])>=min; }); }      // 缺 1 天以內才判斷；12-29 起還要 ≥ 同期成交量 1%（跟明日名單一致，免得 20 天只買 7 張也算）
+var MINP=.01;
+function vol(c,i){ var r=S.d.rows[c], a=r&&r[18]; return !a?0:i===0?0:a[i-1]; }
 function seaOf(c,r){ return $('mainOn').checked?r[10].filter(function(s){ return mainOK(c,s); }):r[10]; }
 function mainCell(c){ var m=MN.m&&MN.m[c]; if(!m) return '—';
-  return [1,2,3].map(function(i){ var x=m[i]; return x[1]>1?'<span class="mu">缺</span>':'<span class="'+cls(x[0])+'">'+Math.round(x[0]).toLocaleString('en-US')+(x[1]?'*':'')+'</span>'; }).join('／'); }
+  return [1,2,3].map(function(i){ var x=m[i], v=vol(c,i); return x[1]>1?'<span class="mu">缺</span>':'<span class="'+(v&&Math.abs(x[0])<v*MINP?'mu':cls(x[0]))+'"'+(v?' title="占同期成交量 '+(x[0]/v*100).toFixed(1)+'%"':'')+'>'+Math.round(x[0]).toLocaleString('en-US')+(x[1]?'*':'')+'</span>'; }).join('／'); }
 function loadMain(){
   return new Promise(function(res){
     var rq; try{ rq=indexedDB.open('twlvBroker',2); }catch(e){ return res(null); }
@@ -235,7 +238,7 @@ function counts(){
   Object.keys(S.d.rows).forEach(function(k){ if($('noetf').checked&&k.slice(0,2)==='00') return; var r=S.d.rows[k]; if(S.ind&&r[13]!==S.ind) return; var se=seaOf(k,r); c.all++; if(!se.length) c.none++;
     se.forEach(function(s){ c[s]++; }); flagsOf(r).forEach(function(x){ f[x]=(f[x]||0)+1; }); if(warnsOf(r,se).length) f.WN=(f.WN||0)+1; });
   var sn=SNOTE[S.sea]; $('snote').innerHTML=sn?'<span class="tag '+sn[0]+'">'+sn[1]+'</span> '+sn[2]:''; $('snote').hidden=!sn;
-  $('sea').innerHTML=SEA.map(function(s){ return '<button data-s="'+s[0]+'"'+(S.sea===s[0]?' class="on"':'')+'>'+s[1]+'<span class="n">'+(c[s[0]]||0)+'</span></button>'; }).join('');
+  $('sea').innerHTML=SEA.map(function(s){ return '<button data-s="'+s[0]+'"'+(S.sea===s[0]?' class="on"':'')+'>'+s[1]+(s[0]==='early'?'<span class="anti1">反指標</span>':'')+'<span class="n">'+(c[s[0]]||0)+'</span></button>'; }).join('');
   $('flg').innerHTML=FLG.map(function(s){ return '<button data-f="'+s[0]+'"'+(S.flg===s[0]?' class="on"':'')+'>'+s[1]+(s[0]?'<span class="n">'+(f[s[0]]||0)+'</span>':'')+'</button>'; }).join('');
 }
 function table(){
@@ -252,15 +255,24 @@ function table(){
   $('tb').innerHTML=h+'</tbody>';
   $('more').innerHTML=R.length>S.shown?'<button id="mb">再顯示 150 檔（共 '+R.length+' 檔）</button>':(R.length?'<span class="mu" style="font-size:12px">共 '+R.length+' 檔</span>':'<span class="mu">沒有符合的股票</span>');
 }
+// 名單照課程定義列，不剔除；今天已經不像這個策略的，加標籤排到後面（12-29）
+function stTags(k,c){ var r=S.d.rows[c]||[], g=r[2]||0, vr=r[9], a=[], dp=(S.d.disp||[]).filter(function(x){ return x.code===c&&x.left>0; })[0], m=MN.m&&MN.m[c];
+  if(dp) a.push('處置中，到 '+dp.end.slice(5));
+  if(k==='chanTop'){ if(vr>=2&&g>0) a.push('帶量上攻，可能是突破'); if(m&&[1,2,3].every(function(i){ return m[i][1]<=1&&m[i][0]>0; })) a.push('主力連買'); }
+  else if(k==='autumn2'){ if(g>=9.5) a.push('今天漲停'); }
+  else { if(k==='bigrun'&&g>=9.5) a.push('今天已漲停'); else if(k==='bigrun'&&g>=5) a.push('今天已大漲'); if(g<=-5) a.push('今天大跌'); else if(k==='firstPB'&&g<=-3) a.push('今天跌 3% 以上'); }
+  return a; }
 function strat(){
   $('strat').innerHTML=STRAT.map(function(s){
-    var L=(S.d.strat[s[0]]||[]).map(function(c){ var r=S.d.rows[c]||[]; var dp=(S.d.disp||[]).filter(function(x){ return x.code===c&&x.left>0; })[0]; return '<li><span><a href="chips.html#'+c+'">'+c+'</a> '+esc(r[0]||'')+(dp?' <span class="mu" style="font-size:12px;color:var(--warn)">處置中，到 '+dp.end.slice(5)+'</span>':'')+'</span><span class="num">'+n2(r[1])+' <span class="'+cls(r[2])+'">'+pc(r[2])+'</span></span></li>'; });
-    return '<div class="card st" style="margin:0;box-shadow:none"><h2>'+s[1]+' <span class="dir '+s[2]+'">'+(s[2]==='long'?'多':'空')+'</span> <span class="mu num" style="font-size:12px;margin-left:auto">'+L.length+' 檔</span></h2>'+
+    var A=(S.d.strat[s[0]]||[]).map(function(c){ return [c,stTags(s[0],c)]; }).sort(function(a,b){ return a[1].length-b[1].length||(a[0]<b[0]?-1:1); }), bad=A.filter(function(a){ return a[1].length; }).length;
+    var L=A.map(function(a){ var c=a[0], r=S.d.rows[c]||[], m=MN.m&&MN.m[c]&&MN.m[c][1]; return '<li><span><a href="chips.html#'+c+'">'+c+'</a> '+esc(r[0]||'')+a[1].map(function(t){ return '<span class="fl2">'+t+'</span>'; }).join('')+'</span><span class="num">'+n2(r[1])+' <span class="'+cls(r[2])+'">'+pc(r[2])+'</span><small class="mu" style="display:block;text-align:right">量比 '+n2(r[9])+(m&&m[1]<=1?'　主力5日 '+Math.round(m[0]).toLocaleString('en-US'):'')+'</small></span></li>'; });
+    return '<div class="card st" style="margin:0;box-shadow:none"><h2>'+s[1]+' <span class="dir '+s[2]+'">'+(s[2]==='long'?'多':'空')+'</span> <span class="mu num" style="font-size:12px;margin-left:auto">'+L.length+' 檔'+(bad?'，其中 '+bad+' 檔要留意':'')+'</span></h2>'+
       '<p class="cond">'+s[3]+'</p>'+(L.length?'<ul>'+L.join('')+'</ul>':'<div class="empty">今天沒有</div>')+'</div>';
   }).join('');
 }
 function groups(){
-  var G=S.d.inds||[], H=['產業','檔數','今天','近 20 天','站上月線','盛夏','秋／警訊','處置中','近 30 天注意'];
+  var on=$('mainOn').checked, C={}; Object.keys(S.d.rows).forEach(function(c){ var x=S.d.rows[c]; if(c.slice(0,2)==='00'||!x[13]) return; var se=seaOf(c,x), g=C[x[13]]=C[x[13]]||[0,0]; if(se.indexOf('summer')>=0) g[0]++; if(se.indexOf('autumn')>=0||x[11].indexOf('fw60')>=0) g[1]++; });
+  var G=(S.d.inds||[]).map(function(g){ g=g.slice(); var q=C[g[0]]||[0,0]; g[5]=q[0]; g[6]=q[1]; return g; }), H=['產業','檔數','今天','近 20 天','站上月線',on?'盛夏（加主力）':'盛夏','秋／警訊','處置中','近 30 天注意'];
   $('ind').innerHTML='<option value="">全部產業</option>'+G.map(function(g){ return g[0]; }).sort().map(function(g){ return '<option'+(S.ind===g?' selected':'')+'>'+esc(g)+'</option>'; }).join('');
   if(!G.length){ $('gt').innerHTML='<tr><td class="l mu">產業別資料還沒抓到</td></tr>'; return; }
   $('gt').innerHTML='<thead><tr>'+H.map(function(x,i){ return '<th'+(i?'':' class="l"')+'>'+x+'</th>'; }).join('')+'</tr></thead><tbody>'+G.map(function(g){
@@ -346,7 +358,7 @@ function draw(c,R,M){
   K.brk.slice(0,3).forEach(function(i,n){ mk.push({time:R[i].t,position:'belowBar',shape:'arrowUp',size:0.6,color:n?cv('--mid'):mt,text:'破'+(n+1)}); });
   mk.sort(function(a,b){ return a.time<b.time?-1:a.time>b.time?1:0; }); if(LC.createSeriesMarkers) LC.createSeriesMarkers(k,mk);
   var rw=S.d.rows[c], iv=[];
-  if(K.hi!=null) iv.push('<b>波段</b>　'+K.N+' 日新高在 '+R[K.hi].t+'（'+R[K.hi].h+'），之後收盤跌破月線 <b>'+K.brk.length+'</b> 次'+(K.brk.length?'（'+K.brk.slice(-3).map(function(i){ return R[i].t.slice(5); }).join('、')+'）':'')+'。再創新高就歸零。');
+  if(K.hi!=null) iv.push('<b>波段</b>　'+K.N+' 日新高在 '+R[K.hi].t+'（'+R[K.hi].h+'），之後收盤跌破月線 <b>'+K.brk.length+'</b> 次'+(K.brk.length?'（'+(K.brk.length>3?'最近 3 次：':'')+K.brk.slice(-3).map(function(i){ return R[i].t.slice(5); }).join('、')+'）':'')+'。再創新高就歸零。');
   if(rw&&rw[17]&&rw[17].length){ iv.push('<b>近 5 年配息</b>　'+rw[17].map(function(x){ return x==null?'有配（含配股）':x; }).join(' → ')+' 元（舊到新，每格 365 天）'); }
   E.filter(function(e){ return e[1]==='ins'; }).slice(-3).forEach(function(e){ iv.push('<b style="color:var(--ev-ins)">'+esc(e[2])+'</b>　'+e[0]+' 申報'); });
   if((CH.adj.skip||[]).indexOf(c)>=0) iv.push('最近一次除權沒有配股率資料，這檔暫時沒還原。');
@@ -388,17 +400,17 @@ $('q').addEventListener('input',function(){ S.shown=150; table(); });
 $('noetf').addEventListener('change',all);
 $('fwN').value=fwKey;
 $('fwN').addEventListener('change',function(){ fwKey=this.value; try{ localStorage.setItem('twlv_fw',fwKey); }catch(e){} S.shown=150; all(); if(CH.code) openC(CH.code); });
-$('mainOn').addEventListener('change',function(){ S.shown=150; all(); });
+$('mainOn').addEventListener('change',function(){ S.shown=150; all(); groups(); strat(); });
 $('ind').addEventListener('change',function(){ S.ind=this.value; S.shown=150; all(); });
 $('gt').addEventListener('click',function(e){ var a=e.target.closest('a[data-g]'); if(!a) return; e.preventDefault(); S.ind=a.dataset.g; $('ind').value=S.ind; S.sea='all'; S.flg=''; S.shown=150; all(); $('sea').scrollIntoView({behavior:'smooth',block:'center'}); });
 fetch('data/monitor.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-  S.d=d; $('meta').textContent='資料日 '+d.date+'　共 '+Object.keys(d.rows).length+' 檔'+(d.stale?'，今天沒交易 '+Object.keys(d.stale).length+' 檔不列':'')+(d.hasy?'':'（殖利率還沒抓到，春沒套這條）'); all(); groups(); strat();
+  S.d=d; $('meta').textContent='資料日 '+d.date+'　共 '+Object.keys(d.rows).length+' 檔（含 ETF '+Object.keys(d.rows).filter(function(c){ return c.slice(0,2)==='00'; }).length+' 檔）'+(d.stale?'，今天沒交易 '+Object.keys(d.stale).length+' 檔不列':'')+(d.hasy?'':'（殖利率還沒抓到，春沒套這條）'); all(); groups(); strat();
   $('pkl').innerHTML=Object.keys(d.rows).map(function(c){ return '<option value="'+c+' '+esc(d.rows[c][0])+'">'; }).join('');
   function showMain(){ return loadMain().then(function(v){
     if(!v){ $('mainNote').textContent='連結分點資料夾後，這裡會多出主力 5／10／20 日，季節也會套主力條件。'; return; }
     MN=v; $('mainOn').disabled=false; $('mainOn').checked=true;
-    $('mainNote').textContent='主力用你匯入的分點算，資料到 '+v.last.slice(0,4)+'-'+v.last.slice(4,6)+'-'+v.last.slice(6)+(v.last!==d.date.replace(/-/g,'')?'（價量是 '+d.date+'，兩邊差幾天，主力偏舊）':'')+'。單位張；* 是缺 1 天，缺 2 天以上不判斷。';
-    all(); }); }
+    $('mainNote').textContent='主力用你匯入的分點算，資料到 '+v.last.slice(0,4)+'-'+v.last.slice(4,6)+'-'+v.last.slice(6)+(v.last!==d.date.replace(/-/g,'')?'（行情是 '+d.date+'，主力還沒反映之後的買賣）':'')+'。單位張；* 是缺 1 天，缺 2 天以上不判斷。';
+    all(); groups(); strat(); }); }
   CH.list=rows().map(function(r){ return r[0]; }); if(/^#[0-9A-Z]{4,6}$/.test(location.hash)) openC(location.hash.slice(1));
   showMain().then(function(){ if(CH.code&&MN.m) openC(CH.code); BranchSync.start('bsync',showMain); });
 }).catch(function(){ $('meta').textContent='讀不到 data/monitor.json'; });

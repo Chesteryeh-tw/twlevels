@@ -40,10 +40,11 @@ RAW_COLS = "code,fgn,inv,dlrSelf,dlrHedge,mgn,mgnPrev,shrt,shrtPrev,shrtPay"   #
 COLS = ("code,fgn,fgnD,inv,invD,dlrH,mgn,mgnChg,shrt,sr,"
         "big,bigChg,small,smallChg,holders,holdersChg,mgnRate,mgnCost,mgnConf")
 
-# 融資成數：上市自備款 4 成（借 6 成）、上櫃自備款 5 成（借 5 成）。
+# 融資成數：上市、上櫃都是 60%（櫃買官網「融資融券餘額」頁註明最高融資比率 60%，2026-12-29 查）。
+# 2026-12-29 以前上櫃誤用舊制 50%，上櫃的維持率被高估 20%（例：真的 130% 會算成 156%）。
 # 講義只寫「一般情況融資成數 60%、自備款 40%」，處置股會被調降，
 # 這裡用一般值估算，處置期間會失真。
-MARGIN_RATE = {"1": 0.6, "2": 0.5}
+MARGIN_RATE = {"1": 0.6, "2": 0.6}
 MARGIN_DEFAULT = 0.6
 
 LOOKBACK = 40         # 算連買連賣要回看幾個交易日

@@ -3,11 +3,25 @@
 
 強勢＝上通斜率 ≥ 3%（上軌外開；含貼上軌強勢走）或 當天漲 ≥ 9.5%（一價到底的不算）；成交金額 ≥ 1 億。
 營收旗標讀 data/rev_flags.json（每月 11 日更新）。update.yml 每天跑。
+篩選條件已事先登記，2027 年 5 月判定前不能改。2026-12-29 多給三個只供顯示的欄位：oc（收盤比開盤 %）、yoy（最新月營收年增 %）、ym（哪個月）；
+並把每天的名單記進 data/watch_log.csv（只有日期、代號、收盤，照登記只看筆數、中途不看報酬）。
 """
 import json
 import os
 
+import indicators as I
 import twse as T
+
+LOG = os.path.join("data", "watch_log.csv")
+
+
+def raw_slope(code):
+    """上軌單日斜率 %（原始價，同 bt_explore；四捨五入到小數 2 位，同原本的 daily.txt）"""
+    p = os.path.join("data", "stock", code + ".txt")
+    c = [float(l.split(",")[4]) for l in open(p, encoding="utf-8") if l[:1].isdigit() and float(l.split(",")[4] or 0) > 0]
+    if len(c) < 21:
+        return None
+    return round(I.pct_change(I.boll(c)[1], I.boll(c[:-1])[1]), 2)
 
 
 def last_two(code):
@@ -28,13 +42,16 @@ def main():
     head = lines[0].split("|")
     day = head[1]
     cols = head[-1].split(",")
-    iu = cols.index("slopeUp")
     names = {}
     if os.path.exists(T.MARKET):
         for l in open(T.MARKET, encoding="utf-8").read().splitlines()[1:]:
             p = l.split(",")
             if len(p) > 1:
                 names[p[0]] = p[1]
+    try:                                          # 官方月營收彙總表的年增率（events_build.py 每天讀）
+        rev = json.load(open("data/events/state.json", encoding="utf-8")).get("rev", {})
+    except (OSError, ValueError):
+        rev = {}
     out = []
     for l in lines[1:]:
         p = l.split(",")
@@ -50,19 +67,28 @@ def main():
         if val < 1 or c0 <= 0:
             continue
         chg = (c1 / c0 - 1) * 100
-        su = float(p[iu]) if p[iu] not in ("", "None") else None
+        su = raw_slope(code)                      # 登記的定義用原始價；daily.txt 12-29 起改成還原價，所以自己算
         why = []
         if su is not None and su >= 3:
             why.append("上軌外開")
         if chg >= 9.5 and h1 > l1:
             why.append("漲 ≥ 9.5%")
         if why:
+            m = rev.get(code) or {}
+            ym = max(m) if m else None
             out.append({"code": code, "name": names.get(code, ""), "close": c1, "chg": round(chg, 2),
-                        "val": round(val, 1), "why": why})
+                        "val": round(val, 1), "why": why, "oc": round((c1 / float(o1) - 1) * 100, 2) if float(o1 or 0) else None,
+                        "ym": ym, "yoy": m[ym][1] if ym else None})
     out.sort(key=lambda x: -x["chg"])
     with open(os.path.join("data", "watch.json"), "w", encoding="utf-8") as fh:
         json.dump({"date": day, "rev_usable_from": rf.get("usable_from"), "list": out}, fh,
                   ensure_ascii=False, separators=(",", ":"))
+    old = []
+    if os.path.exists(LOG):
+        old = [l for l in open(LOG, encoding="utf-8").read().splitlines()[1:] if l and not l.startswith(day)]
+    old += ["%s,%s,%s" % (day, x["code"], x["close"]) for x in out]
+    with open(LOG, "w", encoding="utf-8") as fh:
+        fh.write("date,code,close\n" + "\n".join(sorted(old)) + "\n")
     print("::notice title=強勢＋營收創新高::%s 共 %d 檔" % (day, len(out)))
 
 

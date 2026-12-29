@@ -133,10 +133,13 @@ var BranchSync=(function(){
     todo.sort(function(a,b){ return key(a[0])<key(b[0])?1:-1; });                    // 新的日子先讀
     if(todo.length) await readList(todo,prog,true);
     return {n:todo.length,small:small.length,pick:one,err:one?'只連到一包舊資料，之後的新分點讀不到':''}; }
+  // 網站的交易日清單（data/stock/2330.txt）；算「落後行情幾天」「中間缺哪幾天」用
+  var CAL=null; function cal(){ return CAL=CAL||fetch('data/stock/2330.txt?d='+new Date().toISOString().slice(0,13)).then(function(r){ return r.ok?r.text():''; }).then(function(t){ return t.split('\n').filter(function(l){ return /^\d{8},/.test(l); }).map(function(l){ return l.slice(0,8); }); }).catch(function(){ CAL=null; return []; }); }
+  function behind(d,C){ return d&&C.length?C.filter(function(x){ return x>d; }).length:0; }
   // 目前瀏覽器裡有的資料到哪一天
-  async function state(){ var m=await get('meta'), g=await get('gov'), d=await get('bsdir'), s=m&&m.sum, D=s&&s.dates||[];
+  async function state(){ var m=await get('meta'), g=await get('gov'), d=await get('bsdir'), s=m&&m.sum, D=(s&&s.dates||[]).slice().sort(), C=await cal(), H={}; D.forEach(function(x){ H[x]=1; });
     return {dir:d?d.name:'', perm:d&&d.queryPermission?await d.queryPermission({mode:'read'}).catch(function(){ return 'prompt'; }):'', can:!!window.showDirectoryPicker,
-      br:D.length?{last:D[D.length-1],first:D[0],days:D.length,codes:s.codes,rows:s.rows}:null, gov:g?{last:g.last,days:g.days.length}:null}; }
+      br:D.length?{last:D[D.length-1],first:D[0],days:D.length,codes:s.codes,rows:s.rows,behind:behind(D[D.length-1],C),gaps:C.filter(function(x){ return x>D[0]&&x<D[D.length-1]&&!H[x]; })}:null, gov:g?{last:g.last,first:g.days[0],days:g.days.length,behind:behind(g.last,C)}:null, market:C[C.length-1]||''}; }
   // want＝{br,gov}；ui(項目, 狀態 run／ok／bad, 文字)。回傳有沒有新資料
   async function sync(dir,want,ui){
     if(busy) return false; busy=true; var fresh=false;
@@ -158,7 +161,8 @@ var BranchSync=(function(){
   // 其他頁：只有一行狀態＋「資料匯入」連結；已授權而且開著自動更新，就順便讀新檔
   async function start(id,fn){
     var box=document.getElementById(id); onNew=fn||onNew; if(!box) return;
-    var line=function(s,x){ box.innerHTML='<span class="mu">'+(s.br?'分點到 '+dash(s.br.last):'還沒匯入分點')+(s.gov?'・八大行庫到 '+dash(s.gov.last):'')+(x?'・'+x:'')+'</span>　'+LINK; };
+    var lag=function(o){ return o&&o.behind?' <span class="bslag" style="color:var(--warn,var(--mid,#b45309));font-weight:500" title="主力、隔日沖等分點數字是 '+dash(o.last)+' 的，還沒反映之後的交易日">落後行情 '+o.behind+' 個交易日</span>':''; };
+    var line=function(s,x){ box.innerHTML='<span class="mu">'+(s.br?'分點到 '+dash(s.br.last):'還沒匯入分點')+lag(s.br)+(s.gov?'・八大行庫到 '+dash(s.gov.last)+lag(s.gov):'')+(x?'・'+x:'')+'</span>　'+LINK; };
     try{ var s=await state(), o=await opts(); line(s);
       if(!s.can||!s.dir||!o.auto) return;
       if(s.perm!=='granted') return line(s,'要檢查有沒有新檔，請到資料匯入按一次');
@@ -175,7 +179,7 @@ var BranchSync=(function(){
   // 八大行庫 N 日合計（張）
   function govN(code){ GV=GV||get('gov'); return GV.then(function(g){ if(!g) return null;
     return {last:g.last,v:[1,5,10,20].map(function(n){ var w=g.days.slice(-n), s=0, miss=Math.max(0,n-w.length), hit=0; w.forEach(function(d){ var r=g.x[d][code]; if(r&&r[0]!=null){ s+=r[0]; hit++; } }); return [s,hit?miss:n]; })}; }); }
-  return {start:start,canon:canon,noTrade:noTrade,state:state,opts:opts,setOpts:function(o){ return put({bsopt:o}); },dir:function(){ return get('bsdir'); },pick:pick,sync:sync,clear:clear,main:main,gov:govN,dash:dash,isPack:function(n){ return PACK.test(n); },
+  return {start:start,cal:cal,behind:behind,canon:canon,noTrade:noTrade,state:state,opts:opts,setOpts:function(o){ return put({bsopt:o}); },dir:function(){ return get('bsdir'); },pick:pick,sync:sync,clear:clear,main:main,gov:govN,dash:dash,isPack:function(n){ return PACK.test(n); },
     files:function(L,prog){ L=[].slice.call(L); var ig=L.filter(function(f){ return /^(mainprofit|branch_row_qc|quality_issues|meta_)/i.test(f.name); }).length; L=L.filter(function(f){ return !/^(mainprofit|branch_row_qc|quality_issues|meta_)/i.test(f.name); });
       return readList(L.map(function(f){ return [f.name,function(){ return Promise.resolve(f); },f.size]; }),prog,false).then(function(r){ r.ignored=ig; return r; }); }};
 })();
