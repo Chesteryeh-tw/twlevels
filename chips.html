@@ -1118,7 +1118,7 @@ function renderCheck(){
   (x.d1||[]).forEach(function(q,i){ if(q<0&&x.m[i]>0) rk.push((i?'投信':'外資')+'最後一天轉賣'); });
   if(x.sr>=20) rk.push('券資比 '+x.sr+'%：放空有被軋的風險'); if(x.su>3) rk.push('上軌斜率 '+x.su.toFixed(1)+'%：不要波段空');
   if(x.W.indexOf('lim')>=0) rk.push('今天漲停'); if(x.W.indexOf('attn')>=0) rk.push('近期被列注意股'); if(x.W.indexOf('exd')>=0) rk.push('明天除權息'); if(x.W.indexOf('hot')>=0) rk.push('高週轉高振幅：隔天開盤追，過去多半賠');
-  var N=['不列入','候補','精選'], cell=function(n,t,veto,c){ return '<div class="ckt '+(t?c:'')+'"><span class="mu">'+n+'</span><b>'+N[t]+'</b>'+(veto.length?'<small>剔除：'+veto.map(function(k){ return R.VET[k]; }).join('、')+'</small>':'')+'</div>'; },
+  var N=['不列入','候補','精選'], cell=function(n,t,veto,c){ var g=c==='u'?1:-1, same=['四季','籌碼','位置'].filter(function(_,i){ return V.v[i]===g; }); return '<div class="ckt '+(t?c:'')+'"><span class="mu">'+n+'</span><b>'+N[t]+'</b>'+(veto.length?'<small>剔除：'+veto.map(function(k){ return R.VET[k]; }).join('、')+'</small>':t?'':'<small>'+(same.length?'只有'+same.join('、')+(g>0?'偏多':'偏空'):'四季、籌碼、位置都沒有'+(g>0?'偏多':'偏空'))+'</small>')+'</div>'; },
     ul=function(h,A,c){ return A.length?'<h3 class="ckh '+c+'">'+h+' '+A.length+'</h3><ul class="ckl">'+A.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>':''; };
   box.innerHTML='<div class="cks">'+cell('做多（波段）',L,x.VL,'u')+cell('做空',T,x.VS,'d')+'</div>'+(x.key?'<p class="note" style="margin:0 0 4px">符合「貼上軌＋營收年增」：唯一單獨回測有賺的進場，勝率約 37%。</p>':'')+
     ul('偏多',up,'up')+ul('偏空',dn,'dn')+ul('衝突與風險',rk,'wa')+'<div class="note">跟<a href="watch.html">明日名單</a>同一套規則'+(mp==null?'；這幾天的分點資料不完整，沒算主力':'')+'。做多不要開盤追，收盤前收紅才考慮。</div>';
