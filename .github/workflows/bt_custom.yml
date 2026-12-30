@@ -22,9 +22,7 @@ permissions:
   contents: write
   issues: write
 
-concurrency:
-  group: bt-custom
-  cancel-in-progress: false
+# 不設 concurrency：同組排隊只留最後一張，前面的會被取消。上網站那一步自己會處理同時推送。
 
 jobs:
   run:
