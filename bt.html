@@ -123,7 +123,7 @@ dl.vd dd{margin:0;color:var(--muted)}
       <div class="ctl" style="margin-top:8px"><label>條件三<select id="c3"></select></label></div>
       <div class="code"><input id="codeOut" readonly aria-label="回測代碼"><button class="btn" id="copy">複製</button></div>
     </details>
-    <p class="note" style="margin-top:8px">做法：訊號日收盤篩選（成交金額 ≥ 1 億）→ 隔天開盤進 → 抱滿天數收盤出。超額＝減同日全市場平均；t 用每個進場日的平均；淨＝扣成本：抱 1 天是隔天開盤進、收盤出的當沖，扣 0.235%；其他扣隔夜 0.386%。勝率＝照方向報酬 &gt; 0 的比例；平均賺、平均賠是<b>沒扣成本</b>的，剛好平盤的那幾筆兩邊都不算，所以用勝率去乘會跟淨差一點。全市場平均也只算成交金額 ≥ 1 億的股票。營收條件都等到隔月 11 日（公布完畢）才生效，沒有偷看未來。價格沒有還原除權息；10 月用還原價重算過，過關的結果都沒變。<b>回測比實際樂觀的地方</b>：隔天開盤就鎖漲停買不到的沒剔除；做空沒算借券費（約 0.08%）、借不到券、平盤以下禁空、除權息強制回補。這是探索工具，數字好看不等於可以用，要先事先登記再驗證。</p>
+    <p class="note" style="margin-top:8px">做法：訊號日收盤篩選（成交金額 ≥ 1 億）→ 隔天開盤進 → 抱滿天數收盤出。超額＝減同日全市場平均；t 用每個進場日的平均；淨＝扣成本：抱 1 天是隔天開盤進、收盤出的當沖，扣 0.235%；其他扣隔夜 0.386%，做空抱過夜再加融券手續費約 0.08%（12-30 起）。這裡是固定抱滿天數，沒有停損、停利，也沒有「收紅才買」這類進出場條件。勝率＝照方向報酬 &gt; 0 的比例；平均賺、平均賠是<b>沒扣成本</b>的，剛好平盤的那幾筆兩邊都不算，所以用勝率去乘會跟淨差一點。全市場平均也只算成交金額 ≥ 1 億的股票。營收條件都等到隔月 11 日（公布完畢）才生效，沒有偷看未來。價格沒有還原除權息；10 月用還原價重算過，過關的結果都沒變。事件頁是另一支程式，結束日差 1 天，所以那邊寫 1,356 天。<b>回測比實際樂觀的地方</b>：隔天開盤就鎖漲停買不到的沒剔除；做空沒算借不到券、平盤以下禁空、除權息強制回補。這是探索工具，數字好看不等於可以用，要先事先登記再驗證。</p>
   </section>
 </main>
 
@@ -136,7 +136,8 @@ try{ var sv=JSON.parse(localStorage.getItem('twlvBT')||'{}'); for(var k in sv) i
 function save(){ try{ localStorage.setItem('twlvBT',JSON.stringify(S)); }catch(e){} }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 function nn(x){ return x!==null&&x!==undefined&&isFinite(x); }
-function pc(x,d){ return nn(x)?(x>0?'+':'')+x.toFixed(d==null?2:d)+'%':'—'; }
+function pc(x,d){ if(!nn(x)) return '—'; x=+x.toFixed(d==null?2:d)||0; return (x>0?'+':'')+x.toFixed(d==null?2:d)+'%'; }
+function ft(t){ if(!nn(t)) return '—'; var a=t.toFixed(1); return Math.abs(t)<2&&/^-?2\.0$/.test(a)?(t<0?'-':'')+'1.9':(+a===0?'0.0':a); }          // 不到 2 的不要四捨五入成 2.0
 function cl(x){ return nn(x)&&x!==0?(x>0?'p':'n'):''; }
 var LAB={}, GRP={};
 function lab(k){ return LAB[k]||k; }
@@ -148,7 +149,7 @@ function key(a,b){
 function combos(){ return H[S.h]||{}; }
 function loadH(h){
   if(H[h]) return Promise.resolve(H[h]);
-  if(M.version!==2) return Promise.resolve(H[h]={});
+  if(!(M.version>=2)) return Promise.resolve(H[h]={});
   return fetch('data/bt_explore_h'+h+'.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():{combos:{}}; })
     .then(function(j){ return H[h]=j.combos||{}; }).catch(function(){ return H[h]={}; });
 }
@@ -177,7 +178,7 @@ function opts(sel,val,none){
     return '<optgroup label="'+esc(g[gk])+'">'+M.conditions.filter(function(c){return c[2]===gk;}).map(function(c){
       return '<option value="'+esc(c[0])+'"'+(c[0]===val?' selected':'')+'>'+esc(c[1].replace(/^小哥·/,''))+'</option>'; }).join('')+'</optgroup>'; }).join('');
 }
-function dupOff(){ [['c1',['c2']],['c2',['c1']],['c3',['c1','c2']]].forEach(function(q){ var no=q[1].map(function(z){ return $(z).value; }); Array.prototype.forEach.call($(q[0]).options,function(o){ o.disabled=!!o.value&&no.indexOf(o.value)>=0; }); }); }
+function dupOff(){ [['c1',['c2']],['c2',['c1']],['c3',['c1','c2']]].forEach(function(q){ var no=q[1].map(function(z){ return $(z).value; }); Array.prototype.forEach.call($(q[0]).options,function(o){ o.hidden=o.disabled=!!o.value&&no.indexOf(o.value)>=0; }); }); }
 function fillSel(){
   fixSel(); opts($('c1'),S.c1,false); opts($('c2'),S.c2,true); opts($('c3'),$('c3').value,true);
   var g=M.groups;
@@ -199,15 +200,19 @@ function render(){
     '<div><small>賺賠比</small><b>'+(nn(x.pay)?x.pay.toFixed(2):'—')+'</b></div>',
     '<div><small>平均賺／賠</small><b><span class="p">'+pc(x.aw,1)+'</span> <span class="n">'+pc(x.al,1)+'</span></b></div>',
     '<div><small>淨（扣成本，每筆）</small><b class="'+cl(x.net)+'">'+pc(x.net)+'</b></div>',
+    nn(x.med)?'<div><small title="把每一筆由小排到大，正中間那筆；比平均低很多代表靠少數大賺撐起來">中位數（扣成本）</small><b class="'+cl(x.med)+'">'+pc(x.med)+'</b></div>':'',
+    nn(x.p5)?'<div><small title="每 100 筆裡最差的 5 筆，至少賠這麼多">最差 5%（扣成本）</small><b class="'+cl(x.p5)+'">'+pc(x.p5,1)+'</b></div>':'',
+    nn(x.worst)?'<div><small>最慘一筆</small><b class="'+cl(x.worst)+'">'+pc(x.worst,1)+'</b></div>':'',
     '<div><small>超額</small><b class="'+cl(x.ex)+'">'+pc(x.ex)+'</b></div>',
-    '<div><small>t 值</small><b>'+(nn(x.t)?x.t.toFixed(1):'—')+'</b></div>',
+    '<div><small>t 值</small><b>'+ft(x.t)+'</b></div>',
     '<div><small title="累計超額（跟大盤比）從高點往下最大的一段，不是你的帳戶最大虧損">超額最大回落</small><b>'+x.mdd.toFixed(1)+' 點</b></div>',
-    '<div><small>2025-09 以後超額</small><b class="'+cl(x.post[1])+'">'+pc(x.post[1])+(nn(x.post[2])?' <span class="note">t '+x.post[2].toFixed(1)+'</span>':'')+'</b></div>',
+    '<div><small>2025-09 以後超額</small><b class="'+cl(x.post[1])+'">'+pc(x.post[1])+(nn(x.post[2])?' <span class="note">t '+ft(x.post[2])+'</span>':'')+'</b></div>',
     '</div>',
     '<div class="checks">'+v.checks.map(function(c){ return '<span class="'+(c.ok?'ok':'')+'">'+c.t+'</span>'; }).join('')+'</div>',
     '<div id="cv"></div>'];
   if(yrs.length) h.push('<div class="tw" style="margin-top:8px"><table class="mono"><thead><tr><th>每年超額</th>'+yrs.map(function(y){return '<th>'+y+'</th>';}).join('')+'</tr></thead><tbody><tr><td>照方向</td>'+
     yrs.map(function(y){ return '<td class="'+cl(x.yr[y])+'">'+pc(x.yr[y])+'</td>'; }).join('')+'</tr></tbody></table></div>');
+  if(x.bu&&x.be) h.push('<div class="tw" style="margin-top:8px"><table class="mono"><thead><tr><th>分大盤多空</th><th>進場日</th><th>超額</th><th>t</th><th>每筆淨</th></tr></thead><tbody>'+[['大盤偏多',x.bu],['大盤偏空',x.be]].map(function(z){ var q=z[1]; return '<tr><td>'+z[0]+'</td><td>'+q[0]+'</td><td class="'+cl(q[1])+'">'+pc(q[1])+'</td><td>'+ft(q[2])+'</td><td class="'+cl(q[3])+'">'+pc(q[3])+'</td></tr>'; }).join('')+'</tbody></table></div><p class="note" style="margin-top:4px">大盤偏多＝訊號當天過半的股票站在季線上。</p>');
   $('res').innerHTML=h.join('');
   curve(k); codeOut();
 }
@@ -220,7 +225,7 @@ function curve(k){
     return; }
   var C=CV[hz], ex=C.curves&&C.curves[k];
   if(!ex||!ex.length){ el.innerHTML='<p class="note" style="margin-top:8px">這個持有天數還沒有累計曲線（要重跑一次回測工具資料）。</p>'; return; }
-  var sg=S.dir==='L'?1:-1, cost=C.cost||0.386;
+  var sg=S.dir==='L'?1:-1, cost=(C.cost||0.386)+(S.dir==='S'&&S.h!=='1'&&M.cost_short?M.cost_short:0);
   ex=ex.map(function(v){return v*sg;});
   var net=null;
   if(C.raw&&C.raw[k]&&C.cnt&&C.cnt[k]){ var cn=C.cnt[k]; net=C.raw[k].map(function(v,i){ return sg*v-cost*cn[i]; }); }
@@ -259,7 +264,7 @@ function rank(){
       return '<th class="so'+(on?' on':'')+'" data-f="'+c[0]+'" aria-sort="'+(on?(sg<0?'descending':'ascending'):'none')+'">'+c[1]+(on?(sg<0?' ▼':' ▲'):'')+'</th>'; }).join('')+'</tr></thead><tbody>'+
     shown.map(function(r){ var x=r.x, v=r.v;
       return '<tr class="go" data-k="'+esc(r.k)+'"><td style="font-family:inherit">'+esc(r.name)+'</td><td>'+x.n.toLocaleString('en-US')+'</td><td>'+x.win.toFixed(0)+'%</td>'+
-        '<td class="'+cl(x.ex)+'">'+pc(x.ex)+'</td><td>'+x.t.toFixed(1)+'</td><td class="'+cl(x.net)+'">'+pc(x.net)+'</td><td><span class="tag '+v.tag[0]+'">'+v.tag[1]+'</span></td></tr>'; }).join('')+'</tbody></table>';
+        '<td class="'+cl(x.ex)+'">'+pc(x.ex)+'</td><td>'+ft(x.t)+'</td><td class="'+cl(x.net)+'">'+pc(x.net)+'</td><td><span class="tag '+v.tag[0]+'">'+v.tag[1]+'</span></td></tr>'; }).join('')+'</tbody></table>';
   Array.prototype.forEach.call(document.querySelectorAll('#rank th.so'),function(th){ th.onclick=function(){
     var g=th.getAttribute('data-f'); if(S.rk===g) S.rkd=String(-S.rkd); else { S.rk=g; S.rkd=g==='name'?'1':'-1'; } save(); rank(); }; });
   Array.prototype.forEach.call(document.querySelectorAll('#rank tr.go'),function(tr){ tr.onclick=function(){
