@@ -202,7 +202,7 @@ function render(){
     '<div><small>淨（扣成本，每筆）</small><b class="'+cl(x.net)+'">'+pc(x.net)+'</b></div>',
     nn(x.med)?'<div><small title="把每一筆由小排到大，正中間那筆；比平均低很多代表靠少數大賺撐起來">中位數（扣成本）</small><b class="'+cl(x.med)+'">'+pc(x.med)+'</b></div>':'',
     nn(x.p5)?'<div><small title="每 100 筆裡最差的 5 筆，至少賠這麼多">最差 5%（扣成本）</small><b class="'+cl(x.p5)+'">'+pc(x.p5,1)+'</b></div>':'',
-    nn(x.worst)?'<div><small>最慘一筆</small><b class="'+cl(x.worst)+'">'+pc(x.worst,1)+'</b></div>':'',
+    // 最慘一筆不顯示：這裡的價格沒還原，會抓到股票分割（例如 −96%），不是真的賠（12-30）
     '<div><small>超額</small><b class="'+cl(x.ex)+'">'+pc(x.ex)+'</b></div>',
     '<div><small>t 值</small><b>'+ft(x.t)+'</b></div>',
     '<div><small title="累計超額（跟大盤比）從高點往下最大的一段，不是你的帳戶最大虧損">超額最大回落</small><b>'+x.mdd.toFixed(1)+' 點</b></div>',
