@@ -99,7 +99,8 @@ dl.vd dd{margin:0;color:var(--muted)}
     <details style="margin-top:8px"><summary>怎麼算的</summary><p class="note">訊號日收盤後選股（成交 ≥ 1 億、不是一價到底），隔天進場。最多同時符合 5 個條件。停損、停利在盤中碰到就出場，開盤已經跳過去的用開盤價；同一天都碰到時當作先停損。跌破均線、移動停利看收盤，隔天開盤出場。一價漲跌停賣不掉就順延。同一檔還沒賣掉以前不再買。成本：抱過夜 0.386%（做空 0.466%）、當天進出 0.235%，再加滑價 0.3%。價格已還原權息與分割。帳戶是最多同時抱 10 檔、每檔十分之一，訊號太多隨機挑，跑 60 次。期間 2021-02～2026-09；分點、集保大戶歷史不夠長，不能選。做空沒算借不到券、平盤以下禁空。</p></details></section>
   <section class="card" id="sim" data-view="s" hidden>
     <div class="head"><b>照著做，帳戶會怎樣</b><span class="tag unv">探索</span></div>
-    <p class="note" id="simN" style="margin:4px 0 8px">載入中…</p>
+    <div class="seg" id="sDir" style="width:fit-content;margin-top:8px"><button data-v="L">做多</button><button data-v="S">做空</button></div>
+    <p class="note" id="simN" style="margin:8px 0">載入中…</p>
     <div class="tw" id="simT"></div>
     <div id="simD"></div>
   </section>
@@ -292,17 +293,28 @@ function rank(){
     var ks=tr.getAttribute('data-k').split('|'); S.c1=ks[0]; S.c2=ks[1]||''; $('c1').value=S.c1; $('c2').value=S.c2; save(); render(); $('res').scrollIntoView({behavior:'smooth',block:'start'}); }; });
 }
 /* 帳戶模擬（12-30）：data/bt_check.json，12-26 事先登記的健檢，這裡只是把結果畫出來 */
-var CK=null, SOUT={S1:'跌破月線隔天賣，最多 20 天',S2:'跌破月線隔天賣，最多 20 天',S3:'抱滿 20 天',S4:'抱滿 20 天',S5:'抱滿 10 天'};
+var CK=null, PK=null, SOUT={S1:'跌破月線隔天賣，最多 20 天',S2:'跌破月線隔天賣，最多 20 天',S3:'抱滿 20 天',S4:'抱滿 20 天',S5:'抱滿 10 天'}, SIN={L1:'支撐下緣停損，最多 10 天',L2:'支撐下緣停損，最多 10 天',S1:'壓力上緣停損，當天補',S2:'壓力上緣停損，最多 5 天'};
 function sim(){
-  if(!CK){ fetch('data/bt_check.json?t='+Date.now(),{cache:'no-store'}).then(function(q){ return q.json(); }).then(function(j){ CK=j; sim(); }).catch(function(){ $('simN').textContent='讀不到帳戶模擬資料。'; }); return; }
-  var m=CK.meta, K=Object.keys(CK.s).filter(function(k){ return CK.s[k].sim; }).sort(function(a,b){ return CK.s[b].sim.cagr[1]-CK.s[a].sim.cagr[1]; }), one=function(a,b){ return '<b class="'+cl(a[1])+'">'+pc(a[1],0)+'</b><br><span class="note">'+pc(a[0],0)+'～'+pc(a[2],0)+'</span>'; };
-  $('simN').innerHTML=m.start.slice(0,4)+'-'+m.start.slice(4,6)+'～'+m.end.slice(0,4)+'-'+m.end.slice(4,6)+'，'+m.days.toLocaleString('en-US')+' 天。最多同時抱 <b>10 檔</b>，每檔投入當時資產的十分之一；訊號太多就隨機挑，跑 200 次，大字是中間那次，小字是比較差的一成到比較好的一成。已扣稅費 '+m.cost+'% 和滑價 '+m.slip+'%，開盤漲停買不到、跌停賣不掉都算進去，<b>沒有設停損</b>。';
-  $('simT').innerHTML='<table class="mono"><thead><tr><th>策略（隔天開盤買）</th><th>一年報酬</th><th title="帳戶從最高點往下最大的一段">帳戶最大跌幅</th><th title="同樣買賣方法，股票隨機挑">隨機挑股</th><th>每筆平均</th><th>每筆中位數</th><th>勝率</th></tr></thead><tbody>'+K.map(function(k){ var x=CK.s[k], z=x.L[3];
-    return '<tr class="go" data-s="'+k+'"><td style="font-family:inherit">'+(S.ss===k?'▸ ':'')+esc(x.name.replace(/→.*/,''))+'<br><span class="note">'+SOUT[k]+'</span></td><td>'+one(x.sim.cagr)+'</td><td>'+one(x.sim.mdd)+'</td><td>'+one(x.sim_ctl.cagr)+'</td><td class="'+cl(z.net)+'">'+pc(z.net)+'</td><td class="'+cl(z.med)+'">'+pc(z.med)+'</td><td>'+z.win.toFixed(0)+'%</td></tr>'; }).join('')+'</tbody></table>';
-  var x=CK.s[S.ss]||CK.s[K[0]], tb=function(h,o,ks){ return '<div class="tw" style="margin-top:10px"><table class="mono"><thead><tr><th>'+h+'</th><th>筆數</th><th>每筆淨</th><th>中位數</th><th>勝率</th><th>超額</th></tr></thead><tbody>'+ks.filter(function(q){ return o[q]; }).map(function(q){ var z=o[q]; return '<tr><td>'+q+'</td><td>'+z.n.toLocaleString('en-US')+'</td><td class="'+cl(z.net)+'">'+pc(z.net)+'</td><td class="'+cl(z.med)+'">'+pc(z.med)+'</td><td>'+z.win.toFixed(0)+'%</td><td class="'+cl(z.ex)+'">'+pc(z.ex)+'</td></tr>'; }).join('')+'</tbody></table></div>'; };
-  $('simD').innerHTML='<h3 style="font-size:14px;margin:16px 0 0">'+esc(x.name.replace(/→.*/,''))+'</h3>'+tb('分年份',x.year,Object.keys(x.year))+tb('訊號當天的大盤',x.regime,['多頭','急跌','盤整','空頭'])+'<p class="note" style="margin-top:8px">點上面的策略換看別條。中位數遠低於平均，代表多數單是賠的，靠少數大賺撐起來，中途停掉就拿不到那幾筆。明日名單的「收紅才買、停損」還沒測，不在這張表裡。都是已經看過的歷史資料，不是對未來的保證。</p>';
-  Array.prototype.forEach.call(document.querySelectorAll('#simT tr.go'),function(t){ t.onclick=function(){ S.ss=t.getAttribute('data-s'); save(); sim(); }; });
+  if(!CK){ Promise.all(['bt_check','bt_picks'].map(function(f){ return fetch('data/'+f+'.json?t='+Date.now(),{cache:'no-store'}).then(function(q){ return q.ok?q.json():null; }).catch(function(){ return null; }); })).then(function(v){ if(!v[0]||!v[1]){ $('simN').textContent='讀不到帳戶模擬資料。'; return; } CK=v[0]; PK=v[1]; sim(); }); return; }
+  var m=PK.meta, L=S.sd!=='S', T=[], nm=function(x){ return x.replace(/→.*/,''); };
+  ['L1','L2','S1','S2'].forEach(function(k){ if((k[0]==='L')!==L) return; var x=PK.main[k]; T.push({id:'p'+k,n:'明日名單 '+x.name,o:SIN[k],c:x.acc.cagr,m:x.acc.mdd,r:x.ctl_acc.cagr,z:x.all,tag:x.judge==='通過'?['pass','通過']:['anti','沒過'],x:x}); });
+  if(L){ PK.rev.forEach(function(x,i){ if(x.few) return; T.push({id:'r'+i,n:'強勢＋營收創新高',o:x.name,c:x.acc.cagr,m:x.acc.mdd,z:x.all,tag:['unv','探索'],x:x}); });
+    Object.keys(CK.s).forEach(function(k){ var x=CK.s[k]; if(x.sim) T.push({id:k,n:nm(x.name),o:'隔天開盤買，'+SOUT[k],c:x.sim.cagr,m:x.sim.mdd,r:x.sim_ctl.cagr,z:x.L[3],tag:x.judge==='維持'?['filter','健檢維持']:['unv',x.judge],x:x}); }); }
+  T.sort(function(a,b){ return b.c[1]-a.c[1]; }); if(!T.some(function(t){ return t.id===S.ss; })) S.ss=T[0].id;
+  Array.prototype.forEach.call($('sDir').children,function(b){ b.classList.toggle('on',(b.getAttribute('data-v')==='L')===L); });
+  var one=function(a){ return a?'<b class="'+cl(a[1])+'">'+pc(a[1],0)+'</b><br><span class="note">'+pc(a[0],0)+'～'+pc(a[2],0)+'</span>':'—'; };
+  $('simN').innerHTML=m.start.slice(0,4)+'-'+m.start.slice(4,6)+'～'+m.end.slice(0,4)+'-'+m.end.slice(4,6)+'，'+m.days.toLocaleString('en-US')+' 天。最多同時抱 <b>10 檔</b>、每檔十分之一；訊號太多就隨機挑，跑很多次，大字是中間那次，小字是較差一成到較好一成。已扣稅費和滑價 0.3%，漲停買不到、跌停賣不掉都算進去。'+(L?'<b>明日名單做多精選沒過回測。</b>':'<b>明日名單做空精選沒過回測，兩種抱法都賠。</b>');
+  $('simT').innerHTML='<table class="mono"><thead><tr><th>策略</th><th>一年報酬</th><th title="帳戶從最高點往下最大的一段">帳戶最大跌幅</th><th title="同樣買賣方法，股票隨機挑">隨機挑股</th><th>每筆平均</th><th>每筆中位數</th><th>勝率</th><th></th></tr></thead><tbody>'+T.map(function(t){ return '<tr class="go" data-s="'+t.id+'"><td style="font-family:inherit">'+(S.ss===t.id?'▸ ':'')+esc(t.n)+'<br><span class="note">'+esc(t.o)+'</span></td><td>'+one(t.c)+'</td><td>'+one(t.m)+'</td><td>'+one(t.r)+'</td><td class="'+cl(t.z.net)+'">'+pc(t.z.net)+'</td><td class="'+cl(t.z.med)+'">'+pc(t.z.med)+'</td><td>'+t.z.win.toFixed(0)+'%</td><td><span class="tag '+t.tag[0]+'">'+t.tag[1]+'</span></td></tr>'; }).join('')+'</tbody></table>';
+  var t=T.filter(function(q){ return q.id===S.ss; })[0], x=t.x, h='<h3 style="font-size:14px;margin:16px 0 0">'+esc(t.n)+'（'+esc(t.o)+'）</h3>';
+  if(x.ck) h+='<div class="checks">'+['扣完成本有賺','贏大盤且 t ≥ 2','贏隨機挑股且 t ≥ 2','2021-02～2025-08 也成立'].map(function(q,i){ return '<span class="'+(x.ck[i]?'ok':'')+'">'+q+'</span>'; }).join('')+'</div>';
+  h+=mTb('分年份',Object.keys(x.year).map(function(y){ return [y,x.year[y]]; }))+(x.regime?mTb('訊號當天的大盤',['多頭','急跌','盤整','空頭'].map(function(q){ return [q,x.regime[q]]; })):mTb('訊號當天的大盤',[['偏多',x.bull],['偏空',x.bear]]));
+  if(x.how) h+='<p class="note" style="margin-top:8px">出場原因：'+x.how.map(function(q){ return q[0]+' '+(q[1]/x.all.n*100).toFixed(0)+'%（平均 '+pc(q[2])+'）'; }).join('、')+'。</p>';
+  var sd=PK.side[S.ss.slice(1)]; if(S.ss[0]==='p'&&sd) h+='<div class="tw" style="margin-top:10px"><table class="mono"><thead><tr><th>一次只改一件事</th><th>筆數</th><th>每筆淨</th><th>超額</th><th>t</th><th>一年報酬</th></tr></thead><tbody>'+sd.filter(function(q){ return q.all; }).map(function(q){ return '<tr><td style="font-family:inherit">'+esc(q.name)+'</td><td>'+q.all.n.toLocaleString('en-US')+'</td><td class="'+cl(q.all.net)+'">'+pc(q.all.net)+'</td><td class="'+cl(q.all.ex)+'">'+pc(q.all.ex)+'</td><td>'+ft(q.all.t)+'</td><td class="'+cl(q.acc.cagr[1])+'">'+pc(q.acc.cagr[1],0)+'</td></tr>'; }).join('')+'</tbody></table></div><p class="note" style="margin-top:4px">這張表只供參考，不能拿來說哪個版本有效。</p>';
+  if(S.ss[0]==='r') h+='<p class="note" style="margin-top:8px">這幾個版本是在看過的資料上比出來的，只能當探索。原本登記的做法（抱 5 天）仍照計畫在 2027 年 5 月用新資料判定。</p>';
+  $('simD').innerHTML=h+'<p class="note" style="margin-top:8px">點上面的策略換看別條。中位數遠低於平均，代表多數單是賠的，靠少數大賺撐起來。都是已經看過的歷史資料，不是對未來的保證。</p>';
+  Array.prototype.forEach.call(document.querySelectorAll('#simT tr.go'),function(q){ q.onclick=function(){ S.ss=q.getAttribute('data-s'); save(); sim(); }; });
 }
+document.getElementById('sDir').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b){ S.sd=b.getAttribute('data-v'); save(); sim(); } });
 function setView(){ Array.prototype.forEach.call(document.querySelectorAll('main>section'),function(e){ e.hidden=(e.getAttribute('data-view')||'f')!==S.view; }); if(S.view==='s') sim(); if(S.view==='m') mk(); }
 /* 自己組合（12-30）：選好 → 開一張預填的 GitHub 單子 → bt_custom.yml 跑 → data/bt_custom/<編號>.json。代碼規則要跟 bt_custom.py parse() 一樣 */
 var MC=null, MH=[], MPOLL=0, MQ={L:{c:[],d:'20',s:'8',t:'',m:'20',r:'',e:'open'},S:{c:[],d:'5',s:'8',t:'',m:'',r:'',e:'open'}}; if(S.mq) try{ MQ=JSON.parse(S.mq); }catch(e){}

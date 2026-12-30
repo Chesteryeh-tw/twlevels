@@ -91,9 +91,19 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 每次都從最新的 main 開始，只放這次的結果檔，再重建清單；連續送好幾組也不會互相蓋掉（12-30 修）
           # 只加結果統計；絕對不要 git add data/（FinMind 原始資料不能進 repo）
-          if [ "$TASK" = picks ]; then git add -f data/bt_picks.json; else git add -f data/bt_custom; fi
-          git diff --cached --quiet || { git commit -qm "回測結果：$TASK"; for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done; }
+          mkdir -p /tmp/r
+          if [ "$TASK" = picks ]; then cp data/bt_picks.json /tmp/r/; else cp "data/bt_custom/$(python -c "import os, bt_custom as b; print(b.parse(os.environ['CODE'])['id'])").json" /tmp/r/; fi
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            if [ "$TASK" = picks ]; then cp /tmp/r/bt_picks.json data/; git add -f data/bt_picks.json
+            else cp /tmp/r/*.json data/bt_custom/; python bt_custom.py --index; git add -f data/bt_custom; fi
+            if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+            git commit -qm "回測結果：$TASK" && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          echo "::error::結果算好了但推不上網站"; exit 1
       - name: 回覆單子
         if: always() && env.NO != ''
         run: |

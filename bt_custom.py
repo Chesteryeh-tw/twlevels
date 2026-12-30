@@ -9,6 +9,7 @@
 條件最多 5 個。只認下面表裡的代號和數字，其他一律拒絕（單子的內容不會被當成指令執行）。
 用法：python bt_custom.py "<代碼>" ；python bt_custom.py --list（只輸出條件表 data/bt_custom/conds.json）
 """
+import glob
 import hashlib
 import json
 import os
@@ -204,7 +205,24 @@ def conds_json():
     return dict(max=MAXC, conds=[[c[0], c[1], c[2]] for c in CONDS], ex={k: list(v) for k, v in EX.items()})
 
 
+def index():
+    """由結果檔重建清單（網頁「跑過的」），新的在前"""
+    L = []
+    for f in glob.glob(os.path.join(OUT, "*.json")):
+        if os.path.basename(f) in ("conds.json", "index.json"):
+            continue
+        r = json.load(open(f, encoding="utf-8"))
+        a = r.get("all") or {}
+        L.append(dict(id=r["id"], code=r["code"], made=r["made"], n=a.get("n", r.get("n")), net=a.get("net"), t=a.get("t"),
+                      cagr=(r.get("acc") or {}).get("cagr"), ok=all(r.get("ck") or [False])))
+    L.sort(key=lambda x: x["made"], reverse=True)
+    with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as f:
+        json.dump(L, f, ensure_ascii=False, separators=(",", ":"))
+
+
 def main():
+    if "--index" in sys.argv:
+        return index()
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "conds.json"), "w", encoding="utf-8") as f:
         json.dump(conds_json(), f, ensure_ascii=False, separators=(",", ":"))
@@ -214,16 +232,8 @@ def main():
     r = run(o)
     with open(os.path.join(OUT, o["id"] + ".json"), "w", encoding="utf-8") as f:
         json.dump(r, f, ensure_ascii=False, separators=(",", ":"))
-    p = os.path.join(OUT, "index.json")
-    try:
-        L = json.load(open(p, encoding="utf-8"))
-    except (OSError, ValueError):
-        L = []
-    L = [x for x in L if x["id"] != o["id"]]
     a = r.get("all") or {}
-    L.insert(0, dict(id=o["id"], code=o["code"], made=r["made"], n=a.get("n", r.get("n")), net=a.get("net"), t=a.get("t"), cagr=(r.get("acc") or {}).get("cagr"), ok=all(r.get("ck") or [False])))
-    with open(p, "w", encoding="utf-8") as f:
-        json.dump(L, f, ensure_ascii=False, separators=(",", ":"))
+    index()
     print("::notice title=自己組合 %s::%s 筆數 %s 每筆淨 %s t %s 帳戶 %s（%s 秒）" % (o["id"], o["code"], a.get("n"), a.get("net"), a.get("t"), (r.get("acc") or {}).get("cagr"), r.get("sec")))
 
 
