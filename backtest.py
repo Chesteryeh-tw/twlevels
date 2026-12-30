@@ -117,7 +117,7 @@ def load_ca_factors():
     with open(CA_PATH, encoding="utf-8") as fh:
         for r in _csv.DictReader(fh):
             try:
-                pc, rp = float(r["prev_close"]), float(r["ref_price"])
+                pc, rp = (float(r[k].replace(",", "")) for k in ("prev_close", "ref_price"))      # 千元以上有逗號（12-30 修）
             except (TypeError, ValueError):
                 continue
             if pc <= 0 or rp <= 0:

@@ -68,7 +68,7 @@ td a,.st a{color:var(--accent);text-decoration:none}
 .dir.long{color:var(--res);background:var(--res-bg)} .dir.short{color:var(--sup);background:var(--sup-bg)}
 #pick{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:13px} #pick label{color:var(--muted)} #pick .b{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer} #pke{color:var(--warn)}
 .gd{margin:0 0 14px} details.info.gd>div{color:var(--text)} .gd h3{font-size:14px;margin:16px 0 6px} .gd p{margin:0 0 6px} .gd ol{margin:0;padding-left:20px} .gd li{margin:3px 0} .gd .fn{color:var(--muted);margin-top:6px}
-.anti1{font-size:11px;color:var(--warn);background:var(--warn-bg);border-radius:5px;padding:0 5px;margin-left:4px} .fl2{display:inline-block;font-size:11.5px;color:var(--warn);background:var(--warn-bg);border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}
+.anti1{font-size:11px;color:var(--warn);background:var(--warn-bg);border-radius:5px;padding:0 5px;margin-left:4px} .fl2.sf{color:var(--muted)!important;background:var(--surface2)!important} .fl2{display:inline-block;font-size:11.5px;color:var(--warn);background:var(--warn-bg);border-radius:5px;padding:0 5px;margin-left:4px;white-space:nowrap}
 table.gt{table-layout:fixed} .gt th,.gt td{white-space:normal;text-align:left;vertical-align:top;cursor:auto;line-height:1.6} .gt tbody tr:last-child td{border-bottom:0} .gt .sea{margin-left:0}
 .s5 th:nth-child(1){width:64px} .s5 th:nth-child(2){width:17%} .s5 th:nth-child(4){width:22%} .s5 th:nth-child(5){width:22%} .s3 th:nth-child(1){width:140px} .s3 th:nth-child(3){width:34%}
 .empty{color:var(--muted);font-size:13px;padding:6px 0}
@@ -105,7 +105,7 @@ table.gt{table-layout:fixed} .gt th,.gt td{white-space:normal;text-align:left;ve
     <div class="top1"><b id="ct"></b><span id="cs"></span>
       <span class="r"><button class="b" id="pv">‹ 上一檔</button><button class="b" id="nx">下一檔 ›</button>
         <span class="seg" id="rg"><button data-r="63">3 月</button><button data-r="126" class="on">6 月</button><button data-r="250">1 年</button></span>
-        <a class="b" id="l1">籌碼看板</a><a class="b" id="l2">乖離點位</a><button class="b" id="cx" aria-label="關閉走勢圖">關閉</button></span></div>
+        <a class="b" id="l1">籌碼看板</a><a class="b" id="l2">乖離點位</a><a class="b" id="l3">三線點位</a><button class="b" id="cx" aria-label="關閉走勢圖">關閉</button></span></div>
     <div class="rd" id="rd"></div>
     <div id="kc"></div>
     <div class="lg" id="lg"></div>
@@ -150,7 +150,7 @@ table.gt{table-layout:fixed} .gt th,.gt td{white-space:normal;text-align:left;ve
 </div>
 <script src="site.js?v=20261229"></script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="branchsync.js?v=20261229"></script>
+<script src="branchsync.js?v=20261230"></script>
 <script>
 (function(){
 var $=function(i){ return document.getElementById(i); };
@@ -185,7 +185,7 @@ var MINP=.01;
 function vol(c,i){ var r=S.d.rows[c], a=r&&r[18]; return !a?0:i===0?0:a[i-1]; }
 function seaOf(c,r){ return $('mainOn').checked?r[10].filter(function(s){ return mainOK(c,s); }):r[10]; }
 function mainCell(c){ var m=MN.m&&MN.m[c]; if(!m) return '—';
-  return [1,2,3].map(function(i){ var x=m[i], v=vol(c,i); return x[1]>1?'<span class="mu">缺</span>':'<span class="'+(v&&Math.abs(x[0])<v*MINP?'mu':cls(x[0]))+'"'+(v?' title="占同期成交量 '+(x[0]/v*100).toFixed(1)+'%"':'')+'>'+Math.round(x[0]).toLocaleString('en-US')+(x[1]?'*':'')+'</span>'; }).join('／'); }
+  return [1,2,3].map(function(i){ var x=m[i], v=vol(c,i), z=Math.round(x[0]).toLocaleString('en-US')+' 張'; return x[1]>1?'<span class="mu">缺</span>':'<span class="'+(v&&Math.abs(x[0])<v*MINP?'mu':cls(x[0]))+'" title="'+z+'">'+(v?sp1(x[0]/v*100):z)+(x[1]?'*':'')+'</span>'; }).join('／'); }
 function loadMain(){
   return new Promise(function(res){
     var rq; try{ rq=indexedDB.open('twlvBroker',2); }catch(e){ return res(null); }
@@ -215,8 +215,9 @@ function loadMain(){
   });
 }
 var S={d:null,sea:'all',flg:'',ind:'',sort:'code',dir:1,shown:150};
-function n2(x){ return x==null?'—':(+x).toFixed(2); }
-function pc(x){ return x==null?'—':(x>0?'+':'')+(+x).toFixed(2)+'%'; }
+function n2(x){ return x==null?'—':(+(+x).toFixed(2)||0).toFixed(2); }
+function pc(x){ if(x==null) return '—'; x=+(+x).toFixed(2)||0; return (x>0?'+':'')+x.toFixed(2)+'%'; }
+function sp1(x){ x=+(+x).toFixed(1)||0; return (x>0?'+':'')+x.toFixed(1)+'%'; }
 function cls(x){ return x==null?'':(x>0?'up':(x<0?'dn':'')); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function rows(){
@@ -242,7 +243,7 @@ function counts(){
   $('flg').innerHTML=FLG.map(function(s){ return '<button data-f="'+s[0]+'"'+(S.flg===s[0]?' class="on"':'')+'>'+s[1]+(s[0]?'<span class="n">'+(f[s[0]]||0)+'</span>':'')+'</button>'; }).join('');
 }
 function table(){
-  var R=rows(), H=[['code','代號'],['name','名稱'],['close','收'],['chg','漲跌'],['sea','季節'],['s20','月斜'],['su','上軌斜'],['pos','位階'],['bw','帶寬'],['by','年線乖離'],['vr','量比'],['mn','主力 5／10／20'],['yl','殖利率'],['ind','產業'],['fl','旗標']];
+  var R=rows(), H=[['code','代號'],['name','名稱'],['close','收'],['chg','漲跌'],['sea','季節'],['s20','月斜'],['su','上軌斜'],['pos','位階'],['bw','帶寬'],['by','年線乖離'],['vr','量比'],['mn','主力占量 5／10／20 日'],['yl','殖利率'],['ind','產業'],['fl','旗標']];
   var h='<thead><tr>'+H.map(function(x){ return '<th data-k="'+x[0]+'"'+(x[0]==='name'||x[0]==='sea'||x[0]==='ind'||x[0]==='fl'?' class="l"':'')+'>'+x[1]+(S.sort===x[0]?(S.dir>0?' ▲':' ▼'):'')+'</th>'; }).join('')+'</tr></thead><tbody>';
   R.slice(0,S.shown).forEach(function(r){
     h+='<tr data-c="'+r[0]+'"'+(r[0]===CH.code?' class="cur"':'')+'><td><a href="chips.html#'+r[0]+'">'+r[0]+'</a></td><td class="l">'+esc(r[1])+'</td><td class="num">'+n2(r[2])+'</td>'+
@@ -260,12 +261,14 @@ function stTags(k,c){ var r=S.d.rows[c]||[], g=r[2]||0, vr=r[9], a=[], dp=(S.d.d
   if(dp) a.push('處置中，到 '+dp.end.slice(5));
   if(k==='chanTop'){ if(vr>=2&&g>0) a.push('帶量上攻，可能是突破'); if(m&&[1,2,3].every(function(i){ return m[i][1]<=1&&m[i][0]>0; })) a.push('主力連買'); }
   else if(k==='autumn2'){ if(g>=9.5) a.push('今天漲停'); }
-  else { if(k==='bigrun'&&g>=9.5) a.push('今天已漲停'); else if(k==='bigrun'&&g>=5) a.push('今天已大漲'); if(g<=-5) a.push('今天大跌'); else if(k==='firstPB'&&g<=-3) a.push('今天跌 3% 以上'); }
+  else { if(g>=9.5) a.push('今天已漲停'); else if(k==='bigrun'&&g>=5) a.push('今天已大漲'); if(g<=-5) a.push('今天大跌'); else if(k==='firstPB'&&g<=-3) a.push('今天跌 3% 以上'); }
   return a; }
+// 只提醒、不影響排序（12-30）：主力 5 日賣超占成交量 5% 以上、量比不到 0.5（飆股前置本來就要量縮，不標）
+function softTags(k,c){ if(k==='chanTop'||k==='autumn2') return []; var r=S.d.rows[c]||[], m=MN.m&&MN.m[c]&&MN.m[c][1], v=vol(c,1), a=[]; if(m&&m[1]<=1&&v&&m[0]<=-.05*v) a.push('主力 5 日在賣'); if(k!=='bigrun'&&r[9]!=null&&r[9]<.5) a.push('量很少'); return a; }
 function strat(){
   $('strat').innerHTML=STRAT.map(function(s){
     var A=(S.d.strat[s[0]]||[]).map(function(c){ return [c,stTags(s[0],c)]; }).sort(function(a,b){ return a[1].length-b[1].length||(a[0]<b[0]?-1:1); }), bad=A.filter(function(a){ return a[1].length; }).length;
-    var L=A.map(function(a){ var c=a[0], r=S.d.rows[c]||[], m=MN.m&&MN.m[c]&&MN.m[c][1]; return '<li><span><a href="chips.html#'+c+'">'+c+'</a> '+esc(r[0]||'')+a[1].map(function(t){ return '<span class="fl2">'+t+'</span>'; }).join('')+'</span><span class="num">'+n2(r[1])+' <span class="'+cls(r[2])+'">'+pc(r[2])+'</span><small class="mu" style="display:block;text-align:right">量比 '+n2(r[9])+(m&&m[1]<=1?'　主力5日 '+Math.round(m[0]).toLocaleString('en-US'):'')+'</small></span></li>'; });
+    var L=A.map(function(a){ var c=a[0], r=S.d.rows[c]||[], m=MN.m&&MN.m[c]&&MN.m[c][1]; return '<li><span><a href="chips.html#'+c+'">'+c+'</a> '+esc(r[0]||'')+a[1].map(function(t){ return '<span class="fl2">'+t+'</span>'; }).join('')+softTags(s[0],c).map(function(t){ return '<span class="fl2 sf">'+t+'</span>'; }).join('')+'</span><span class="num">'+n2(r[1])+' <span class="'+cls(r[2])+'">'+pc(r[2])+'</span><small class="mu" style="display:block;text-align:right">量比 '+n2(r[9])+(m&&m[1]<=1?'　主力5日 '+Math.round(m[0]).toLocaleString('en-US')+' 張'+(vol(c,1)?'（'+sp1(m[0]/vol(c,1)*100)+'）':''):'')+'</small></span></li>'; });
     return '<div class="card st" style="margin:0;box-shadow:none"><h2>'+s[1]+' <span class="dir '+s[2]+'">'+(s[2]==='long'?'多':'空')+'</span> <span class="mu num" style="font-size:12px;margin-left:auto">'+L.length+' 檔'+(bad?'，其中 '+bad+' 檔要留意':'')+'</span></h2>'+
       '<p class="cond">'+s[3]+'</p>'+(L.length?'<ul>'+L.join('')+'</ul>':'<div class="empty">今天沒有</div>')+'</div>';
   }).join('');
@@ -273,7 +276,7 @@ function strat(){
 function groups(){
   var on=$('mainOn').checked, C={}; Object.keys(S.d.rows).forEach(function(c){ var x=S.d.rows[c]; if(c.slice(0,2)==='00'||!x[13]) return; var se=seaOf(c,x), g=C[x[13]]=C[x[13]]||[0,0]; if(se.indexOf('summer')>=0) g[0]++; if(se.indexOf('autumn')>=0||x[11].indexOf('fw60')>=0) g[1]++; });
   var G=(S.d.inds||[]).map(function(g){ g=g.slice(); var q=C[g[0]]||[0,0]; g[5]=q[0]; g[6]=q[1]; return g; }), H=['產業','檔數','今天','近 20 天','站上月線',on?'盛夏（加主力）':'盛夏','秋／警訊','處置中','近 30 天注意'];
-  $('ind').innerHTML='<option value="">全部產業</option>'+G.map(function(g){ return g[0]; }).sort().map(function(g){ return '<option'+(S.ind===g?' selected':'')+'>'+esc(g)+'</option>'; }).join('');
+  $('ind').innerHTML='<option value="">全部產業</option>'+Object.keys(C).sort().map(function(g){ return '<option'+(S.ind===g?' selected':'')+'>'+esc(g)+'</option>'; }).join('');
   if(!G.length){ $('gt').innerHTML='<tr><td class="l mu">產業別資料還沒抓到</td></tr>'; return; }
   $('gt').innerHTML='<thead><tr>'+H.map(function(x,i){ return '<th'+(i?'':' class="l"')+'>'+x+'</th>'; }).join('')+'</tr></thead><tbody>'+G.map(function(g){
     return '<tr><td class="l"><a href="#" data-g="'+esc(g[0])+'">'+esc(g[0])+'</a></td><td class="num">'+g[1]+'</td><td class="num '+cls(g[2])+'">'+pc(g[2])+'</td><td class="num '+cls(g[3])+'">'+pc(g[3])+'</td>'+
@@ -315,7 +318,7 @@ function openC(c,scroll){
   CH.code=c; var tok=++CH.tok, r=S.d.rows[c]; history.replaceState(null,'','#'+c);
   $('cc').hidden=false; $('pk').value=c+' '+((r&&r[0])||''); $('ct').textContent=c+' '+((r&&r[0])||(S.d.stale&&S.d.stale[c]&&S.d.stale[c][0])||'');
   $('cs').innerHTML=r?seaOf(c,r).map(function(s){ return '<span class="sea '+s+'">'+SNAME[s]+'</span>'; }).join('')+flHTML(r,seaOf(c,r)):'<span class="mu">今天沒交易</span>';
-  $('l1').href='chips.html#'+c; $('l2').href='bias.html#'+c; $('rd').textContent='讀取中…';
+  $('l1').href='chips.html#'+c; $('l2').href='bias.html#'+c; $('l3').href='index.html#'+c; $('rd').textContent='讀取中…';
   var i=CH.list.indexOf(c); $('pv').disabled=i<=0; $('nx').disabled=i<0||i>=CH.list.length-1;
   document.querySelectorAll('#tb tr[data-c]').forEach(function(t){ t.classList.toggle('cur',t.dataset.c===c); });
   if(scroll) $('cc').scrollIntoView({behavior:'smooth',block:'start'});

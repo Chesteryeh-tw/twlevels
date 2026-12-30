@@ -42,6 +42,7 @@
 .sitenav .brand{font:600 13px/1 var(--mono);letter-spacing:.12em;color:var(--text);text-decoration:none;white-space:nowrap}
 .sitenav .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
 .sitenav .tabs::-webkit-scrollbar{display:none}
+:where(a){color:var(--accent)}   /* 沒指定顏色的連結，淺色深色都看得清楚（12-30） */
 .sitenav .tabs a{padding:7px 11px;border-radius:7px;font-size:14px;color:var(--muted);text-decoration:none;white-space:nowrap}
 .sitenav .tabs a:hover{color:var(--text);background:var(--surface2)}
 .sitenav .tabs a.on{color:var(--accent);background:var(--accent-soft);font-weight:600}

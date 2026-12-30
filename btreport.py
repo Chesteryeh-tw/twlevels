@@ -281,7 +281,9 @@ def auto_tag(r, is_ctl):
         return ("反指標（%s）" % SCALE[h], "dn", h,
                 "照這個方向做，抱 %s 個交易日平均輸大盤 %s，而且是穩定發生的。"
                 "這不是叫你反著做，是叫你別照它進場。" % (h, pct(-ex)), None)
-    return ("未達標準", "no", "20",
+    best = max(((s * x["t"], q) for q, x in (r.get("h") or {}).items() if x and x.get("t") is not None and q in COST),
+               default=(0, "20"))[1]      # 12-30：沒過關的，數字改列 t 最高的那個天數，不再固定 20 天
+    return ("未達標準", "no", best,
             "四個持有期都沒有同時滿足「t ≥ 2」和「超額為正」。"
             "數字再漂亮也可能是雜訊。", None)
 

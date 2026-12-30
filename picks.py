@@ -163,7 +163,7 @@ def evaluate(day, iso, nxt):
                              ("fall", bool(set(bad) - {"exit3"})), ("exit3", "exit3" in bad)) if t]
         VS = [n for n, t in (("nh", code in nh), ("y3", code in y3), ("up3", su > 3), ("sq", (Y.num(k.get("sr")) or 0) >= 20), ("exd", exd)) if t]
         a20 = sum((q[2] - q[3]) / p0[4] for p0, q in zip(R[-21:-1], R[-20:])) / 20 * 100      # 近 20 天平均振幅 %
-        slow, blk = a20 < SLOW, c < o and (c / R[-2][4] - 1) * 100 <= -5
+        slow, blk = a20 < SLOW, c < o and (c / R[-2][4] - 1) * 100 <= -3      # blk 只影響排序和「藏起來」，不剔除（近一年試過剔除沒有比較好）
         key = pos >= 8 and su >= 3 and code in yp
         tl, ts = tier(vote, 1, VL, key), tier(vote, -1, VS, False, slow)
         A = h - l

@@ -6,6 +6,7 @@
 篩選條件已事先登記，2027 年 5 月判定前不能改。2026-12-29 多給三個只供顯示的欄位：oc（收盤比開盤 %）、yoy（最新月營收年增 %）、ym（哪個月）；
 並把每天的名單記進 data/watch_log.csv（只有日期、代號、收盤，照登記只看筆數、中途不看報酬）。
 """
+import glob
 import json
 import os
 
@@ -22,6 +23,27 @@ def raw_slope(code):
     if len(c) < 21:
         return None
     return round(I.pct_change(I.boll(c)[1], I.boll(c[:-1])[1]), 2)
+
+
+_C5 = []
+
+
+def chip5(code, day):
+    """外資、投信近 5 個交易日方向 [1／0／-1, 同左]，淨買賣不到 5 日量 1% 算 0（跟明日名單同一個門檻）。只供顯示。"""
+    if not _C5:
+        for f in sorted(glob.glob(os.path.join("data", "chip", "*.txt")))[-5:]:
+            with open(f, encoding="utf-8") as fh:
+                _C5.append((os.path.basename(f)[:8], {l.split(",")[0]: l.split(",")[1:3] for l in fh.read().splitlines()[1:]}))
+    if len(_C5) < 5 or _C5[-1][0] != day:
+        return None
+    with open(os.path.join("data", "stock", code + ".txt"), encoding="utf-8") as fh:
+        vol = {l.split(",")[0]: float(l.split(",")[5] or 0) for l in fh if l[:1].isdigit()}
+    v = sum(vol.get(d, 0) for d, _ in _C5)
+    out = []
+    for k in (0, 1):
+        x = sum(float((t.get(code) or ["", ""])[k] or 0) for _, t in _C5)
+        out.append(0 if not v or abs(x) < .01 * v else 1 if x > 0 else -1)
+    return out
 
 
 def last_two(code):
@@ -75,10 +97,12 @@ def main():
             why.append("漲 ≥ 9.5%")
         if why:
             m = rev.get(code) or {}
+            c5 = chip5(code, day)
             ym = max(m) if m else None
             out.append({"code": code, "name": names.get(code, ""), "close": c1, "chg": round(chg, 2),
                         "val": round(val, 1), "why": why, "oc": round((c1 / float(o1) - 1) * 100, 2) if float(o1 or 0) else None,
-                        "ym": ym, "yoy": m[ym][1] if ym else None})
+                        "go": round((float(o1) / c0 - 1) * 100, 2) if float(o1 or 0) else None,
+                        "m": c5, "ym": ym, "yoy": m[ym][1] if ym else None})
     out.sort(key=lambda x: -x["chg"])
     with open(os.path.join("data", "watch.json"), "w", encoding="utf-8") as fh:
         json.dump({"date": day, "rev_usable_from": rf.get("usable_from"), "list": out}, fh,

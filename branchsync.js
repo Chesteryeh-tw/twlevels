@@ -139,7 +139,7 @@ var BranchSync=(function(){
   // 目前瀏覽器裡有的資料到哪一天
   async function state(){ var m=await get('meta'), g=await get('gov'), d=await get('bsdir'), s=m&&m.sum, D=(s&&s.dates||[]).slice().sort(), C=await cal(), H={}; D.forEach(function(x){ H[x]=1; });
     return {dir:d?d.name:'', perm:d&&d.queryPermission?await d.queryPermission({mode:'read'}).catch(function(){ return 'prompt'; }):'', can:!!window.showDirectoryPicker,
-      br:D.length?{last:D[D.length-1],first:D[0],days:D.length,codes:s.codes,rows:s.rows,behind:behind(D[D.length-1],C),gaps:C.filter(function(x){ return x>D[0]&&x<D[D.length-1]&&!H[x]; })}:null, gov:g?{last:g.last,first:g.days[0],days:g.days.length,behind:behind(g.last,C)}:null, market:C[C.length-1]||''}; }
+      br:D.length?{last:D[D.length-1],first:D[0],days:D.length,codes:s.codes,rows:s.rows,cls:Object.keys(m.cls||{}).length,clsOk:Object.keys(m.cls||{}).filter(function(k){ var q=m.cls[k].classification_status; return q==='confirmed'||q==='candidate'; }).length,behind:behind(D[D.length-1],C),gaps:C.filter(function(x){ return x>D[0]&&x<D[D.length-1]&&!H[x]; })}:null, gov:g?{last:g.last,first:g.days[0],days:g.days.length,behind:behind(g.last,C)}:null, market:C[C.length-1]||''}; }
   // want＝{br,gov}；ui(項目, 狀態 run／ok／bad, 文字)。回傳有沒有新資料
   async function sync(dir,want,ui){
     if(busy) return false; busy=true; var fresh=false;

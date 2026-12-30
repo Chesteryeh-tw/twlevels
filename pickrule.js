@@ -7,8 +7,8 @@ var PickRule=(function(){
   function tier(x,sd,mp){ var k=sd==='L'?1:-1; if((sd==='L'?x.VL:x.VS).length) return 0; var v=votes(x,mp).v.map(function(a){ return a*k; }), t=v[0]+v[1]+v[2];
     if(t===3) return sd==='S'&&x.slow?1:2; return (t===2&&Math.min.apply(null,v)===0)||(sd==='L'&&x.key)?1:0; }
   return {votes:votes,tier:tier,
-    /* 做多的「先避開」提醒：停損太遠、離壓力太近、今天大跌收黑（網頁排到後面、可藏起來；不是剔除） */
-    risk:function(x){ var a=[]; if(x.sl!=null&&x.sl/x.p<.9) a.push('停損太遠'); if(x.vote[2]<0||x.inr||(x.up!=null&&x.up/x.p<1.02)) a.push('離壓力太近'); if(x.blk) a.push('今天大跌收黑'); return a; },
+    /* 做多的「先避開」提醒：停損太遠、離壓力太近、今天跌 3% 以上收黑、漲停但外資轉賣（近一年 387 筆：抱 10 天比大盤 −0.31%，外資續買的 +1.58%）（網頁排到後面、可藏起來；不是剔除） */
+    risk:function(x){ var a=[]; if(x.sl!=null&&x.sl/x.p<.9) a.push('停損太遠'); if(x.vote[2]<0||x.inr||(x.up!=null&&x.up/x.p<1.02)) a.push('離壓力太近'); if(x.blk) a.push('今天跌 3% 以上收黑'); if(x.g>=9.5&&x.m[0]>0&&x.d1&&x.d1[0]<=-.01*x.v) a.push('漲停但外資轉賣'); return a; },
     SEA:{spring:'春（打底）',early:'立夏（剛要起漲，隔天別追）',summer:'盛夏（主升段）',autumn:'秋（高檔出貨）',winter:'冬（下跌）'},
     FLG:{fallwarn:'入秋警訊',fw60:'入秋警訊',exit3:'跌破月線第 3 天',bear:'空頭排列',nobid:'無量下跌',base20:'20 天沒破底',fake:'無量假跌破',hot:'極端乖離'},
     VET:{yn:'營收年減或沒有營收資料',open:'剛帶量開布林，隔天別追',fall:'入秋警訊',exit3:'跌破月線第 3 天',nh:'營收創 12 個月新高',y3:'營收連 3 月年增 > 20%',up3:'上軌斜率 > 3%，走勢太強',sq:'券資比 ≥ 20%，有軋空風險',exd:'3 個交易日內除權息'}};

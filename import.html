@@ -18,6 +18,7 @@ h1{font-size:18px;margin:4px 0 12px}
 .mu{color:var(--muted)} .num{font-family:var(--mono);font-variant-numeric:tabular-nums} .ok{color:var(--sup)} .bad{color:var(--res)} .wa{color:var(--warn);font-weight:500}
 .btn{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:8px;padding:7px 14px;min-height:38px;font:inherit;font-size:14px;cursor:pointer}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.dang{background:transparent;border-color:var(--res);color:var(--res);margin-left:auto}
 .btn:disabled{opacity:.5;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .it{display:grid;grid-template-columns:26px minmax(150px,1.2fr) minmax(130px,1fr) minmax(150px,1.3fr);gap:2px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--line2)}
@@ -48,13 +49,13 @@ label{cursor:pointer}
   <section class="card">
     <h2>其他</h2>
     <div class="row"><button class="btn" id="man">手動選分點檔案</button><input type="file" id="file" multiple accept=".csv" hidden>
-      <button class="btn" id="clr">清除已匯入的資料</button><span id="oth" class="mu"></span></div>
+      <button class="btn dang" id="clr">清除已匯入的資料</button><span id="oth" class="mu"></span></div>
     <p class="mu" style="margin:8px 0 0;font-size:12.5px">手動選檔給不支援連結資料夾的瀏覽器用（手機、Safari、Firefox）：選整理包裡的 <span class="num">branch_clean_*</span>、<span class="num">stock_status_*</span>、<span class="num">broker_class</span>。八大行庫不能手動選檔，要用電腦版 Chrome 或 Edge 連結資料夾。</p>
     <p class="mu" id="use" style="margin:6px 0 0;font-size:12.5px"></p>
   </section>
 </div>
 <script src="site.js?v=20261229"></script>
-<script src="branchsync.js?v=20261229"></script>
+<script src="branchsync.js?v=20261230"></script>
 <script>
 (function(){
 var $=function(i){ return document.getElementById(i); }, B=BranchSync, O=null, running=false;
@@ -63,7 +64,7 @@ var LAG={br:0,gov:0};
 function put(k,st,t){ var e=$('s-'+k), lag=st==='ok'?LAG[k]:0; e.className=lag?'wa':st==='ok'?'ok':st==='bad'?'bad':'mu'; e.textContent=lag?'落後行情 '+lag+' 個交易日'+(t.indexOf('已是最新')>=0?'（電腦裡沒有更新的檔）'+t.replace('已是最新',''):'；'+t):t; }
 async function show(){
   var s=await B.state(); LAG={br:s.br?s.br.behind:0,gov:s.gov?s.gov.behind:0}; ['br','gov'].forEach(function(k){ var e=$('s-'+k); if(/已是最新|剛讀了/.test(e.textContent)&&!/^落後/.test(e.textContent)) put(k,'ok',e.textContent); });
-  $('d-br').innerHTML=s.br?'到 <b class="num">'+B.dash(s.br.last)+'</b><small>'+B.dash(s.br.first)+' 起，'+s.br.days+' 個交易日、'+nf(s.br.codes)+' 檔（含 ETF 和中間下市、停牌的）</small>'+(s.br.gaps.length?'<small class="wa">中間缺 '+s.br.gaps.length+' 天：'+s.br.gaps.slice(-5).map(B.dash).join('、')+(s.br.gaps.length>5?' 等':'')+'</small>':'<small>中間沒有缺日子</small>'):'<span class="mu">還沒匯入</span>';
+  $('d-br').innerHTML=s.br?'到 <b class="num">'+B.dash(s.br.last)+'</b><small>'+B.dash(s.br.first)+' 起，'+s.br.days+' 個交易日、'+nf(s.br.codes)+' 檔（含 ETF 和中間下市、停牌的）'+(s.br.cls?'；分類表 '+nf(s.br.cls)+' 個分點'+(s.br.clsOk?'，已分類 '+nf(s.br.clsOk)+' 個':'，都還沒填類別（籌碼看板先用券商名稱判斷）'):'')+'</small>'+(s.br.gaps.length?'<small class="wa">中間缺 '+s.br.gaps.length+' 天：'+s.br.gaps.slice(-5).map(B.dash).join('、')+(s.br.gaps.length>5?' 等':'')+'</small>':'<small>中間沒有缺日子</small>'):'<span class="mu">還沒匯入</span>';
   $('d-gov').innerHTML=s.gov?'到 <b class="num">'+B.dash(s.gov.last)+'</b><small>'+B.dash(s.gov.first)+' 起，保留最近 '+s.gov.days+' 個交易日</small>':'<span class="mu">還沒匯入</span>';
   $('fold').innerHTML=!s.can?'<span class="bad">這個瀏覽器不能連結資料夾，請用電腦版 Chrome 或 Edge，或用下面的手動選檔。</span>'
     :'<span>資料夾：<b>'+(s.dir?s.dir.replace(/[<>&]/g,''):'還沒選')+'</b></span><button class="btn" id="pick">'+(s.dir?'換資料夾':'選資料夾')+'</button>'+(s.dir&&B.isPack(s.dir)?'<span class="bad">這是一包舊資料，讀不到之後的新檔，請改選 D:\\BrokerDB</span>':s.dir&&s.dir!=='BrokerDB'?'<span class="mu">選 D:\\BrokerDB 才能一次讀到兩種資料</span>':'');

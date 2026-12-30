@@ -123,7 +123,7 @@ def load_factors(today):
             if d <= t8:
                 last = max(last, d)
             try:
-                pc, rp = float(r["prev_close"]), float(r["ref_price"])
+                pc, rp = (float(r[k].replace(",", "")) for k in ("prev_close", "ref_price"))      # 千元以上的價格官方檔有逗號（12-30 修，之前高價股都沒還原）
             except (TypeError, ValueError):
                 continue
             if pc > 0 and rp > 0 and 0.02 < pc / rp < 50 and abs(pc / rp - 1) > 1e-9:

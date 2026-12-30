@@ -41,7 +41,7 @@ a{color:var(--accent)}
 .dm table{border-collapse:collapse;width:100%;font-size:13px}
 .dm th,.dm td{padding:6px 8px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
 .dm th{color:var(--muted);font-weight:500}
-.dm th.l,.dm td.l{text-align:left} #dmtb td:last-child{white-space:normal;min-width:230px}
+.dm th.l,.dm td.l{text-align:left} #dmtb td:nth-child(3){white-space:normal;min-width:200px}
 .dm td a{color:var(--accent);text-decoration:none}
 .dm .ok{color:var(--res);font-weight:600}
 .info{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--line2)}
@@ -116,9 +116,9 @@ details ul{padding-left:18px;margin:4px 0}
           <li><b>天花板／地板</b>：每天用<b>前 750 個交易日</b>（不含當天）的乖離，正、負分開取第 95／96／97 百分位；天花板＝均線 ×(1＋正門檻)、地板＝均線 ×(1－負門檻)。不到 250 天、或正負任一邊不到 10 天就不畫。跟回測（研究_EP86與處置股）同一套，不會偷看未來。</li>
           <li><b>爆量</b>＝今天量 ＞ 前 20 天（不含當天）均量 × 2；副圖實線是前 20 天均量、虛線是 2 倍。</li>
           <li><b>位階</b>＝(收盤 − 月線) ÷ 標準差 × 5（母體標準差，上軌＝＋10、下軌＝－10），全站同一個算法。</li>
-          <li><b>回測結果</b>（2021-02～2025-08，1,357 天）：地板＋爆量做多<b>測不出來</b>（好處來自出場方式，不是訊號）；天花板＋爆量之後 10 天反而<b>比大盤強</b>（不是事先登記的假設，探索・未驗證）。</li>
+          <li><b>回測結果</b>（2021-02～2026-09，1,357 天）：地板＋爆量做多<b>測不出來</b>（好處來自出場方式，不是訊號）；天花板＋爆量之後 10 天反而<b>比大盤強</b>（不是事先登記的假設，探索・未驗證）。</li>
           <li>均線、布林、乖離、天花板、地板都用<b>還原權息價</b>算（12-29 起，跟回測一致），再換回當天的價格畫；K 線維持原始價格。2025-08-14 以前的乖離是用沒還原的價格事先算好的，影響很小。</li>
-          <li><b>明日名單</b>用的是月線、第 95 百分位的天花板與地板；這頁預設 96，可以自己切換，所以數字會差一點。</li>
+          <li><b>明日名單</b>用的是月線、第 95 百分位的天花板與地板；這頁第一次開是 96，之後會記住你選的，所以數字可能差一點。</li>
           <li>處置出關日以官方公告為準；2026-12-18 起處置可以提前終止，提前終止公告還沒串接。</li>
         </ul>
       </details>
@@ -127,6 +127,7 @@ details ul{padding-left:18px;margin:4px 0}
   <section class="card dm" id="ext">
     <h2>今天超過天花板、跌破地板 <span class="tag unv">只觀察</span> <span class="mu dmmeta" id="exm"></span></h2>
     <p class="note" style="margin:0 0 8px">從成交 1 億、1,000 張以上的股票裡找（跟明日名單同一批，月線、第 95 百分位）。<b>超過天花板又爆量</b>的，過去之後 10 天比大盤多 1.0～1.5%（1,357 天），但這跟原本「不要追」的假設相反，還沒驗證；<b>跌破地板</b>跟隨機買差不多。都不是買賣訊號。</p>
+    <div class="seg" id="exf" role="group" aria-label="只看哪些" style="margin:0 0 8px"></div>
     <div class="dmtw"><table id="extb"></table></div>
   </section>
   <section class="card dm" id="dmon">
@@ -134,7 +135,7 @@ details ul{padding-left:18px;margin:4px 0}
     <div class="dmtw"><table id="dmtb"></table></div>
     <details class="info"><summary>欄位怎麼看</summary><div>
       全市場正在處置中的股票（官方公告；出關日以公告為準，12-18 起可能提前終止）。<b>剩天</b>＝明天起到出關日的交易日數；
-      0＝今天是最後一天，<b>下一個交易日恢復正常撮合</b>；<b>累幅</b>＝現價比進處置前一天收盤，跌超過 10%、20% 會寫在訊號欄；<b>最多跌</b>＝處置期間收盤最低比同一個基準。<b>浪子回頭</b>＝處置中、月線向上（單日斜率 &gt; 0）、位階 ≤ 5，
+      0＝今天是最後一天，<b>下一個交易日恢復正常撮合</b>；<b>累幅</b>＝現價比進處置前一天收盤，跌超過 10%、20% 會寫在訊號欄；<b>最低收</b>＝處置期間最低的收盤價，比同一個基準高或低多少（正的代表一天都沒跌破基準）。<b>浪子回頭</b>＝處置中、月線向上（單日斜率 &gt; 0）、位階 ≤ 5，
       另標 ≤ 3（處置神器的兩種寫法）；<b>未低頭</b>＝處置滿 2 天，收盤最低也沒比基準價低 5%（課程：處置期沒回檔，出關後容易急跌；未驗證）；兩個同時出現時以未低頭的風險為準，所以排在前面。<b>月線</b>欄把單日斜率分四級：1% 以上很陡、0.4% 以上未滿 1% 上升、大於 0 未滿 0.4% 走平、0 以下下彎。課程說走平的不是月線買點、要看下軌；正式門檻還沒定，所以走平的先照列。回測要等處置策略事先登記後再跑。
       <br>圖表元件：<a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™
     </div></details>
@@ -153,8 +154,9 @@ function iso(d){ return d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8); }
 function num(x){ var v=parseFloat(x); return isFinite(v)?v:null; }
 function getText(u){ return fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(u+' '+r.status); return r.text(); }); }
 function getJSON(u){ return getText(u).then(JSON.parse); }
-function fmtP(v){ if(v==null||!isFinite(v)) return '—'; return v>=100?v.toFixed(1):v.toFixed(2); }
-function pct(v,dg){ if(v==null||!isFinite(v)) return '—'; return (v>=0?'+':'')+(v*100).toFixed(dg==null?1:dg)+'%'; }
+function fmtP(v){ if(v==null||!isFinite(v)) return '—'; return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function pct(v,dg){ if(v==null||!isFinite(v)) return '—'; v=+(v*100).toFixed(dg==null?1:dg)||0; return (v>=0?'+':'')+v.toFixed(dg==null?1:dg)+'%'; }
+function sp1(v){ if(v==null) return '—'; v=+(+v).toFixed(1)||0; return (v>0?'+':'')+v.toFixed(1)+'%'; }
 function md(s){ return (+s.slice(5,7))+'/'+(+s.slice(8,10)); }
 
 var EVT={attn:['注意','--ev-attn'],disp:['處置','--ev-disp'],exd:['除權息','--ev-exd'],rev:['營收','--ev-rev'],fin:['財報','--ev-fin'],ins:['申報轉讓','--ev-ins']};
@@ -318,27 +320,30 @@ function renderMonitor(){
     var L=m.disp||[];
     $('dmmeta').textContent='資料日 '+m.date+'｜'+L.length+' 檔處置中';
     if(!L.length){ $('dmtb').innerHTML='<tr><td class="l mu">目前沒有處置中的股票</td></tr>'; return; }
-    var h='<thead><tr><th class="l">代號</th><th class="l">名稱</th><th>出關</th><th>剩天</th><th>撮合</th><th>收</th><th>今天</th><th>量比</th><th>累幅</th><th>最多跌</th><th>位階</th><th>月斜</th><th class="l">月線</th><th class="l">訊號</th></tr></thead><tbody>';
+    var h='<thead><tr><th class="l">代號</th><th class="l">名稱</th><th class="l">訊號</th><th>出關</th><th>剩天</th><th>撮合</th><th>收</th><th>今天</th><th>量比</th><th>累幅</th><th>最低收</th><th>位階</th><th>月斜</th><th class="l">月線</th></tr></thead><tbody>';
     L.forEach(function(d){
       var sig=[]; if(d.nobow) sig.push('<span class="warnt"><b>未低頭：出關後小心急跌</b></span>');
       if(d.left===0) sig.push('<b>今天出關，'+(nx?md(nx):'下一個交易日')+' 恢復正常撮合</b>');
       if(d.cum!=null&&d.cum<=-20) sig.push('處置後跌 20%'); else if(d.cum!=null&&d.cum<=-10) sig.push('處置後跌 10%');
       var cb=d.comeback3?'浪子回頭（位階≤3）':d.comeback?'浪子回頭（位階≤5）':''; if(cb) sig.push(d.nobow?'<span class="mu">'+cb+'，但沒低頭</span>':'<span class="ok">'+cb+'</span>');
       if(d.nth>=2) sig.push('60 天內第 '+d.nth+' 次');
-      h+='<tr><td class="l"><a href="#'+d.code+'" data-code="'+d.code+'">'+d.code+'</a></td><td class="l">'+esc(d.name)+'</td><td>'+d.end.slice(5)+'</td><td>'+d.left+'</td>'+
-        '<td>'+(d.mm?d.mm+' 分':'—')+'</td><td>'+(+d.close).toFixed(2)+'</td><td class="'+(d.chg>0?'r':(d.chg<0?'g':''))+'">'+(d.chg==null?'—':(d.chg>0?'+':'')+d.chg.toFixed(1)+'%')+'</td><td>'+(d.vr==null?'—':d.vr.toFixed(1))+'</td><td class="'+(d.cum>0?'r':(d.cum<0?'g':''))+'">'+(d.cum==null?'—':(d.cum>0?'+':'')+d.cum.toFixed(1)+'%')+'</td>'+
-        '<td>'+(d.mdd==null?'—':(d.mdd>0?'+':'')+d.mdd.toFixed(1)+'%')+'</td><td>'+(d.pos==null?'—':d.pos.toFixed(1))+'</td><td>'+(d.s20==null?'—':d.s20.toFixed(2)+'%')+'</td><td class="l">'+slopeWord(d.s20)+'</td><td class="l">'+(sig.join('、')||'—')+'</td></tr>';
+      h+='<tr><td class="l"><a href="#'+d.code+'" data-code="'+d.code+'">'+d.code+'</a></td><td class="l">'+esc(d.name)+'</td><td class="l">'+(sig.join('、')||'—')+'</td><td>'+d.end.slice(5)+'</td><td>'+d.left+'</td>'+
+        '<td>'+(d.mm?d.mm+' 分':'—')+'</td><td>'+fmtP(+d.close)+'</td><td class="'+(d.chg>0?'r':(d.chg<0?'g':''))+'">'+sp1(d.chg)+'</td><td>'+(d.vr==null?'—':d.vr.toFixed(1))+'</td><td class="'+(d.cum>0?'r':(d.cum<0?'g':''))+'">'+sp1(d.cum)+'</td>'+
+        '<td>'+sp1(d.mdd)+'</td><td>'+(d.pos==null?'—':d.pos.toFixed(1))+'</td><td>'+pct(d.s20==null?null:d.s20/100,2)+'</td><td class="l">'+slopeWord(d.s20)+'</td></tr>';
     });
     $('dmtb').innerHTML=h+'</tbody>';
   }).catch(function(){ $('dmmeta').textContent='讀不到 data/monitor.json'; });
 }
+var EXF='';
 function renderExt(){ getJSON('data/picks.json').then(function(p){ var A=[];
     (p.list||[]).forEach(function(x){ if(x.ce&&x.p>x.ce) A.push([x,1,(x.p/x.ce-1)*100]); else if(x.fo&&x.p<x.fo) A.push([x,-1,(x.p/x.fo-1)*100]); });
     A.sort(function(a,b){ return b[1]-a[1]||((b[0].vr>2)-(a[0].vr>2))||Math.abs(b[2])-Math.abs(a[2]); });
     var u=A.filter(function(a){ return a[1]>0; }).length; $('exm').textContent='資料日 '+p.date+'｜超過天花板 '+u+' 檔、跌破地板 '+(A.length-u)+' 檔';
-    var show=function(all){ var B=all?A:A.slice(0,15);
-      $('extb').innerHTML=!A.length?'<tr><td class="l mu">今天沒有</td></tr>':'<thead><tr><th class="l">代號</th><th class="l">名稱</th><th class="l">狀態</th><th>超過多少</th><th>收</th><th>今天</th><th>量比</th><th>5 天漲跌</th></tr></thead><tbody>'+B.map(function(a){ var x=a[0], c=function(v){ return v>0?'r':v<0?'g':''; };
-        return '<tr><td class="l"><a href="#'+x.c+'" data-code="'+x.c+'">'+x.c+'</a></td><td class="l">'+esc(x.n)+'</td><td class="l">'+(a[1]>0?'<span class="r">超過天花板</span>':'<span class="g">跌破地板</span>')+(x.vr>2?' <b>＋爆量</b>':'')+'</td><td>'+Math.abs(a[2]).toFixed(1)+'%</td><td>'+(+x.p).toFixed(2)+'</td><td class="'+c(x.g)+'">'+(x.g>0?'+':'')+x.g+'%</td><td>'+(x.vr==null?'—':x.vr.toFixed(1))+'</td><td class="'+c(x.g5)+'">'+(x.g5>0?'+':'')+x.g5+'%</td></tr>'; }).join('')+'</tbody>'+(A.length>B.length?'<tfoot><tr><td class="l" colspan="8"><button type="button" class="btn" id="exall">顯示全部 '+A.length+' 檔</button></td></tr></tfoot>':'');
+    var N={'':A.length,u:u,d:A.length-u,b:A.filter(function(a){ return a[0].vr>2; }).length};
+    var show=function(all){ var F=A.filter(function(a){ return EXF==='u'?a[1]>0:EXF==='d'?a[1]<0:EXF==='b'?a[0].vr>2:true; }), B=all?F:F.slice(0,15);
+      $('exf').innerHTML=[['','全部'],['u','超過天花板'],['d','跌破地板'],['b','只看爆量']].map(function(z){ return '<button type="button" data-x="'+z[0]+'"'+(EXF===z[0]?' class="on"':'')+'>'+z[1]+' '+N[z[0]]+'</button>'; }).join(''); $('exf').onclick=function(e){ var b=e.target.closest('button'); if(b){ EXF=b.getAttribute('data-x'); show(false); } };
+      $('extb').innerHTML=!F.length?'<tr><td class="l mu">今天沒有</td></tr>':'<thead><tr><th class="l">代號</th><th class="l">名稱</th><th class="l">狀態</th><th>超過多少</th><th>收</th><th>今天</th><th>量比</th><th>5 天漲跌</th></tr></thead><tbody>'+B.map(function(a){ var x=a[0], c=function(v){ return v>0?'r':v<0?'g':''; };
+        return '<tr><td class="l"><a href="#'+x.c+'" data-code="'+x.c+'">'+x.c+'</a></td><td class="l">'+esc(x.n)+'</td><td class="l">'+(a[1]>0?'<span class="r">超過天花板</span>':'<span class="g">跌破地板</span>')+(x.vr>2?' <b>＋爆量</b>':'')+'</td><td>'+Math.abs(a[2]).toFixed(1)+'%</td><td>'+fmtP(+x.p)+'</td><td class="'+c(x.g)+'">'+sp1(x.g)+'</td><td>'+(x.vr==null?'—':x.vr.toFixed(1))+'</td><td class="'+c(x.g5)+'">'+sp1(x.g5)+'</td></tr>'; }).join('')+'</tbody>'+(F.length>B.length?'<tfoot><tr><td class="l" colspan="8"><button type="button" class="btn" id="exall">顯示全部 '+F.length+' 檔</button></td></tr></tfoot>':'');
       if($('exall')) $('exall').onclick=function(){ show(true); }; };
     show(false); }).catch(function(){ $('exm').textContent='讀不到名單'; }); }
 function renderCards(K){
