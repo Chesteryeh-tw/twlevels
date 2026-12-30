@@ -1,0 +1,101 @@
+name: 自己組合回測、明日名單回測
+
+# 兩種用法（2026-12-30）：
+# 1. 網頁「回測 → 自己組合」按「跑回測」會開一張預先填好的 GitHub 單子，標題是 BT2|… 代碼；送出就自動跑，跑完把結果放上網站、關掉單子。
+#    只認 repo 主人開的單子；代碼由 bt_custom.py 逐字檢查，標題只當成環境變數傳進去，不會被當指令。
+# 2. 手動 Run：task 選 picks（明日名單實盤回測，事先登記 20261230）或 custom（貼代碼）。
+# 只讀 finmind.yml、revenue.yml 存好的快取，不抓新資料；FinMind 原始資料不進 repo。
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      task:
+        type: choice
+        options: [custom, picks]
+        default: custom
+      code:
+        description: "custom 用：網頁產生的代碼（BT2|…）"
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: bt-custom
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.event_name == 'workflow_dispatch' || (github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'BT2|'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CODE: ${{ github.event.issue.title || inputs.code }}
+      TASK: ${{ inputs.task || 'custom' }}
+      NO: ${{ github.event.issue.number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 先檢查代碼
+        if: env.TASK == 'custom'
+        run: |
+          pip install -q numpy
+          python -c "import os, bt_custom as b; o = b.parse(os.environ['CODE']); print(o)"
+      - name: 還原股價歷史
+        uses: actions/cache/restore@v4
+        with:
+          path: data/stock
+          key: finmind-hist-2021-01-01-
+          restore-keys: |
+            finmind-hist-2021-01-01-
+      - name: 還原籌碼歷史
+        uses: actions/cache/restore@v4
+        with:
+          path: data/chip_fm
+          key: finmind-chips-2021-01-01-
+          restore-keys: |
+            finmind-chips-2021-01-01-
+      - name: 還原月營收
+        uses: actions/cache/restore@v4
+        with:
+          path: data/revenue_raw
+          key: revenue-raw-
+          restore-keys: |
+            revenue-raw-
+      - name: 併資料
+        run: |
+          pip install -q numpy
+          python finmind_chips.py --merge | tail -3
+          if [ -f data/revenue_raw/manifest.json ]; then python revenue_fetch.py --panel-only | tail -3; else echo "::error::沒有月營收快取"; exit 1; fi
+          n=$(wc -l < data/stock/2330.txt); echo "2330 有 $n 天"; if [ "$n" -lt 1300 ]; then echo "::error::股價歷史快取不見了（只有 $n 天），先跑 finmind.yml"; exit 1; fi
+      - name: 自己組合
+        if: env.TASK == 'custom'
+        run: python bt_custom.py "$CODE"
+      - name: 明日名單
+        if: env.TASK == 'picks'
+        run: python bt_picks.py
+      - name: 逐筆清單
+        if: env.TASK == 'picks'
+        uses: actions/upload-artifact@v4
+        with:
+          name: picks-trades
+          path: picks_trades.csv.gz
+          retention-days: 90
+          if-no-files-found: warn
+      - name: 放上網站
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 只加結果統計；絕對不要 git add data/（FinMind 原始資料不能進 repo）
+          if [ "$TASK" = picks ]; then git add -f data/bt_picks.json; else git add -f data/bt_custom; fi
+          git diff --cached --quiet || { git commit -qm "回測結果：$TASK"; for i in 1 2 3; do git pull -q --rebase --autostash && git push -q && break; sleep 5; done; }
+      - name: 回覆單子
+        if: always() && env.NO != ''
+        run: |
+          if [ "${{ job.status }}" = success ]; then M="跑完了，回到網站「回測 → 自己組合」看結果。"; else M="沒有跑成功，把這張單子的網址貼給 Claude 看。"; fi
+          gh issue comment "$NO" --repo "$GITHUB_REPOSITORY" --body "$M" && gh issue close "$NO" --repo "$GITHUB_REPOSITORY"

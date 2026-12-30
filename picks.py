@@ -178,6 +178,18 @@ def evaluate(day, iso, nxt):
     return out
 
 
+def ceil_log(day, L):
+    """天花板＋爆量的前瞻登記（preregistration/天花板爆量_前瞻登記_20261230.md）：只記日期、代號、收盤，中途只看筆數"""
+    p, old = os.path.join(D, "ceil_log.csv"), []
+    if day < "20261231":                # 登記的起始日
+        return
+    if os.path.exists(p):
+        old = [l for l in open(p, encoding="utf-8").read().splitlines()[1:] if l and not l.startswith(day)]
+    old += ["%s,%s,%s" % (day, x["c"], x["p"]) for x in L if x["ce"] and x["p"] > x["ce"] and (x["vr"] or 0) > 2]
+    with open(p, "w", encoding="utf-8") as f:
+        f.write("date,code,close\n" + "\n".join(sorted(old)) + "\n")
+
+
 def read_log():
     if not os.path.exists(LOG):
         return []
@@ -239,6 +251,7 @@ def main():
     A = evaluate(day, iso, nxt)
     if A is None:
         return
+    ceil_log(day, A)
     log = [r for r in read_log() if r["date"] != day]
     for x in A:
         for side, t in zip("LS", x["T"]):
