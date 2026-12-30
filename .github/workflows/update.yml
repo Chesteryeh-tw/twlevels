@@ -2,24 +2,16 @@ name: 更新台股盤後資料
 
 on:
   schedule:
-    # 一天跑兩次，因為證交所的資料不是一次出齊的。
+    # 2026-12-30 改：GitHub 排程最近中位數晚 6 小時、常到 7～10 小時才啟動（不是時區問題，每支排程都一樣）。
+    # 所以從台北 09:23 起每小時排一次，讓晚到的剛好落在收盤後；need_run.py 先看缺不缺資料，不缺就幾秒內結束。
     #
-    #   三大法人（T86）        16:00 前就有
-    #   融資融券（MI_MARGN）   晚上 21:30 才公布
-    #                          （2026-09-21 實測：18:00 還是 0 筆，隔天 13:45 有 1981 筆）
-    #
-    # 只排一次的話，早跑漏融資、晚跑則是收盤後好幾小時都看不到當天的行情。
-    # 所以拆成兩次，各司其職：
-    #
-    #   08:00 UTC = 台北 16:00　行情 + 指標 + 三大法人，收盤後馬上能選股
-    #   14:00 UTC = 台北 22:00　回頭把當天的融資融券補上
-    #
-    # 22:00 不是 21:30 —— 公布時間就是 21:30，排在同一分鐘等於跟它搶，
-    # 對方晚個幾分鐘就又抓到空的。留 30 分鐘餘裕。
-    # GitHub 的排程尖峰時可能再延後幾十分鐘，那是往安全的方向偏，無所謂。
-    # 真的還是漏了也不會壞：chips.py 會回頭補前 5 天，隔天那兩次會接手。
-    - cron: '0 8 * * 1-5'
-    - cron: '0 14 * * 1-5'
+    # 證交所的資料不是一次出齊的：
+    #   行情、三大法人          16:00 前後
+    #   融資融券（MI_MARGN）    晚上 21:30（2026-09-21 實測：18:00 還是 0 筆，隔天 13:45 有 1981 筆）
+    # 所以一天通常會真的跑兩次：收盤後第一個到的、21:35 以後第一個到的。
+    # 就算 GitHub 恢復準時，後面 16:23、18:23、20:23、22:23（台北）那幾次也接得上。
+    - cron: '23 1-8 * * 1-5'
+    - cron: '23 10,12,14 * * 1-5'
   workflow_dispatch:        # 也可以在網頁上手動按「Run workflow」
     inputs:
       pay:
@@ -34,7 +26,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.need.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 缺不缺資料
+        id: need
+        env:
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+        run: python3 need_run.py
+
   update:
+    needs: check
+    if: needs.check.outputs.go == 'yes'
     runs-on: ubuntu-latest
     steps:
       - name: 取出倉庫
