@@ -11,5 +11,5 @@ var PickRule=(function(){
     risk:function(x){ var a=[]; if(x.sl!=null&&x.sl/x.p<.9) a.push('停損太遠'); if(x.vote[2]<0||x.inr||(x.up!=null&&x.up/x.p<1.02)) a.push('離壓力太近'); if(x.blk) a.push('今天大跌收黑'); return a; },
     SEA:{spring:'春（打底）',early:'立夏（剛要起漲，隔天別追）',summer:'盛夏（主升段）',autumn:'秋（高檔出貨）',winter:'冬（下跌）'},
     FLG:{fallwarn:'入秋警訊',fw60:'入秋警訊',exit3:'跌破月線第 3 天',bear:'空頭排列',nobid:'無量下跌',base20:'20 天沒破底',fake:'無量假跌破',hot:'極端乖離'},
-    VET:{yn:'營收年減或沒有營收資料',open:'剛帶量開布林，隔天別追',fall:'入秋警訊',exit3:'跌破月線第 3 天',nh:'營收創 12 個月新高',y3:'營收連 3 月年增 > 20%',up3:'上軌斜率 > 3%，走勢太強',sq:'券資比 ≥ 20%，有軋空風險',exd:'明天除權息'}};
+    VET:{yn:'營收年減或沒有營收資料',open:'剛帶量開布林，隔天別追',fall:'入秋警訊',exit3:'跌破月線第 3 天',nh:'營收創 12 個月新高',y3:'營收連 3 月年增 > 20%',up3:'上軌斜率 > 3%，走勢太強',sq:'券資比 ≥ 20%，有軋空風險',exd:'3 個交易日內除權息'}};
 })();

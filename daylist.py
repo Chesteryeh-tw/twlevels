@@ -61,7 +61,7 @@ def num(s):
 def next_day(day):
     cal = rd("market_calendar.json")
     off = set(cal.get("holidays", [])) | set(cal.get("closures", []))
-    d = dt.datetime.strptime(day, "%Y%m%d").date()
+    d = dt.datetime.strptime(day.replace("-", ""), "%Y%m%d").date()
     while True:
         d += dt.timedelta(days=1)
         if d.weekday() < 5 and d.strftime("%Y%m%d") not in off:
@@ -82,6 +82,7 @@ def main():
     raw = table(files[-1])[1] if files and files[-1].endswith(day + ".txt") else {}
     shares = {p[0]: num(p[1]) for p in (l.strip().split(",") for l in open(os.path.join(D, "shares.txt"))) if len(p) > 1}
     nxt = next_day(day)
+    nx3 = next_day(next_day(nxt))
     ago = (dt.date.fromisoformat(iso) - dt.timedelta(days=14)).isoformat()
     st, wl = mon["strat"], {x["code"] for x in watch["list"]}
     days20 = [r[0] for r in M.load_rows(os.path.join(D, "stock", "2330.txt"))[-20:]]      # 分點算 N 日占量用；沒交易的那天給 null
@@ -161,6 +162,8 @@ def main():
         if su > 3:
             W.append("up3")
         evs = ev["ev"].get(code, [])
+        if any(nxt < x[0] <= nx3 and x[1] == "exd" for x in evs):
+            W.append("exd3")
         if any(x[0] == nxt and x[1] == "exd" for x in evs):
             W.append("exd")
         if any(ago <= x[0] <= iso and x[1] == "attn" for x in evs):

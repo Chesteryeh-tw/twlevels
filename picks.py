@@ -11,8 +11,8 @@
         停損距離 > 10% 不算（賠太多）；不到 1% 用 1% 算（太近，隨便一震就碰到）
 踩雷就剔除
   做多：營收年減或沒有營收、剛帶量開布林而且營收沒創新高（隔天追是反指標）、入秋警訊、跌破月線第 3 天
-  做空：營收創 12 個月新高、年增連 3 月 > 20%、上軌斜率 > 3%、券資比 ≥ 20%、下一個交易日除權息（12-29）
-分級  精選＝三個看板同方向；候補＝兩個同方向、另一個中性。做空時近 20 天平均振幅 < 2% 的（扣掉成本沒什麼空間）最多列候補（12-29）。
+  做空：營收創 12 個月新高、年增連 3 月 > 20%、上軌斜率 > 3%、券資比 ≥ 20%、接下來 3 個交易日內除權息（12-30）
+分級  精選＝三個看板同方向；候補＝兩個同方向、另一個中性。做空時近 20 天平均振幅 < 2.5% 的（12-30 由 2% 調高：近一年這種股票放空抱 5 天扣成本平均 −0.6%，比其他空頭股更差）（扣掉成本沒什麼空間）最多列候補（12-29）。
       貼上軌＋營收年增（唯一健檢通過的進場）沒湊滿也放進候補，標「回測有賺」。
 三線點位不投票，這裡只算好三個價位。12-28 檢查 313 天：做多「開在交界之上」並沒有比較好（隔天開盤到收盤 −0.61%，
       開在交界之下 −0.28%），所以做多改成「隔天收盤前確認收紅才買」；做空仍參考交界（−0.26% 對 −0.48%，差別也不大）
@@ -30,7 +30,7 @@ import monitor as M
 D = "data"
 LOG = os.path.join(D, "picks_log.csv")
 P95, WIN, MINH, MINSIDE = 95, 750, 250, 30
-SLOW = 2.0                       # 做空：近 20 天平均振幅（%）低於這個算波動太小
+SLOW = 2.5                       # 做空：近 20 天平均振幅（%）低於這個算波動太小
 COST = {"1": .235, "L": .386, "S": .466}          # 當沖；留倉做多；留倉做空多算融券手續費約 0.08%
 
 
@@ -122,6 +122,7 @@ def evaluate(day, iso, nxt):
     t0, t4 = (Y.table(tf[-1])[1], Y.table(tf[-5])[1]) if len(tf) >= 5 else ({}, {})
     out = []
     fac = M.factors_today(day)
+    nx3 = Y.next_day(Y.next_day(nxt))                    # 接下來 3 個交易日；做空可能抱幾天，不只看明天
     for code, d in daily.items():
         r = mon["rows"].get(code)
         if len(code) != 4 or code.startswith("00") or not r:
@@ -156,7 +157,7 @@ def evaluate(day, iso, nxt):
         vote = [s, chip_vote(m3), z]
         k = chips.get(code, {})
         x = dl.get(code, {"S": [], "L": [], "W": []})
-        exd = any(q[0] == nxt and q[1] == "exd" for q in ev["ev"].get(code, []))
+        exd = any(nxt <= q[0] <= nx3 and q[1] == "exd" for q in ev["ev"].get(code, []))
         W = x["W"]
         VL = [n for n, t in (("yn", code in yn or code not in yp), ("open", "open" in W and code not in nh),
                              ("fall", bool(set(bad) - {"exit3"})), ("exit3", "exit3" in bad)) if t]

@@ -101,7 +101,7 @@ dl.df dt{color:var(--text);font-weight:500} dl.df dd{margin:0}
 </main>
 <script src="site.js?v=20261229"></script>
 <script src="branchsync.js?v=20261229"></script>
-<script src="pickrule.js?v=20261229b"></script>
+<script src="pickrule.js?v=20261230"></script>
 <script>
 (function(){
 'use strict';
@@ -132,7 +132,7 @@ var VER={b4:'S2',c8:'S5'};
 function yoy(x){ var r=S.rf||{}; return (r.yoy_pos||[]).indexOf(x.c)>=0?1:(r.yoy_neg||[]).indexOf(x.c)>=0?-1:0; }
 function ver(k,x){ var c=VER[k]&&S.ck&&S.ck.s&&S.ck.s[VER[k]]; return !!c&&c.judge==='維持'&&c.L[3].net>=.15&&(k!=='b4'||!x||yoy(x)>0); }
 function nmOf(k,x){ return DEF[k][0]+(k==='b4'&&yoy(x)?(yoy(x)>0?'＋營收年增':'（營收年減，會賠）'):''); }
-var WARN={lim:'今天漲停',open:'剛帶量開布林',hot:'高週轉高振幅',sq:'券資比高',up3:'上軌斜率 > 3%',exd:'明天除權息',attn:'近期注意股'};
+var WARN={lim:'今天漲停',open:'剛帶量開布林',hot:'高週轉高振幅',sq:'券資比高',up3:'上軌斜率 > 3%',exd:'明天除權息',exd3:'3 個交易日內除權息',attn:'近期注意股'};
 var SHOW={S:['lim','up3','sq','exd','attn'],L:['open','hot','lim','exd','attn']};
 var S={p:null,pm:null,op:{},allB:false,hid:false,safe:true,side:'L',f:'',all:false,open:'',d:null,w:null,br:null,kl:null,ck:null,dp:{}};
 
@@ -219,7 +219,7 @@ function br(x){ return S.br&&S.br.x[x.c]||null; }
 function reasons(x,sd){ var a=(sd==='S'?x.S:x.L).filter(function(k){ return k!=='red'; });
   if(sd==='S'&&x.S.indexOf('red')>=0){ var b=br(x); if(b&&!S.br.old&&b.f>=5) a=a.concat('flip'); } return a; }
 // 下方表格做空：明顯不該空的先藏起來（12-29）
-function hideS(o){ var x=o.x, a=[]; if(x.sr>=20) a.push('券資比 ≥ 20%'); if(x.W.indexOf('lim')>=0&&o.r.indexOf('fsell')<0) a.push('今天漲停'); if(x.W.indexOf('exd')>=0) a.push('明天除權息'); if(o.m.no>o.m.yes) a.push('籌碼反向較多'); if(reasons(x,'L').length) a.push('也在做多名單'); return a; }
+function hideS(o){ var x=o.x, a=[]; if(x.sr>=20) a.push('券資比 ≥ 20%'); if(x.W.indexOf('lim')>=0&&o.r.indexOf('fsell')<0) a.push('今天漲停'); if(x.W.indexOf('exd')>=0||x.W.indexOf('exd3')>=0) a.push('3 個交易日內除權息'); if(o.m.no>o.m.yes) a.push('籌碼反向較多'); if(reasons(x,'L').length) a.push('也在做多名單'); return a; }
 // 籌碼同邊：外資、投信（≥ 當天量 1% 才算）、千張大戶週增減（≥ 0.1 點）、主力 5 日（≥ 1%）、隔日沖（≥ 5%：做空加分、做多扣分）
 function marks(x,sd){ var k=sd==='S'?-1:1, b=br(x), M={};
   var t=function(v,min){ return v==null?null:Math.abs(v)<min?0:(v*k>0?1:-1); };
@@ -246,7 +246,7 @@ function draw(){
   $('flt').innerHTML='<button data-f=""'+(S.f?'':' class="on"')+'>全部</button>'+Object.keys(DEF).filter(function(k){ return cnt[k]; }).map(function(k){
     return '<button data-f="'+k+'"'+(S.f===k?' class="on"':'')+'>'+DEF[k][0]+' '+cnt[k]+'</button>'; }).join('');
   var R0=rows(sd), R=sd==='S'&&!S.hid?R0.filter(function(o){ return !hideS(o).length; }):R0, show=S.all?R:R.slice(0,15), nh=sd==='S'?R0.filter(function(o){ return hideS(o).length; }).length:0;
-  if(nh) $('flt').innerHTML+='<label class="ck mu"><input type="checkbox" id="hidS"'+(S.hid?' checked':'')+'> 也顯示不適合空的 '+nh+' 檔（券資比高、漲停、明天除權息、籌碼反向較多、也在做多名單）</label>';
+  if(nh) $('flt').innerHTML+='<label class="ck mu"><input type="checkbox" id="hidS"'+(S.hid?' checked':'')+'> 也顯示不適合空的 '+nh+' 檔（券資比高、漲停、快除權息、籌碼反向較多、也在做多名單）</label>';
   if(!R.length){ $('list').innerHTML='<p class="mu">今天沒有符合的股票。</p>'; return; }
   var H=[['股票','l'],['理由','l'],['籌碼同邊'],['外資（當天）'],['投信（當天）'],['自營避險（當天）'],['主力 1／5／10 日'],['隔日沖買超（當天）'],['八大行庫（當天）'],['千張大戶（一週，百分點）'],['融資增減（當天）'],['券資比']];
   $('list').innerHTML='<table class="lst"><thead><tr>'+H.map(function(h){ return '<th'+(h[1]?' class="'+h[1]+'"':'')+'>'+h[0]+'</th>'; }).join('')+'</tr></thead><tbody>'+
@@ -315,7 +315,7 @@ function how(){ var p=S.p; if(!p) return; var T=function(R){ return '<dl class="
    ['三線點位','<b>當天盤中的參考價</b>，不投票。做空：開在交界之下才動手，開到支撐之下不追空。做多原本寫「開在交界之上才做」，12-28 用 313 天檢查，沒有比較好（開盤到收盤平均 −0.61%，開在交界之下 −0.28%），所以拿掉了。'],
    ['做多的買點','<b>隔天收盤前收紅才買</b>。用盛夏股試算 313 天、抱到第 10 天，扣成本後：隔天開盤買每筆 +0.51%，收紅才在收盤買 +1.56%，勝率約 47%。這是同一段多頭年算出來的，還沒用 2021～2025 年驗證。'],
    ['為什麼不剔除漲多的','同樣 313 天，超過天花板的盛夏股抱 10 天比大盤多 1.66%，沒超過的多 0.48%，所以只標出來提醒，不剔除。但漲多的波動大，停損也比較遠。'],
-   ['先剔除','做多：營收年減、剛帶量開布林（營收創新高的除外）、入秋警訊、跌破月線第 3 天。做空：營收創新高或連 3 月年增 > 20%、上軌斜率 > 3%、券資比 ≥ 20%、明天除權息。做空的股票近 20 天平均振幅不到 2% 時，最多列候補（12-29 起）。'],
+   ['先剔除','做多：營收年減、剛帶量開布林（營收創新高的除外）、入秋警訊、跌破月線第 3 天。做空：營收創新高或連 3 月年增 > 20%、上軌斜率 > 3%、券資比 ≥ 20%、3 個交易日內除權息。做空的股票近 20 天平均振幅不到 2.5% 時，最多列候補（12-30 起）。'],
    ['回測有賺','貼上軌＋營收年增：抱到跌破月線，扣成本與滑價後每筆 +1.58%，勝率約 37%（1,357 天）。隔天當沖是賠的。這個數字是「一律隔天開盤買」算出來的，不看有沒有收紅。沒湊滿三個也會放進候補。']])+
    '<p style="margin:12px 0 0">門檻照課程講義或看板原本的定義，沒有用資料挑過。這是看板判斷的整理，不是買賣建議。</p>'; 
   var K=p.track||{}, H={L2:'做多精選',L1:'做多候補',S2:'做空精選',S1:'做空候補'}, ks=Object.keys(H).filter(function(k){ return K[k]; });

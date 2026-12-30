@@ -338,6 +338,8 @@ def main():
             seas.append("autumn")
         if s20 is not None and s20 < -0.5 and sU is not None and sU < -0.5 and sL is not None and sL < -0.5:
             seas.append("winter")
+        if "spring" in seas and set(seas) & {"summer", "winter"}:       # 春最後判：已經符合盛夏或冬，就不算打底走平（12-30；近一年 19.8 萬檔日只有 96 筆重疊）
+            seas.remove("spring")
 
         flags = []
         crosses = sum(1 for i in range(max(1, t - 19), t + 1)
