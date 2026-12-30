@@ -37,6 +37,11 @@ COST = B.COST_OVERNIGHT
 def cost_h(h):
     """抱 1 天＝隔天開盤進、當天收盤出，是當沖，用當沖成本（10-29 更正：之前 1 天也用隔夜成本，淨被低估 0.15 點）。"""
     return B.COST_DAY if h == 1 else B.COST_OVERNIGHT
+
+
+def cost_s(side, h):
+    """做空抱過夜多一筆融券手續費，約 0.08%（12-30 起跟明日名單、情境標籤統一）。"""
+    return cost_h(h) + (.08 if side == "S" and h != 1 else 0)
 HS = B.HORIZONS                      # [1, 5, 10, 20]
 SPLIT = "20250901"                   # 之前＝樣本外（多數門檻用近一年挑的）；之後＝近一年
 MIN_TRADES, MIN_DAYS = 100, 30
@@ -225,11 +230,17 @@ def main():
     saved = B.PRESETS, B.NEED_CHIP, B.NEED_MA240
     B.PRESETS, B.NEED_CHIP, B.NEED_MA240 = {}, set(), set()
     R_day, R_bits, R_ret, R_bm = [], [], [], []
-    days = []
+    days, BULL = [], []
 
     def collect(day, rws, bm, krows):
         di = len(days)
         days.append(day)
+        up = tot = 0                       # 大盤多空：當天過半股票站上季線＝多（只用當天看得到的資料）
+        for _c, _m, _b, d, _f, i, st in rws:
+            if d.get("ma60") and st["c"][i] is not None:
+                tot += 1
+                up += st["c"][i] > d["ma60"]
+        BULL.append(bool(tot) and up * 2 > tot)
         for code, mkt, base, d, fwd, i, st in rws:
             if base["valE"] is None or base["valE"] < 1:
                 continue
@@ -252,6 +263,8 @@ def main():
     del R_day, R_bits, R_ret, R_bm
     split_i = next((i for i, d in enumerate(days) if d >= SPLIT), nD)
     years = np.array([int(d[:4]) for d in days])
+    bull = np.array(BULL, dtype=bool)
+    print("大盤多空：過半股票站上季線 %d 天、沒過半 %d 天" % (bull.sum(), (~bull).sum()))
     yset = sorted(set(years.tolist()))
     pts_idx = [i for i in range(nD) if i % STEP == STEP - 1 or i == nD - 1]
 
@@ -303,11 +316,20 @@ def main():
                     m = years[idx] == y
                     if m.any():
                         yr[str(y)] = round(float(ex[m].mean()), 2)
+                cs = cost_s(side, h)
+                reg = {}                   # 分大盤多空：[天數, 每天平均超額, t, 每筆淨]
+                for nm, want in (("bu", True), ("be", False)):
+                    m = bull[idx] == want
+                    q = dret[bull[dd] == want]
+                    reg[nm] = [int(m.sum()), _r(ex[m].mean() if m.any() else None), _r(nw_t(ex[m], h)),
+                               _r(q.mean() - cs if len(q) else None)]
                 hres[side] = dict(
                     n=int(len(r)), nd=int(len(idx)),
                     ex=_r(ex.mean()), t=_r(nw_t(ex, h)),
-                    net=_r(dret.mean() - cost_h(h)),
-                    net_d=_r(s * dmean_raw[idx].mean() - cost_h(h)),
+                    net=_r(dret.mean() - cs),
+                    net_d=_r(s * dmean_raw[idx].mean() - cs),
+                    med=_r(np.median(dret) - cs, 2), p5=_r(np.percentile(dret, 5) - cs, 2), worst=_r(dret.min() - cs, 1),
+                    bu=reg["bu"], be=reg["be"],
                     win=round(float(len(wins) / len(dret) * 100), 1),
                     aw=_r(aw), al=_r(al), pay=_r(aw / -al if (aw is not None and al) else None),
                     mdd=round(mdd, 1),
@@ -328,7 +350,7 @@ def main():
 
     lucky = round(tested * 0.0455)
     meta = dict(days=nD, start=days[0], end=days[-1], split=SPLIT, cost=COST, cost_day=B.COST_DAY,
-                adjusted=B.ADJUST, min_trades=MIN_TRADES, version=2, horizons=HS, step=STEP,
+                adjusted=B.ADJUST, min_trades=MIN_TRADES, version=3, cost_short=0.08, horizons=HS, step=STEP,
                 conditions=[list(c) for c in conds],
                 groups={"XL": "小哥情境·做多", "XS": "小哥情境·做空", "L": "偏多", "S": "偏空", "N": "中性／狀態"},
                 n_combos=n_combo, tested=tested, lucky=lucky,

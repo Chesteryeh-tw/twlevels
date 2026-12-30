@@ -27,7 +27,9 @@ def main(src="backtest.json", dst=os.path.join("data", "bt_tags.json")):
                           "avg_picks": r.get("avg_picks"),
                           # 2026-12-29：每個持有期照方向的 [超額, t, 淨]，「未達標準」才看得出為什麼
                           "hz": {q: [R.sgn(r["side"]) * v["excess"], None if v.get("t") is None else R.sgn(r["side"]) * v["t"],
-                                     R.sgn(r["side"]) * v["mean"] - R.COST[q]]
+                                     R.sgn(r["side"]) * v["mean"] - R.cost(r["side"], q),
+                                     # 12-30：後面三個是 每天平均的超額（t 值用的就是它）、勝率、筆數
+                                     None if v.get("excess_d") is None else R.sgn(r["side"]) * v["excess_d"], v.get("win_dir"), v.get("n")]
                                  for q, v in (r.get("h") or {}).items() if v and v.get("excess") is not None and q in R.COST}}
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     with open(dst, "w", encoding="utf-8") as fh:

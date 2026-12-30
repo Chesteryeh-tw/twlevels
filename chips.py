@@ -22,6 +22,7 @@
 單位一律換算成「張」（1 張 = 1000 股），跟畫面上其他欄位一致。
 """
 
+import csv
 import os
 import sys
 import time
@@ -417,6 +418,31 @@ def market_info():
     return info
 
 
+_SPLIT = None
+
+
+def split_factors(path=os.path.join("data", "corporate_actions.csv")):
+    """面額變更、減資、分割：{代號: {生效日: 參考價 ÷ 停止買賣前收盤}}。
+
+    融資成本只在這幾種事件換算，因為張數和每股價格一起變。現金股利、配股不換算：
+    借的錢不會因為除息變少，券商算擔保品時也會先扣掉權息值（2026-12-30）。
+    """
+    global _SPLIT
+    if _SPLIT is None:
+        _SPLIT = {}
+        try:
+            with open(path, encoding="utf-8", newline="") as fh:
+                for r in csv.DictReader(fh):
+                    if r["type"] not in ("par_change", "capital_reduction", "etf_split", "etf_reverse_split"):
+                        continue
+                    a, b = T.pn(r["prev_close"]), T.pn(r["ref_price"])
+                    if a and b and a > 0 and b > 0:
+                        _SPLIT.setdefault(r["code"], {})[r["effective_date"]] = b / a
+        except OSError:
+            pass
+    return _SPLIT
+
+
 def margin_cost(code, days, chipcache, pxcache):
     """估算目前融資餘額的平均買進成本，用移動平均成本法。
 
@@ -442,7 +468,13 @@ def margin_cost(code, days, chipcache, pxcache):
         return None, None
 
     cost, bal, added = None, 0.0, 0.0
+    sp = split_factors().get(code) or {}
+    todo = sorted(d for d in sp if days and d > days[0])
     for d in days:
+        while todo and todo[0] <= d:           # 分割、減資：成本和張數一起換算
+            f = sp[todo.pop(0)]
+            if cost:
+                cost, bal, added = cost * f, bal / f, added / f
         row = chipcache.get(d, {}).get(code)
         if row is None:
             continue

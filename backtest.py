@@ -280,7 +280,13 @@ def margin_cost_hist(code, window, cache, price_hist):
     if not px:
         return None, None
     cost, bal, added = None, 0.0, 0.0
+    sp = C.split_factors().get(code) or {}
+    todo = sorted(d for d in sp if window and d > window[0])
     for d in window:
+        while todo and todo[0] <= d:           # 分割、減資：成本和張數一起換算（跟 chips.py 相同）
+            f = sp[todo.pop(0)]
+            if cost:
+                cost, bal, added = cost * f, bal / f, added / f
         r = cache.get(d, {}).get(code)
         if r is None:
             continue

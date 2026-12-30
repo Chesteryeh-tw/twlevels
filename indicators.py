@@ -241,8 +241,17 @@ def main():
     except Exception as e:                        # 因子出錯時照舊用原始價，不擋每天的更新
         print("::warning title=技術指標::沒有還原權息：%s" % e)
     n_adj = 0
+    live = set()                                  # 12-30：只算今天行情檔裡有的，下市、停止買賣的不再留舊數字
+    try:
+        with open(T.MARKET, encoding="utf-8") as fh:
+            live = {l.split(",")[0].strip() for l in fh.read().splitlines()[1:] if l}
+    except OSError:
+        pass
     for fn in files:
         code = fn[:-4]
+        if len(live) > 1000 and code not in live:
+            skipped += 1
+            continue
         series = T.read_stock(code)
         dates, closes, vols = parse_series(series)
         if not closes:

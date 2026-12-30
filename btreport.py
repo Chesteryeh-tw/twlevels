@@ -30,13 +30,18 @@ CONTROL = {"rnd10", "rnd30", "rnd60"}
 COST = {"1": 0.235, "5": 0.386, "10": 0.386, "20": 0.386}
 
 
+def cost(side, h):
+    """來回成本。做空抱過夜多一筆融券手續費，約 0.08%（2026-12-30 起跟明日名單統一）；抱 1 天算當沖。"""
+    return COST.get(str(h), 0.386) + (0.08 if side == "空" and str(h) != "1" else 0)
+
+
 def net_daily(r, h):
     """每日等權的淨（2026-10-27）：照方向的每日平均原始報酬 − 成本；舊 backtest.json 沒有 mean_d 就回 None。"""
     x = (r.get("h") or {}).get(h) if h else None
     if not x or x.get("mean_d") is None:
         return None
     s = -1 if r.get("side") == "空" else 1
-    return s * x["mean_d"] - COST.get(str(h), 0.386)
+    return s * x["mean_d"] - cost(r.get("side"), h)
 
 # 持有期 → 人話
 SCALE = {"1": "隔日", "5": "一週", "10": "兩週", "20": "波段"}
@@ -251,7 +256,7 @@ def auto_tag(r, is_ctl):
         extra = ""
         if len(ok) > 1:
             extra = "（%s 也過關，但取最短的）" % "、".join(SCALE[o[0]] for o in ok[1:])
-        net = raw - COST[h]
+        net = raw - cost(r["side"], h)
         # 統計上過關，但扣完成本實際是賠的 —— 這種要另外標，不能給正面標籤
         if net <= 0:
             return ("贏大盤但賠錢", "warn", h,
@@ -259,18 +264,18 @@ def auto_tag(r, is_ctl):
                     "但原始報酬只有 %s，扣掉成本 %.3f%% 之後是 %s。"
                     "它漲得比大盤少，不代表做空它會賺。"
                     "這種條件適合當「不要碰」的濾網，不適合直接進場。"
-                    % (h, pct(ex), t, pct(raw), COST[h], pct(net)),
+                    % (h, pct(ex), t, pct(raw), cost(r["side"], h), pct(net)),
                     net)   # ← 這個 net 以前漏掉，回成 4 元組，一走到這條就整支炸掉
         # 2026-12-29：扣完只剩不到 0.15% 的，一點滑價就沒了（跟報告裡「小於 0.15% 當作沒賺」同一個標準）
         if net < 0.15:
             return ("扣完打平，只觀察", "warn", h,
                     "抱 %s 天超額 %s、t=%+.1f 撐得住，但原始 %s 扣掉成本 %.3f%% 只剩 %s，"
                     "一點滑價就沒了，當作沒賺，只能觀察。"
-                    % (h, pct(ex), t, pct(raw), COST[h], pct(net)), net)
+                    % (h, pct(ex), t, pct(raw), cost(r["side"], h), pct(net)), net)
         return ("%s%s" % (SCALE[h], dirn), "up", h,
                 "隔天開盤進、抱 %s 個交易日：超額 %s、t=%+.1f 撐得住。"
                 "原始 %s，扣掉來回成本 %.3f%% 之後淨賺約 %s。%s"
-                % (h, pct(ex), t, pct(raw), COST[h], pct(net), extra), net)
+                % (h, pct(ex), t, pct(raw), cost(r["side"], h), pct(net), extra), net)
     if worst:
         h, _t, ex, _raw = worst
         return ("反指標（%s）" % SCALE[h], "dn", h,
@@ -452,7 +457,8 @@ def main():
                 '一個條件是不是真的有效，跟你用哪家券商、折數多少無關；'
                 '把成本寫進判準，改一下假設標籤就整排翻掉，那不合理。'
                 '<br>這裡用的是手續費 3 折來回 0.0855%%，加上證交稅：'
-                '<b>當沖（1 天）%.3f%%</b>、<b>隔夜以上 %.3f%%</b>。'
+                '<b>當沖（1 天）%.3f%%</b>、<b>隔夜以上 %.3f%%</b>'
+                '（做空抱過夜另加融券手續費約 0.08%%）。'
                 '滑鼠移到標籤上會顯示扣完之後大約剩多少。</dd>'
                 % (COST["1"], COST["20"]))
 
