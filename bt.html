@@ -310,9 +310,9 @@ function sim(){
   var t=T.filter(function(q){ return q.id===S.ss; })[0], x=t.x, h='<h3 style="font-size:14px;margin:16px 0 0">'+esc(t.n)+'（'+esc(t.o)+'）</h3>';
   if(x.ck) h+='<div class="checks">'+['扣完成本有賺','贏大盤且 t ≥ 2','贏隨機挑股且 t ≥ 2','2021-02～2025-08 也成立'].map(function(q,i){ return '<span class="'+(x.ck[i]?'ok':'')+'">'+q+'</span>'; }).join('')+'</div>';
   h+=mTb('分年份',Object.keys(x.year).map(function(y){ return [y,x.year[y]]; }))+(x.regime?mTb('訊號當天的大盤',['多頭','急跌','盤整','空頭'].map(function(q){ return [q,x.regime[q]]; })):mTb('訊號當天的大盤',[['偏多',x.bull],['偏空',x.bear]]));
-  if(x.how) h+='<p class="note" style="margin-top:8px">出場原因：'+x.how.map(function(q){ return q[0]+' '+(q[1]/x.all.n*100).toFixed(0)+'%（平均 '+pc(q[2])+'）'; }).join('、')+'。</p>';
+  if(x.how) h+='<p class="note" style="margin-top:8px">出場原因：'+x.how.map(function(q){ return (S.ss[0]==='r'?q[0].replace(' 3 天',''):q[0])+' '+(q[1]/x.all.n*100).toFixed(0)+'%（平均 '+pc(q[2])+'）'; }).join('、')+'。</p>';
   var sd=PK.side[S.ss.slice(1)]; if(S.ss[0]==='p'&&sd) h+='<div class="tw" style="margin-top:10px"><table class="mono"><thead><tr><th>一次只改一件事</th><th>筆數</th><th>每筆淨</th><th>超額</th><th>t</th><th>一年報酬</th></tr></thead><tbody>'+sd.filter(function(q){ return q.all; }).map(function(q){ return '<tr><td style="font-family:inherit">'+esc(q.name)+'</td><td>'+q.all.n.toLocaleString('en-US')+'</td><td class="'+cl(q.all.net)+'">'+pc(q.all.net)+'</td><td class="'+cl(q.all.ex)+'">'+pc(q.all.ex)+'</td><td>'+ft(q.all.t)+'</td><td class="'+cl(q.acc.cagr[1])+'">'+pc(q.acc.cagr[1],0)+'</td></tr>'; }).join('')+'</tbody></table></div><p class="note" style="margin-top:4px">這張表只供參考，不能拿來說哪個版本有效。</p>';
-  if(S.ss[0]==='r') h+='<p class="note" style="margin-top:8px">這幾個版本是在看過的資料上比出來的，只能當探索。原本登記的做法（抱 5 天）仍照計畫在 2027 年 5 月用新資料判定。</p>';
+  if(S.ss[0]==='r') h+='<p class="note" style="margin-top:8px">這幾個版本是在看過的資料上比出來的，只能當探索。抱 5 天的做法在 2027 年 5 月用新資料判定；<b>跌破月線才賣、最多 20 天</b>的做法 12-30 也登記了，用 2026-12-31 起一整年的新資料，2028 年 2 月判定，在那之前都不算數。</p>';
   $('simD').innerHTML=h+'<p class="note" style="margin-top:8px">點上面的策略換看別條。中位數遠低於平均，代表多數單是賠的，靠少數大賺撐起來。都是已經看過的歷史資料，不是對未來的保證。</p>';
   Array.prototype.forEach.call(document.querySelectorAll('#simT tr.go'),function(q){ q.onclick=function(){ S.ss=q.getAttribute('data-s'); save(); sim(); }; });
 }
