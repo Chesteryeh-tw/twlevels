@@ -95,6 +95,7 @@ details ul{padding-left:18px;margin:4px 0}
   <div class="seg" id="pct" role="group" aria-label="百分位">
     <button data-p="95">95</button><button data-p="96" class="on">96</button><button data-p="97">97</button>
   </div>
+  <span id="xl" style="display:inline-flex;gap:12px;font-size:13px"></span>
 </header>
 
 <main class="wrap">
@@ -241,7 +242,7 @@ function themeOpts(){ return {
     fontFamily:'"IBM Plex Mono", ui-monospace, monospace',fontSize:11,
     panes:{separatorColor:css('--line'),separatorHoverColor:css('--muted'),enableResize:true},attributionLogo:false},
   grid:{vertLines:{color:css('--line2')},horzLines:{color:css('--line2')}},
-  rightPriceScale:{borderColor:css('--line')},
+  rightPriceScale:{borderColor:css('--line'),entireTextOnly:true},
   crosshair:{mode:LC.CrosshairMode.Normal}}; }
 function evByCode(){ return (S.ev&&S.ev.ev&&S.ev.ev[S.code])||[]; }
 function bandsByCode(){ return (S.ev&&S.ev.band&&S.ev.band[S.code])||[]; }
@@ -403,7 +404,7 @@ function renderInfo(){
   var R=S.rows, n=R.length; if(!n){ $('info').innerHTML='<span class="mu">找不到這檔的日線</span>'; return; }
   var r=R[n-1], pc=n>1?R[n-2].c:null, ch=pc?r.c/pc-1:null;
   $('info').innerHTML='<b>'+esc(S.code+' '+(S.names[S.code]||''))+'</b><span class="mono '+(ch>0?'r':ch<0?'g':'')+'">'+fmtP(r.c)+' '+pct(ch,2)+'</span><span class="mu mono">'+esc(r.t)+'</span>';
-  if($('toChips')) $('toChips').href='chips.html#'+encodeURIComponent(S.code);
+  var u=encodeURIComponent(S.code); $('xl').innerHTML='<a href="index.html#'+u+'">三線點位</a><a href="chips.html#'+u+'">籌碼看板</a><a href="seasons.html#'+u+'">四季</a>';
 }
 function syncSeg(){
   Array.prototype.forEach.call($('mode').children,function(b){ b.classList.toggle('on',b.dataset.m===S.mode); });

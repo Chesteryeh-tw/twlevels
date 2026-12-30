@@ -1774,6 +1774,7 @@ function statCell(it){
     (V.some(function(v){ return v.k==='S5'; })&&it.k&&nn(it.k.fgn)&&it.k.fgn<0&&-it.k.fgn>it.k.inv?'<span class="stt wa" title="投信買 '+nk(it.k.inv)+' 張，外資賣 '+nk(-it.k.fgn)+' 張。外資反向時會不會比較差還沒測過，只提醒">外資反向賣</span>':'')+
     [[A.filter(function(x){ return x[2]===1; }),'隔天別追','只抱 1 天會輸大盤：'],[A.filter(function(x){ return x[2]!==1; }),'避雷','反指標：']].map(function(g){
       return g[0].length?'<span class="stt wa" title="'+esc(g[2]+g[0].map(function(x){ return x[0]+'（'+x[1]+'）'; }).join('、'))+'">'+g[1]+'</span>':''; }).join('')+
+    (it.k&&nn(it.k.invD)&&nn(it.k.fgnD)&&it.k.invD*it.k.fgnD<0&&Math.min(Math.abs(it.k.invD),Math.abs(it.k.fgnD))>=3?'<span class="stt wa" title="投信連'+(it.k.invD>0?'買 ':'賣 ')+Math.abs(it.k.invD)+' 天、外資連'+(it.k.fgnD>0?'買 ':'賣 ')+Math.abs(it.k.fgnD)+' 天。只提醒">外資投信對作</span>':'')+
     (it.b.vetoes||[]).map(function(v){ return '<span class="stt" title="'+esc(v.list.join('\n'))+'">不宜'+v.side+'</span>'; }).join('');
   return '<td class="sttd">'+(h||'<span class="na">—</span>')+'</td>';
 }

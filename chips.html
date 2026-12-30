@@ -251,7 +251,7 @@ table.rt th:first-child,table.rt td:first-child{text-align:left}
     </section>
 
     <section class="card sec">
-      <h2>三大法人 <span class="sub">官方，張</span></h2>
+      <h2>三大法人 <span class="sub">官方，張；各自四捨五入，合計可能差 1 張</span></h2>
       <div id="inst"></div>
     </section>
 
@@ -529,7 +529,7 @@ function themeOpts(){
       panes:{separatorColor:css('--muted'), separatorHoverColor:css('--muted'), enableResize:false},
       attributionLogo:false },
     grid:{ vertLines:{color:css('--line2')}, horzLines:{color:css('--line2')} },
-    rightPriceScale:{ borderColor:css('--line') },
+    rightPriceScale:{ borderColor:css('--line'), entireTextOnly:true },
     timeScale:{ borderColor:css('--line') },
     crosshair:{ mode:LC.CrosshairMode.Normal }
   };
@@ -577,7 +577,7 @@ function buildChart(){
   chart=LC.createChart(el, Object.assign(themeOpts(), {
     autoSize:true,
     localization:{ locale:'zh-TW', dateFormat:'yyyy-MM-dd' },
-    leftPriceScale:{ visible: !!(S.panes.main||S.panes.mgn||S.panes.tdcc||S.panes.track||S.panes.fgn||S.panes.inv||S.panes.dlr||S.panes.dS||S.panes.dH||S.panes.isum), borderColor:css('--line') },
+    leftPriceScale:{ visible: !!(S.panes.main||S.panes.mgn||S.panes.tdcc||S.panes.track||S.panes.fgn||S.panes.inv||S.panes.dlr||S.panes.dS||S.panes.dH||S.panes.isum), entireTextOnly:true, borderColor:css('--line') },
     timeScale:{ borderColor:css('--line'), rightOffset:3, minBarSpacing:2,
       tickMarkFormatter:function(t,type){
         var s=typeof t==='string'?t:(t.year+'-'+String(t.month).padStart(2,'0')+'-'+String(t.day).padStart(2,'0'));

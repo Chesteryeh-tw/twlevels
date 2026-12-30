@@ -55,6 +55,7 @@ tr.go{cursor:pointer} tr.go:hover td{background:var(--surface2)}
 .btn{border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px}
 details summary{cursor:pointer;font-size:13px;color:var(--muted);min-height:32px;display:flex;align-items:center}
 #rank td:first-child{min-width:9.5em}
+#simT td:first-child,#simT th:first-child{min-width:10.5em}
 #rank th.so{cursor:pointer;user-select:none}
 #rank th.so:hover{color:var(--text)}
 #rank th.on{color:var(--accent)}
@@ -78,6 +79,13 @@ dl.vd dd{margin:0;color:var(--muted)}
 </header>
 
 <main class="wrap">
+  <div class="seg" id="view" style="width:fit-content"><button data-v="f">條件回測</button><button data-v="s">帳戶模擬</button></div>
+  <section class="card" id="sim" hidden>
+    <div class="head"><b>照著做，帳戶會怎樣</b><span class="tag unv">探索</span></div>
+    <p class="note" id="simN" style="margin:4px 0 8px">載入中…</p>
+    <div class="tw" id="simT"></div>
+    <div id="simD"></div>
+  </section>
   <section class="card">
     <div class="row" style="justify-content:space-between">
       <div class="row">
@@ -131,7 +139,7 @@ dl.vd dd{margin:0;color:var(--muted)}
 (function(){
 'use strict';
 var $=function(id){ return document.getElementById(id); };
-var M=null, H={}, CV={}, S={dir:'L',h:'10',c1:'',c2:'',rk:'t',rkd:'-1',kind:'all',rn:'20',rg:'',p:'',t3:'',cv:'both'};
+var M=null, H={}, CV={}, S={dir:'L',h:'10',c1:'',c2:'',rk:'t',rkd:'-1',kind:'all',rn:'20',rg:'',p:'',t3:'',cv:'both',view:'f',ss:'S2'};
 try{ var sv=JSON.parse(localStorage.getItem('twlvBT')||'{}'); for(var k in sv) if(k in S) S[k]=sv[k]; }catch(e){}
 function save(){ try{ localStorage.setItem('twlvBT',JSON.stringify(S)); }catch(e){} }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
@@ -270,6 +278,19 @@ function rank(){
   Array.prototype.forEach.call(document.querySelectorAll('#rank tr.go'),function(tr){ tr.onclick=function(){
     var ks=tr.getAttribute('data-k').split('|'); S.c1=ks[0]; S.c2=ks[1]||''; $('c1').value=S.c1; $('c2').value=S.c2; save(); render(); $('res').scrollIntoView({behavior:'smooth',block:'start'}); }; });
 }
+/* 帳戶模擬（12-30）：data/bt_check.json，12-26 事先登記的健檢，這裡只是把結果畫出來 */
+var CK=null, SOUT={S1:'跌破月線隔天賣，最多 20 天',S2:'跌破月線隔天賣，最多 20 天',S3:'抱滿 20 天',S4:'抱滿 20 天',S5:'抱滿 10 天'};
+function sim(){
+  if(!CK){ fetch('data/bt_check.json?t='+Date.now(),{cache:'no-store'}).then(function(q){ return q.json(); }).then(function(j){ CK=j; sim(); }).catch(function(){ $('simN').textContent='讀不到帳戶模擬資料。'; }); return; }
+  var m=CK.meta, K=Object.keys(CK.s).filter(function(k){ return CK.s[k].sim; }).sort(function(a,b){ return CK.s[b].sim.cagr[1]-CK.s[a].sim.cagr[1]; }), one=function(a,b){ return '<b class="'+cl(a[1])+'">'+pc(a[1],0)+'</b><br><span class="note">'+pc(a[0],0)+'～'+pc(a[2],0)+'</span>'; };
+  $('simN').innerHTML=m.start.slice(0,4)+'-'+m.start.slice(4,6)+'～'+m.end.slice(0,4)+'-'+m.end.slice(4,6)+'，'+m.days.toLocaleString('en-US')+' 天。最多同時抱 <b>10 檔</b>，每檔投入當時資產的十分之一；訊號太多就隨機挑，跑 200 次，大字是中間那次，小字是比較差的一成到比較好的一成。已扣稅費 '+m.cost+'% 和滑價 '+m.slip+'%，開盤漲停買不到、跌停賣不掉都算進去，<b>沒有設停損</b>。';
+  $('simT').innerHTML='<table class="mono"><thead><tr><th>策略（隔天開盤買）</th><th>一年報酬</th><th title="帳戶從最高點往下最大的一段">帳戶最大跌幅</th><th title="同樣買賣方法，股票隨機挑">隨機挑股</th><th>每筆平均</th><th>每筆中位數</th><th>勝率</th></tr></thead><tbody>'+K.map(function(k){ var x=CK.s[k], z=x.L[3];
+    return '<tr class="go" data-s="'+k+'"><td style="font-family:inherit">'+(S.ss===k?'▸ ':'')+esc(x.name.replace(/→.*/,''))+'<br><span class="note">'+SOUT[k]+'</span></td><td>'+one(x.sim.cagr)+'</td><td>'+one(x.sim.mdd)+'</td><td>'+one(x.sim_ctl.cagr)+'</td><td class="'+cl(z.net)+'">'+pc(z.net)+'</td><td class="'+cl(z.med)+'">'+pc(z.med)+'</td><td>'+z.win.toFixed(0)+'%</td></tr>'; }).join('')+'</tbody></table>';
+  var x=CK.s[S.ss]||CK.s[K[0]], tb=function(h,o,ks){ return '<div class="tw" style="margin-top:10px"><table class="mono"><thead><tr><th>'+h+'</th><th>筆數</th><th>每筆淨</th><th>中位數</th><th>勝率</th><th>超額</th></tr></thead><tbody>'+ks.filter(function(q){ return o[q]; }).map(function(q){ var z=o[q]; return '<tr><td>'+q+'</td><td>'+z.n.toLocaleString('en-US')+'</td><td class="'+cl(z.net)+'">'+pc(z.net)+'</td><td class="'+cl(z.med)+'">'+pc(z.med)+'</td><td>'+z.win.toFixed(0)+'%</td><td class="'+cl(z.ex)+'">'+pc(z.ex)+'</td></tr>'; }).join('')+'</tbody></table></div>'; };
+  $('simD').innerHTML='<h3 style="font-size:14px;margin:16px 0 0">'+esc(x.name.replace(/→.*/,''))+'</h3>'+tb('分年份',x.year,Object.keys(x.year))+tb('訊號當天的大盤',x.regime,['多頭','急跌','盤整','空頭'])+'<p class="note" style="margin-top:8px">點上面的策略換看別條。中位數遠低於平均，代表多數單是賠的，靠少數大賺撐起來，中途停掉就拿不到那幾筆。明日名單的「收紅才買、停損」還沒測，不在這張表裡。都是已經看過的歷史資料，不是對未來的保證。</p>';
+  Array.prototype.forEach.call(document.querySelectorAll('#simT tr.go'),function(t){ t.onclick=function(){ S.ss=t.getAttribute('data-s'); save(); sim(); }; });
+}
+function setView(){ var s=S.view==='s'; Array.prototype.forEach.call(document.querySelectorAll('main>section'),function(e){ e.hidden=(e.id==='sim')!==s; }); if(s) sim(); }
 function codeOut(){
   var cs=[S.c1,S.c2,$('c3').value].filter(function(v,i,a){ return v&&a.indexOf(v)===i; });
   $('codeOut').value='BT|'+S.dir+'|'+S.h+'|'+cs.join(',');
@@ -281,6 +302,7 @@ function bindSeg(id,attr,after){
     b.onclick=function(){ S[attr]=b.getAttribute('data-v'); Array.prototype.forEach.call($(id).querySelectorAll('button'),function(x){ x.classList.toggle('on',x===b); }); save(); (after||refresh)(); };
   });
 }
+bindSeg('view','view',setView); setView();
 fetch('data/bt_explore.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
   M=j.meta;
   if(j.combos){ // 舊格式（10-27）：所有持有天數在同一個檔
