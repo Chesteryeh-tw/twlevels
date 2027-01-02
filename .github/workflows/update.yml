@@ -153,6 +153,11 @@ jobs:
         continue-on-error: true
         run: python picks.py
 
+      # 2027-01-02：各看板最上面的今日戰情 → data/war.json、war_state.json（記兩天的季節，看有沒有換季）；要排最後
+      - name: 今日戰情
+        continue-on-error: true
+        run: python war.py
+
       - name: 有變動就存回倉庫
         run: |
           git config user.name  "github-actions[bot]"

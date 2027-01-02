@@ -449,9 +449,15 @@ def main():
                 s60d = (dt.date.fromisoformat(s) - dt.timedelta(days=60)).isoformat()
                 nth = sum(1 for x in band.get(code, []) if s60d <= x[0] <= s)
                 left = trading_days_after(today, e, closed)
+                east = None                                         # 東山再起（日線版）：處置期間第一次符合浪子回頭那天起，收盤漲了幾 %（課程：漲 10% 算）
+                for i in range((k0 or 0) + 1, t) if k0 is not None else ():
+                    w = up[i] - ma20[i] if up[i] is not None and ma20[i] is not None else 0
+                    if w > 0 and ma20[i - 1] and ma20[i] / ma20[i - 1] - 1 >= .004 and (C[i] - ma20[i]) / w * 10 <= 5:
+                        east = r1(pct(C[t], C[i]))
+                        break
                 disp.append(dict(code=code, name=names.get(code, ""), start=s, end=e, mm=mm, left=left,
                                  close=C[t], cum=r1(cum), pos=r1(pos), s20=r1(s20), ind=ind,
-                                 last="" if fresh else iso(D[-1]), nobow=nobow, nth=nth, mdd=mdd, chg=r1(chg), vr=r1(vr),
+                                 last="" if fresh else iso(D[-1]), nobow=nobow, east=east, nth=nth, mdd=mdd, chg=r1(chg), vr=r1(vr),
                                  comeback=bool(s20 is not None and s20 > 0 and pos is not None and pos <= 5),
                                  comeback3=bool(s20 is not None and s20 > 0 and pos is not None and pos <= 3)))
 

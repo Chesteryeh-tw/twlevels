@@ -7,7 +7,7 @@
 <title>乖離點位</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=20270102">
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -35,7 +35,7 @@ a{color:var(--accent)}
 .wrap>section.card:first-child{grid-column:1;grid-row:1}
 #dmon{grid-row:3} .side{grid-column:2;grid-row:1 / span 3}
 @media (max-width:900px){ .side,.dm,#dmon,.wrap>section.card:first-child{grid-column:auto;grid-row:auto} }
-.dm h2{display:flex;align-items:center;gap:8px}
+.dm h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .dmmeta{font-size:12px;font-weight:400;margin-left:auto}
 .dmtw{overflow-x:auto}
 .dm table{border-collapse:collapse;width:100%;font-size:13px}
@@ -79,6 +79,10 @@ details ul{padding-left:18px;margin:4px 0}
   #chart{height:380px}
 }
 .warnt{color:var(--mid)}
+.evl{list-style:none;margin:0;padding:0;font-size:13px} .evl li{padding:4px 0;border-bottom:1px dashed var(--line2)} .evl li:last-child{border-bottom:0}
+.evl li.m{display:grid;grid-template-columns:30px minmax(0,1fr) 76px;gap:8px;align-items:baseline} .evl .d{text-align:right;font-size:12px} .gl{font-weight:700;text-align:center}
+.df{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;margin:0;font-size:12.5px;line-height:1.55} .df dt{font-weight:600} .df dd{margin:0;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 20px;align-items:start;margin-top:8px}
 </style>
 </head>
 <body>
@@ -97,6 +101,7 @@ details ul{padding-left:18px;margin:4px 0}
   </div>
   <span id="xl" style="display:inline-flex;gap:12px;font-size:13px"></span>
 </header>
+<section class="war" id="war" data-p="bias"></section>
 
 <main class="wrap">
   <section class="card">
@@ -106,43 +111,63 @@ details ul{padding-left:18px;margin:4px 0}
   </section>
   <aside class="side">
     <div class="card"><h2>點位卡</h2><div id="levels"></div></div>
-    <div class="card"><h2>即將發生</h2><div id="upcoming"></div></div>
-    <div class="card"><h2>最近事件</h2><div id="recent"></div></div>
-    <div class="card"><h2>重大事件層</h2><div id="evlayer"></div></div>
-    <div class="card">
-      <details>
-        <summary>定義與限制</summary>
-        <ul>
-          <li><b>乖離</b>＝(收盤 − 均線) ÷ 均線（月線 20 日、季線 60 日）。</li>
-          <li><b>天花板／地板</b>：每天用<b>前 750 個交易日</b>（不含當天）的乖離，正、負分開取第 95／96／97 百分位；天花板＝均線 ×(1＋正門檻)、地板＝均線 ×(1－負門檻)。不到 250 天、或正負任一邊不到 10 天就不畫。跟回測（研究_EP86與處置股）同一套，不會偷看未來。</li>
-          <li><b>爆量</b>＝今天量 ＞ 前 20 天（不含當天）均量 × 2；副圖實線是前 20 天均量、虛線是 2 倍。</li>
-          <li><b>位階</b>＝(收盤 − 月線) ÷ 標準差 × 5（母體標準差，上軌＝＋10、下軌＝－10），全站同一個算法。</li>
-          <li><b>回測結果</b>（2021-02～2026-09，1,357 天）：地板＋爆量做多<b>測不出來</b>（好處來自出場方式，不是訊號）；天花板＋爆量之後 10 天反而<b>比大盤強</b>（不是事先登記的假設，探索・未驗證）。</li>
-          <li>均線、布林、乖離、天花板、地板都用<b>還原權息價</b>算（12-29 起，跟回測一致），再換回當天的價格畫；K 線維持原始價格。2025-08-14 以前的乖離是用沒還原的價格事先算好的，影響很小。</li>
-          <li><b>明日名單</b>用的是月線、第 95 百分位的天花板與地板；這頁第一次開是 96，之後會記住你選的，所以數字可能差一點。</li>
-          <li>處置出關日以官方公告為準；2026-12-18 起處置可以提前終止，提前終止公告還沒串接。</li>
-        </ul>
-      </details>
+    <div class="card"><h2>重大事件</h2><ul class="evl" id="evs"></ul><details class="hp"><summary>圖上的字</summary><dl id="evh"></dl></details></div>
+    <div class="card"><h2>這頁的線和數字</h2>
+      <dl class="df">
+        <dt>天花板</dt><dd>這檔股票過去約三年，漲到離均線這麼遠的日子不到 5%</dd>
+        <dt>地板</dt><dd>反過來，跌到離均線這麼遠的日子不到 5%</dd>
+        <dt>爆量</dt><dd>今天的量超過前 20 天平均的 2 倍</dd>
+        <dt>位階</dt><dd>0 在月線，+10 在布林上軌，−10 在下軌</dd>
+      </dl>
+      <details class="hp"><summary>怎麼算的</summary><dl>
+        <dt>乖離</dt><dd>（收盤 − 均線）÷ 均線。月線 20 日、季線 60 日</dd>
+        <dt>95／96／97</dt><dd>只用前 750 個交易日（不含當天），漲的和跌的分開排，取第 95、96 或 97 百分位；數字越大，線離股價越遠。這頁預設 96，明日名單固定用 95</dd>
+        <dt>資料不足</dt><dd>不到 250 天，或漲跌任一邊不到 10 天，就不畫</dd>
+        <dt>副圖</dt><dd>實線是前 20 天均量，虛線是它的 2 倍</dd>
+        <dt>還原權息</dt><dd>線都用還原價算，再換回當天價格；K 線是原始價格</dd>
+      </dl></details>
+      <details class="hp"><summary>回測結果</summary><dl>
+        <dt>天花板＋爆量</dt><dd>之後 10 天比大盤多 1.0～1.5%（1,357 天），跟「不要追」的直覺相反。2026-12-31 起用新資料驗證</dd>
+        <dt>地板＋爆量</dt><dd>每筆約 +3%，但隨機買、用同樣方式賣也差不多，所以測不出效果</dd>
+      </dl></details>
     </div>
   </aside>
   <section class="card dm" id="ext">
-    <h2>今天超過天花板、跌破地板 <span class="tag unv">只觀察</span> <span class="mu dmmeta" id="exm"></span></h2>
-    <p class="note" style="margin:0 0 8px">從成交 1 億、1,000 張以上的股票裡找（跟明日名單同一批，月線、第 95 百分位）。<b>超過天花板又爆量</b>的，過去之後 10 天比大盤多 1.0～1.5%（1,357 天），但這跟原本「不要追」的假設相反，還沒驗證；<b>跌破地板</b>跟隨機買差不多。都不是買賣訊號。</p>
+    <h2>漲過頭、跌過頭 <span class="tag unv">只觀察</span> <span class="mu dmmeta" id="exm"></span></h2>
     <div class="seg" id="exf" role="group" aria-label="只看哪些" style="margin:0 0 8px"></div>
     <div class="dmtw"><table id="extb"></table></div>
+    <p class="note">成交 1 億元、1,000 張以上；月線、第 95 百分位（跟明日名單一樣）</p>
   </section>
   <section class="card dm" id="dmon">
-    <h2>處置監測 <span class="tag unv">未驗證</span> <span class="mu dmmeta" id="dmmeta"></span></h2>
+    <h2>處置中的股票 <span class="tag unv">未驗證</span> <span class="mu dmmeta" id="dmmeta"></span></h2>
     <div class="dmtw"><table id="dmtb"></table></div>
-    <details class="info"><summary>欄位怎麼看</summary><div>
-      全市場正在處置中的股票（官方公告；出關日以公告為準，12-18 起可能提前終止）。<b>剩天</b>＝明天起到出關日的交易日數；
-      0＝今天是最後一天，<b>下一個交易日恢復正常撮合</b>；<b>累幅</b>＝現價比進處置前一天收盤，跌超過 10%、20% 會寫在訊號欄；<b>最低收</b>＝處置期間最低的收盤價，比同一個基準高或低多少（正的代表一天都沒跌破基準）。<b>浪子回頭</b>＝處置中、月線向上（單日斜率 &gt; 0）、位階 ≤ 5，
-      另標 ≤ 3（處置神器的兩種寫法）；<b>未低頭</b>＝處置滿 2 天，收盤最低也沒比基準價低 5%（課程：處置期沒回檔，出關後容易急跌；未驗證）；兩個同時出現時以未低頭的風險為準，所以排在前面。<b>月線</b>欄把單日斜率分四級：1% 以上很陡、0.4% 以上未滿 1% 上升、大於 0 未滿 0.4% 走平、0 以下下彎。課程說走平的不是月線買點、要看下軌；正式門檻還沒定，所以走平的先照列。回測要等處置策略事先登記後再跑。
-      <br>圖表元件：<a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™
-    </div></details>
+    <div class="two">
+    <details class="hp"><summary>訊號是什麼意思</summary><dl>
+      <dt>浪子回頭</dt><dd>處置中、月線往上、股價拉回到月線附近（位階 5 以下；3 以下更靠近月線）</dd>
+      <dt>東山再起</dt><dd>浪子回頭之後又漲了 10% 以上。課程當出場參考；這裡用每天收盤算，課程是看盤中</dd>
+      <dt>未低頭</dt><dd>處置滿 2 天，收盤一次都沒比基準價低 5%。課程說出關後容易急跌；跟浪子回頭同時出現時，先看這個風險</dd>
+      <dt>處置後跌 10%、20%</dt><dd>現價比基準價低這麼多</dd>
+      <dt>60 天內第幾次</dt><dd>短時間一再被處置</dd>
+    </dl></details>
+    <details class="hp"><summary>欄位是什麼意思</summary><dl>
+      <dt>基準價</dt><dd>進處置前一天的收盤價</dd>
+      <dt>剩天</dt><dd>明天起到出關日還有幾個交易日；0 表示今天是最後一天，下一個交易日恢復正常撮合</dd>
+      <dt>累幅</dt><dd>現價比基準價高或低多少</dd>
+      <dt>最低收</dt><dd>處置期間最低的收盤，比基準價高或低多少</dd>
+      <dt>月線</dt><dd>每天上升 1% 以上很陡、0.4% 以上上升、0.4% 以下走平、往下是下彎</dd>
+      <dt>出關</dt><dd>以官方公告為準；2026-12-18 起可能提前終止，提前終止的公告還沒接</dd>
+    </dl></details>
+    <details class="hp"><summary>回測結果</summary><dl>
+      <dt>浪子回頭</dt><dd>2021-02～2025-08 舊制 888 筆，每筆 +2.18%、勝率 58%。但處置第 3 天不挑條件直接買、抱到出關也有差不多的效果，所以好處來自抱過處置期</dd>
+      <dt>新制</dt><dd>2026-08-10 起每 2 分鐘撮合，只有 59 筆，還不能判斷</dd>
+      <dt>未低頭</dt><dd>方向跟課程說的一樣，但差距還分不出是不是運氣</dd>
+    </dl></details>
+    </div>
+    <p class="note">圖表元件：<a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™</p>
   </section>
 </main>
 
+<script src="evmark.js?v=20270102"></script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 (function(){
@@ -160,8 +185,6 @@ function pct(v,dg){ if(v==null||!isFinite(v)) return '—'; v=+(v*100).toFixed(d
 function sp1(v){ if(v==null) return '—'; v=+(+v).toFixed(1)||0; return (v>0?'+':'')+v.toFixed(1)+'%'; }
 function md(s){ return (+s.slice(5,7))+'/'+(+s.slice(8,10)); }
 
-var EVT={attn:['注意','--ev-attn'],disp:['處置','--ev-disp'],exd:['除權息','--ev-exd'],rev:['營收','--ev-rev'],fin:['財報','--ev-fin'],ins:['申報轉讓','--ev-ins'],buy:['庫藏股','--ev-buy'],conf:['法說會','--ev-conf'],cover:['停券','--ev-cover'],news:['重大訊息','--ev-news'],confi:['受邀法說','--ev-confi']};
-var PENDING=[];
 var WIN=750, MINH=250, MINSIDE=10;
 
 var S={code:'2330',mode:'m20',p:96,names:{},rows:[],ev:null,cal:null,hist:null};
@@ -236,7 +259,7 @@ function compute(){
 }
 
 // ---------- 圖
-var chart=null, ser={}, mkApi=null;
+var chart=null, ser={};
 function themeOpts(){ return {
   layout:{background:{type:'solid',color:css('--surface')},textColor:css('--muted'),
     fontFamily:'"IBM Plex Mono", ui-monospace, monospace',fontSize:11,
@@ -247,7 +270,7 @@ function themeOpts(){ return {
 function evByCode(){ return (S.ev&&S.ev.ev&&S.ev.ev[S.code])||[]; }
 function bandsByCode(){ return (S.ev&&S.ev.band&&S.ev.band[S.code])||[]; }
 function draw(){
-  if(chart){ chart.remove(); chart=null; mkApi=null; }
+  if(chart){ chart.remove(); chart=null; }
   ser={};
   var R=S.rows; if(!R.length) return;
   var K=compute(), n=R.length;
@@ -288,24 +311,13 @@ function draw(){
     s.setData(R.map(function(r,i){ return K.vprev[i]==null?{time:r.t}:{time:r.t,value:K.vprev[i]*f}; })); };
   vl(1,css('--accent')); vl(2,css('--accent'),2);
   var panes=chart.panes(); if(panes[1]) panes[1].setHeight(Math.round($('chart').clientHeight*0.24));
-  // 事件標記：放在成交量副圖最下面一條，同一天會往下疊
-  var have={}; R.forEach(function(r){ have[r.t]=1; });
-  var mk=[];
-  evByCode().forEach(function(e){ if(!have[e[0]]||!EVT[e[1]]||e[1]==='confi') return;
-    var lab=e[1]==='exd'?(e[2].split(' ')[0]):''; // 只有除權息寫字，其他看顏色（圖例），連續幾天才不會擠成一團
-    mk.push({time:e[0],position:'belowBar',shape:'circle',size:0.35,color:css(EVT[e[1]][1]),text:lab}); });
-  mk.sort(function(a,b){ return a.time<b.time?-1:a.time>b.time?1:0; });
-  if(mk.length){ try{
-    // 標記放在成交量格最下面自己的一條（量柱往上讓出空間），不跟量柱重疊
-    ser.vol.priceScale().applyOptions({scaleMargins:{top:0.08,bottom:0.3}});
-    ser.ev=chart.addSeries(LC.LineSeries,{priceScaleId:'ev',color:'rgba(0,0,0,0)',lineVisible:false,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false},1);
-    ser.ev.priceScale().applyOptions({scaleMargins:{top:0.86,bottom:0.12},visible:false});
-    ser.ev.setData(R.map(function(r){ return {time:r.t,value:0}; }));
-    mkApi=LC.createSeriesMarkers(ser.ev,mk); }catch(e){} }
+  // 事件：K 棒下方單一字，跟籌碼看板同一套（evmark.js）
+  ser.k.priceScale().applyOptions({scaleMargins:{top:.06,bottom:.12}});
+  EVM.attach(ser.k,{bars:function(){ return S.rows; },list:evByCode,on:function(){ return true; },chart:function(){ return chart; }});
   leg.push(['--accent','前20日均量',0],['--accent','2倍（爆量）',1]);
   var lg=leg.map(function(x){ return '<span><i class="'+(x[2]?'d':'')+'" style="border-color:'+css(x[0])+'"></i>'+esc(x[1])+'</span>'; });
-  Object.keys(EVT).forEach(function(k){ lg.push('<span><s class="o" style="background:'+css(EVT[k][1])+'"></s>'+EVT[k][0]+'</span>'); });
   if(bands.length) lg.push('<span><s style="background:'+css('--dispband')+';outline:1px solid '+css('--ev-disp')+'"></s>處置期間</span>');
+  lg.push('<span>K 棒下的字是重大事件，對照在右邊「圖上的字」</span>');
   $('legend').innerHTML=lg.join('');
   var vis=Math.min(n,$('chart').clientWidth<600?80:160); chart.timeScale().setVisibleLogicalRange({from:n-vis,to:n+2});
   renderCards(K);
@@ -326,7 +338,7 @@ function renderMonitor(){
       var sig=[]; if(d.nobow) sig.push('<span class="warnt"><b>未低頭：出關後小心急跌</b></span>');
       if(d.left===0) sig.push('<b>今天出關，'+(nx?md(nx):'下一個交易日')+' 恢復正常撮合</b>');
       if(d.cum!=null&&d.cum<=-20) sig.push('處置後跌 20%'); else if(d.cum!=null&&d.cum<=-10) sig.push('處置後跌 10%');
-      var cb=d.comeback3?'浪子回頭（位階≤3）':d.comeback?'浪子回頭（位階≤5）':''; if(cb) sig.push(d.nobow?'<span class="mu">'+cb+'，但沒低頭</span>':'<span class="ok">'+cb+'</span>');
+      var cb=d.comeback3?'浪子回頭（位階≤3）':d.comeback?'浪子回頭（位階≤5）':''; if(d.east>=10) sig.push('<b>東山再起（回頭後漲 '+d.east.toFixed(0)+'%）</b>'); if(cb) sig.push(d.nobow?'<span class="mu">'+cb+'，但沒低頭</span>':'<span class="ok">'+cb+'</span>');
       if(d.nth>=2) sig.push('60 天內第 '+d.nth+' 次');
       h+='<tr><td class="l"><a href="#'+d.code+'" data-code="'+d.code+'">'+d.code+'</a></td><td class="l">'+esc(d.name)+'</td><td class="l">'+(sig.join('、')||'—')+'</td><td>'+d.end.slice(5)+'</td><td>'+d.left+'</td>'+
         '<td>'+(d.mm?d.mm+' 分':'—')+'</td><td>'+fmtP(+d.close)+'</td><td class="'+(d.chg>0?'r':(d.chg<0?'g':''))+'">'+sp1(d.chg)+'</td><td>'+(d.vr==null?'—':d.vr.toFixed(1))+'</td><td class="'+(d.cum>0?'r':(d.cum<0?'g':''))+'">'+sp1(d.cum)+'</td>'+
@@ -380,23 +392,11 @@ function renderCards(K){
   else rows.push(['處置', '<span class="mu">無</span>']);
   var h='<div class="kv">'+rows.map(function(x){ return '<span class="k">'+x[0]+'</span><span class="v mono">'+x[1]+'</span>'; }).join('')+'</div>';
   if(tags.length) h+='<div style="margin-top:8px">'+tags.join('')+'</div>';
-  h+='<p class="note">資料日 '+esc(r.t)+'。觀察值，不是買賣建議；天花板＋爆量、地板的回測結果見「定義與限制」。</p>';
+  h+='<p class="note">資料日 '+esc(r.t)+'。觀察值，不是買賣建議。</p>';
   $('levels').innerHTML=h;
-  // 事件清單
-  var ev=evByCode(), fut=ev.filter(function(e){ return e[0]>today; }), past=ev.filter(function(e){ return e[0]<=today; }).slice(-12).reverse();
-  var li=function(e){ var col=EVT[e[1]]?css(EVT[e[1]][1]):css('--muted');
-    return '<li><span class="dot" style="background:'+col+'"></span><span class="d mono">'+esc(e[0].slice(2))+'</span><span class="t">'+esc(e[2])+'</span></li>'; };
-  $('upcoming').innerHTML=fut.length?'<ul class="ev">'+fut.map(li).join('')+'</ul>':'<p class="note" style="margin:0">沒有已公告的事件</p>';
-  $('recent').innerHTML=past.length?'<ul class="ev">'+past.map(li).join('')+'</ul>':'<p class="note" style="margin:0">沒有</p>';
-  // 事件層說明
-  var tr=(S.ev&&S.ev.tracking)||{};
-  var eh='<ul class="ev">'+Object.keys(EVT).map(function(k){
-      var t={attn:'官方公告，'+(tr.attn||'—')+' 起每天累積',disp:'官方公告（首日＋背景帶），'+(tr.disp||'—')+' 起每天累積',
-        exd:'官方公告加每天的除權息預告表，已更新到 '+((S.ev&&S.ev.asof)||'—'),rev:'本站首次看到的日子，'+(tr.rev||'—')+' 起記錄',fin:'本站首次看到的日子，'+(tr.fin||'—')+' 起記錄',ins:'內部人事前申報（只列會在市場賣的），'+(tr.ins||'—')+' 起每天累積',buy:'公司宣布買回、實際買了多少，2021 起',confi:'受邀去券商論壇，只列清單',conf:'公司自己的法說會，2021 起；標在開會那天，公布後會先出現在「即將發生」',cover:'停券起日，融券要在這天前回補；股東會、除息、增資前會有',news:'現金增資、可轉債、減資、併購、暫停交易、退票、資安、停工；照公告主旨自動分類，以原文為準'}[k];
-      return '<li><span class="dot" style="background:'+css(EVT[k][1])+'"></span><span class="t"><b>'+EVT[k][0]+'</b> <span class="mu">'+esc(t)+'</span></span></li>'; }).join('')+
-    PENDING.map(function(x){ return '<li><span class="dot" style="background:'+css('--line')+'"></span><span class="t"><b>'+x[0]+'</b> <span class="mu">'+x[1]+'：待串接</span></span></li>'; }).join('')+'</ul>';
-  eh+='<p class="note">注意、處置 2021 起的歷史已從官方歷史查詢補齊；營收、財報記的是本站第一次看到的日子，不是公司申報時間。</p>';
-  $('evlayer').innerHTML=eh;
+  // 事件清單：即將發生的在最上面；受邀法說只留最近兩場
+  var ev=evByCode(), nv=0, past=EVM.fold(ev.filter(function(e){ return e[0]<=today; })).reverse().filter(function(e){ return e[1]!=='confi'||++nv<=2; }).slice(0,10);
+  $('evs').innerHTML=ev.filter(function(e){ return e[0]>today; }).map(function(e){ return EVM.li(e,1,esc); }).concat(past.map(function(e){ return EVM.li(e,0,esc); })).join('')||'<li class="mu">最近沒有事件</li>';
 }
 
 // ---------- 介面
@@ -429,6 +429,7 @@ $('mode').addEventListener('click',function(e){ var b=e.target.closest('button')
 $('pct').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; S.p=+b.dataset.p; saveUI(); syncSeg(); draw(); });
 window.addEventListener('hashchange',function(){ var c=decodeURIComponent(location.hash.slice(1)); if(c&&c!==S.code) open(c); });
 if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ draw(); });
+$('evh').innerHTML=EVM.help().map(function(x){ return x[0]?'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>':'<dd class="w">'+x[1]+'</dd>'; }).join('');
 syncSeg();
 renderMonitor(); renderExt();
 document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[data-code]'); if(a) window.scrollTo({top:0,behavior:'smooth'}); });
@@ -437,5 +438,6 @@ Promise.all([loadNames(),loadEvents(),getJSON('data/adj.json').catch(function(){
 })();
 </script>
 <script src="site.js?v=20261229"></script>
+<script src="war.js?v=20270102"></script>
 </body>
 </html>

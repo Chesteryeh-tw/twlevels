@@ -6,7 +6,7 @@
 <title>四季</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=20270102">
 <style>
 /* 四季與未驗證策略名單（2026-12-21）。資料：data/monitor.json（monitor.py，update.yml 每天產生）。顏色在 site.css。 */
 *{box-sizing:border-box}
@@ -77,6 +77,7 @@ table.gt{table-layout:fixed} .gt th,.gt td{white-space:normal;text-align:left;ve
 </head>
 <body>
 <nav class="sitenav" data-page="seasons"></nav>
+<section class="war" id="war" data-p="seasons"></section>
 <div class="wrap">
   <div class="head"><h1>四季</h1><span class="mu" id="meta">讀取中…</span><span class="tag unv">未驗證</span>
     <form id="pick"><label for="pk">看哪一檔</label><input class="s" id="pk" list="pkl" placeholder="代號或名稱" autocomplete="off"><datalist id="pkl"></datalist><button class="b">看</button><span id="pke" role="status"></span></form></div>
@@ -149,6 +150,7 @@ table.gt{table-layout:fixed} .gt th,.gt td{white-space:normal;text-align:left;ve
   </section>
 </div>
 <script src="site.js?v=20261229"></script>
+<script src="war.js?v=20270102"></script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="branchsync.js?v=20261230"></script>
 <script>

@@ -7,7 +7,7 @@
   --res:#C43A31; --res-bg:#F9E4E1; --mid:#9E7106; --mid-bg:#FAEFD6; --sup:#0C8A61; --sup-bg:#DAF2E7;
   --warn:#8E5400; --warn-bg:#FAECD6;
   --band:rgba(21,94,126,.09); --c1:#155E7E; --c2:#9E7106; --c3:#7A4FB5; --c4:#B5487A; --c5:#2F8F9D;
-  --ev-attn:#5F6B72; --ev-disp:#5F6B72; --ev-exd:#9A6A00; --ev-rev:#7A4FB5; --ev-fin:#7A4FB5; --ev-ins:#C2600A; --ev-buy:#1F5FD0; --ev-conf:#7A4FB5; --ev-confi:#9AA5AB; --ev-cover:#5F6B72; --ev-news:#9A6A00; --dispband:rgba(95,107,114,.12);
+  --ev-attn:#5F6B72; --ev-disp:#5F6B72; --ev-exd:#007C8C; --ev-rev:#B3259B; --ev-fin:#B3259B; --ev-ins:#C85A00; --ev-buy:#2B4FC9; --ev-conf:#B3259B; --ev-confi:#9AA5AB; --ev-cover:#5F6B72; --ev-news:#121A1F; --dispband:rgba(95,107,114,.12);
   --shadow:0 1px 2px rgba(18,26,31,.06), 0 6px 18px -12px rgba(18,26,31,.35);
   --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --sans:"Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -21,7 +21,7 @@
     --res:#FF7C6C; --res-bg:#331A1A; --mid:#EFC257; --mid-bg:#322913; --sup:#43CF91; --sup-bg:#0E2E23;
     --warn:#EFB55A; --warn-bg:#312512;
     --band:rgba(93,190,227,.10); --c1:#5DBEE3; --c2:#EFC257; --c3:#B49AF0; --c4:#F08DB8; --c5:#6FD3DF;
-    --ev-attn:#B4C0C7; --ev-disp:#B4C0C7; --ev-exd:#F0CB5E; --ev-rev:#C6A8FF; --ev-fin:#C6A8FF; --ev-ins:#FFAE66; --ev-buy:#82B2FF; --ev-conf:#C6A8FF; --ev-confi:#7C8A92; --ev-cover:#B4C0C7; --ev-news:#F0CB5E; --dispband:rgba(180,192,199,.12);
+    --ev-attn:#93A3AC; --ev-disp:#93A3AC; --ev-exd:#8DEBF5; --ev-rev:#F77FD8; --ev-fin:#F77FD8; --ev-ins:#FFA040; --ev-buy:#5C8CFF; --ev-conf:#F77FD8; --ev-confi:#7C8A92; --ev-cover:#93A3AC; --ev-news:#FFFFFF; --dispband:rgba(180,192,199,.12);
     --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 22px -14px rgba(0,0,0,.9);
   }
 }
@@ -32,7 +32,7 @@
   --res:#FF7C6C; --res-bg:#331A1A; --mid:#EFC257; --mid-bg:#322913; --sup:#43CF91; --sup-bg:#0E2E23;
   --warn:#EFB55A; --warn-bg:#312512;
   --band:rgba(93,190,227,.10); --c1:#5DBEE3; --c2:#EFC257; --c3:#B49AF0; --c4:#F08DB8; --c5:#6FD3DF;
-  --ev-attn:#B4C0C7; --ev-disp:#B4C0C7; --ev-exd:#F0CB5E; --ev-rev:#C6A8FF; --ev-fin:#C6A8FF; --ev-ins:#FFAE66; --ev-buy:#82B2FF; --ev-conf:#C6A8FF; --ev-confi:#7C8A92; --ev-cover:#B4C0C7; --ev-news:#F0CB5E; --dispband:rgba(180,192,199,.12);
+  --ev-attn:#93A3AC; --ev-disp:#93A3AC; --ev-exd:#8DEBF5; --ev-rev:#F77FD8; --ev-fin:#F77FD8; --ev-ins:#FFA040; --ev-buy:#5C8CFF; --ev-conf:#F77FD8; --ev-confi:#7C8A92; --ev-cover:#93A3AC; --ev-news:#FFFFFF; --dispband:rgba(180,192,199,.12);
   --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 22px -14px rgba(0,0,0,.9);
 }
 
@@ -68,3 +68,37 @@ details.info>summary::-webkit-details-marker{display:none}
 details.info>summary::before{content:"ⓘ  ";}
 details.info[open]>summary{border-bottom:1px solid var(--line2)}
 details.info>div,details.info>.foot{padding:10px 12px;font-size:13px;line-height:1.7;color:var(--muted)}
+
+/* 名稱｜意思 兩欄收合對照（2027-01-02 從籌碼看板搬來共用） */
+.hp{margin-top:8px;font-size:12px;border-top:1px dashed var(--line);padding-top:6px}
+.hp summary{cursor:pointer;color:var(--accent);width:max-content;max-width:100%;list-style:none} .hp summary::-webkit-details-marker{display:none}
+.hp summary::before{content:'▸ '} .hp[open] summary::before{content:'▾ '}
+.hp dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 12px;margin:8px 0 2px;line-height:1.55} .hp dt{color:var(--text);font-weight:600;max-width:9em} .hp dd{margin:0;color:var(--muted)}
+.hp dd.w{grid-column:1/-1}
+
+/* 今日戰情（war.js，資料 data/war.json，war.py 每天產生） */
+.war,.war *{box-sizing:border-box}
+.war{width:100%;max-width:1500px;margin:0 auto;padding:12px 16px 0;flex:none;font-family:var(--sans);color:var(--text)}
+.war:empty{display:none}
+.war[data-p=index]{max-width:1000px;padding:0 18px 14px} .war[data-p=bt]{max-width:980px} .war[data-p=watch]{max-width:1280px} .war[data-p=seasons]{max-width:1760px}
+.war .wh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:8px}
+.war .wh b{font-size:15px} .war .wh span{font-size:12.5px;color:var(--muted)}
+.war .wh button{margin-left:auto;border:0;background:none;color:var(--accent);cursor:pointer;font:inherit;font-size:12.5px;padding:4px 0}
+.war .wt{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.war .wi{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 11px;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.war .wi:hover{border-color:var(--accent)} .war .wi.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.war .wn{color:var(--text);margin:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px;font-weight:600;line-height:1.35}
+.war .wc{font:600 20px/1 var(--mono);white-space:nowrap} .war .wc.z{color:var(--muted)}
+.war .wg{display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap}
+.war .sd{font-size:12px;font-weight:700;line-height:18px;padding:0 6px;border-radius:5px;background:var(--sunk);color:var(--text)}
+.war .sd.up{background:var(--res-bg);color:var(--res)} .war .sd.dn{background:var(--sup-bg);color:var(--sup)} .war .sd.ca{background:var(--mid-bg);color:var(--mid)}
+.war .wx{display:block;font-size:12px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.war .wd{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px;font-size:13px;line-height:1.6}
+.war .wd p{margin:0 0 8px}
+.war .wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 18px;max-height:264px;overflow:auto}
+.war .wl a{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:2px 8px;padding:5px 0;border-bottom:1px solid var(--line2);text-decoration:none;color:var(--text)}
+.war .wl a:hover span:nth-child(2){text-decoration:underline} .war .wl .c{font-family:var(--mono);color:var(--muted)} .war .wl .n{grid-column:2/-1;font-size:12px;color:var(--muted)}
+.war .wl.nb a{grid-template-columns:minmax(0,1fr)} .war .wl.nb .n{grid-column:1} .war .wl .r{color:var(--res)} .war .wl .g{color:var(--sup)}
+/* 籌碼看板桌機是固定一個畫面高，戰情只留兩行，圖才夠大 */
+@media (min-width:901px){ .war[data-p=chips] .wx{display:none} .war[data-p=chips] .wl{max-height:118px} .war[data-p=chips] .wi{padding:7px 11px} .war[data-p=chips] .wg{margin-top:3px} }
+@media (max-width:640px){ .war{padding:10px 10px 0} .war .wt{grid-template-columns:repeat(2,minmax(0,1fr))} .war .wi{padding:8px 9px} .war .wx{display:none} }

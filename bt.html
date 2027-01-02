@@ -7,7 +7,7 @@
 <title>回測工具</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=20270102">
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -79,6 +79,7 @@ dl.vd dd{margin:0;color:var(--muted)}
   <h1>回測工具</h1>
   <span class="note" id="meta"></span>
 </header>
+<section class="war" id="war" data-p="bt"></section>
 
 <main class="wrap">
   <div class="seg" id="view" style="width:fit-content"><button data-v="f">條件回測</button><button data-v="m">自己組合</button><button data-v="s">帳戶模擬</button></div>
@@ -397,5 +398,6 @@ fetch('data/bt_explore.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
 })();
 </script>
 <script src="site.js?v=20261229"></script>
+<script src="war.js?v=20270102"></script>
 </body>
 </html>

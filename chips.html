@@ -7,7 +7,7 @@
 <title>籌碼看板</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=20270102">
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -194,6 +194,7 @@ table.bk tr.has td{border-bottom:0;padding-bottom:0} table.bk tr.bhr td{padding:
   </div>
   <a class="btn" href="import.html" style="text-decoration:none">資料匯入</a>
 </header>
+<section class="war" id="war" data-p="chips"></section>
 
 <main class="wrap">
   <section class="card" style="min-width:0">
@@ -1346,35 +1347,11 @@ document.addEventListener('click',function(e){ if(!$('paneMenu').contains(e.targ
 })();
 
 /* ---------- 重大事件層（12-19，data/events/events.json；乖離點位分頁共用，events_build.py 產生） ---------- */
-// 重大事件：K 棒下方只寫一個字（使用者 2027-01-02）。顏色照意義分五組，避開 K 棒的紅綠
-var MEV=null, MEV_T={buy:['庫藏股','庫','--ev-buy'],ins:['申報轉讓','讓','--ev-ins'],conf:['法說會','法','--ev-conf'],confi:['受邀法說','邀','--ev-confi'],rev:['營收','營','--ev-rev'],fin:['財報','財','--ev-fin'],exd:['除權息','息','--ev-exd'],news:['重大訊息','訊','--ev-news'],attn:['注意','注','--ev-attn'],disp:['處置','處','--ev-disp'],cover:['停券','停券','--ev-cover']};
-var MEV_N=[['現金增資','增'],['私募','增'],['可轉債','債'],['減資','減'],['併購','併'],['暫停交易','牌'],['恢復交易','復'],['退票','票'],['重整破產','整'],['資安','駭'],['災害停工','災'],['搜索','搜']];
-function mevGl(e){ var k=e[1], x=e[2]||'';
-  if(k==='exd') return /^除權(?!息)/.test(x)?'權':/^減資/.test(x)?'減':/分割|面額/.test(x)?'割':'息';
-  if(k==='news'){ var q=MEV_N.filter(function(n){ return x.indexOf(n[0])===0; })[0]; return q?q[1]:'訊'; }
-  return MEV_T[k]?MEV_T[k][1]:'・'; }
+// 重大事件：K 棒下方只寫一個字（使用者 2027-01-02）。字、顏色、畫法都在 evmark.js，跟乖離點位共用
+var MEV=null, mevPrim=null;
 function mevList(){ return (MEV&&MEV.ev&&MEV.ev[S.code])||[]; }
-// 直接把字畫在當天 K 棒最低點下方；同一天好幾件往下排，跟旁邊的字疊到也往下讓
-var mevPrim=null;
-function mevAttach(){
-  if(!ser.k||(mevPrim&&mevPrim._s===ser.k)) return; var ser0=ser.k, upd=function(){};
-  var draw=function(target){ target.useMediaCoordinateSpace(function(sc){
-    if(!S.panes.mev||!chart) return; var c=sc.context, ts=chart.timeScale(), P={}, box=[]; S.px.forEach(function(p){ P[p.t]=p; });
-    c.textAlign='center'; c.textBaseline='top'; c.lineJoin='round'; var fs=12, lh=14, by={};
-    // 注意常連續好幾天：10 個交易日內只標第一次，而且最後畫、沒位置就不畫
-    var ix={}, la=-99, lo={}; S.px.forEach(function(p,i){ ix[p.t]=i; });
-    mevList().forEach(function(e){ if(!P[e[0]]||!MEV_T[e[1]]||e[1]==='confi') return; if(e[1]==='attn'){ var i=ix[e[0]], near=i-la<=10; la=i; if(!near) lo[e[0]]=[e]; return; } (by[e[0]]=by[e[0]]||[]).push(e); });
-    var todo=Object.keys(by).sort().map(function(t){ return [t,by[t],0]; }).concat(Object.keys(lo).sort().map(function(t){ return [t,lo[t],1]; }));
-    todo.forEach(function(w0){ var t=w0[0]; var x=ts.timeToCoordinate(t), y0=ser0.priceToCoordinate(P[t].l); if(x==null||y0==null||x<-10||x>sc.mediaSize.width+10) return;
-      var y=y0+5, seen={};
-      w0[1].forEach(function(e){ var g=mevGl(e); if(seen[g]) return; seen[g]=1; var h=g.length*(g.length>1?12:lh);
-        var hit=function(){ return box.some(function(b){ return Math.abs(b[0]-x)<fs+1&&y<b[2]&&y+h>b[1]; }); }; for(var k=0;k<8&&hit();k++) y+=7; if(w0[2]&&k>2) return;
-        if(y+h>sc.mediaSize.height) return; box.push([x,y,y+h]);
-        c.font='700 '+fs+'px "Microsoft JhengHei","PingFang TC",sans-serif'; c.strokeStyle=css('--surface'); c.lineWidth=3; c.fillStyle=css(MEV_T[e[1]][2]);
-        g.split('').forEach(function(w,i){ c.strokeText(w,x,y+i*12); c.fillText(w,x,y+i*12); }); y+=h; }); }); }); };
-  mevPrim={_s:ser0,attached:function(a){ upd=a.requestUpdate; },detached:function(){},updateAllViews:function(){},paneViews:function(){ return [{zOrder:function(){ return 'top'; },renderer:function(){ return {draw:draw}; }}]; },
-    redraw:function(){ upd(); }};
-  ser0.attachPrimitive(mevPrim); }
+function mevAttach(){ if(!ser.k||(mevPrim&&mevPrim._s===ser.k)) return;
+  mevPrim=EVM.attach(ser.k,{bars:function(){ return S.px; },list:mevList,on:function(){ return S.panes.mev; },chart:function(){ return chart; }}); mevPrim._s=ser.k; }
 function renderMev(){
   if(MEV===null){ MEV=false; getText('data/events/events.json').then(function(t){ MEV=JSON.parse(t); renderMev(); drawEvents(); }).catch(function(){ MEV={ev:{}}; renderMev(); }); return; }
   if(!MEV) return;
@@ -1382,14 +1359,10 @@ function renderMev(){
   if($('toBias')) $('toBias').href='bias.html#'+encodeURIComponent(S.code);
   renderSeason(S.code);
   var last=S.px.length?S.px[S.px.length-1].t:'9999', L=mevList();
-  var fut=L.filter(function(e){ return e[0]>last; }), nv=0, past=L.filter(function(e){ return e[0]<=last; }).reverse().filter(function(e){ return e[1]!=='confi'||++nv<=2; }).slice(0,10);
-  var li=function(e,soon){ var c=MEV_T[e[1]]?'var('+MEV_T[e[1]][2]+')':'var(--muted)', g=mevGl(e);
-    return '<li class="m"><span class="gl" style="color:'+c+(g.length>1?';font-size:11.5px':'')+'">'+g+'</span><span>'+(soon?'<b>即將</b> ':'')+esc(e[2])+'</span><span class="mono mu d">'+esc(e[0])+'</span></li>'; };
-  var h=fut.map(function(e){ return li(e,1); }).concat(past.map(function(e){ return li(e,0); })), G=function(k,w){ return '<span style="color:var(--ev-'+k+')">'+w+'</span>'; };
-  $('mevOut').innerHTML=(h.length?h.join(''):'<li class="mu">最近沒有事件</li>')+'<li style="border:0;display:block;padding:0">'+hp('mev','圖上的字',[
-    [G('buy','庫'),'庫藏股：宣布買、買完'],[G('ins','讓'),'內部人申報要賣股票'],[G('conf','法'),'公司自己的法說會（標在開會那天）'],[G('confi','邀'),'受邀去券商論壇，只列最近兩場、不畫在圖上'],[G('rev','營')+G('fin','　財'),'月營收、財報（本站第一次看到的日子）'],
-    [G('exd','息')+G('exd','　權'),'除息或除權息、除權'],[G('news','增 債 減 併'),'增資、可轉債、減資、併購'],[G('news','牌 駭 災 票'),'暫停交易、資安、停工、退票'],[G('attn','注')+G('attn','　處'),'列入注意、處置（連續被注意只標第一次）'],[G('cover','停券'),'融券要在這天前回補'],
-    ['','庫藏股、法說會從 2021 年起；停券、重大訊息從 2027-01-02 起累積。分類是看公告文字自動判斷，以公告為準。']])+'</li>';
+  var fut=L.filter(function(e){ return e[0]>last; }), nv=0, past=EVM.fold(L.filter(function(e){ return e[0]<=last; })).reverse().filter(function(e){ return e[1]!=='confi'||++nv<=2; }).slice(0,10);
+  var li=function(e,soon){ return EVM.li(e,soon,esc); };
+  var h=fut.map(function(e){ return li(e,1); }).concat(past.map(function(e){ return li(e,0); }));
+  $('mevOut').innerHTML=(h.length?h.join(''):'<li class="mu">最近沒有事件</li>')+'<li style="border:0;display:block;padding:0">'+hp('mev','圖上的字',EVM.help())+'</li>';
 }
 $('mevShow').checked=!!S.panes.mev;
 $('mevShow').onchange=function(){ S.panes.mev=this.checked; saveUI(); renderPaneMenu(); drawEvents(); };
@@ -1552,6 +1525,7 @@ Promise.all([loadNames(),loadShares(),migrate()]).then(function(r){
   if(meta){ S.cls=canonCls(meta.cls); S.mpRows=meta.mpRows||0; S.sum=meta.sum||null; }
   impStat();
   open((location.hash||'').slice(1)||'1101');
+  window.addEventListener('hashchange',function(){ var c=(location.hash||'').slice(1); if(/^[0-9A-Z]{4,6}$/.test(c)&&c!==S.code) open(c); });
   // 12-22：連結過資料夾就自動讀新分點；讀完重新載入目前這檔
   BranchSync.start('bsync',function(){ idbGet('meta').then(function(m){ if(m){ S.cls=canonCls(m.cls); S.sum=m.sum||null; }
     return loadBk(S.code); }).then(function(){ impStat(); var bk=S.bk[S.code], ds=bk?Object.keys(bk).sort():[]; if(ds.length&&!bk[S.sel]) S.sel=ds[ds.length-1];
@@ -1559,6 +1533,8 @@ Promise.all([loadNames(),loadShares(),migrate()]).then(function(r){
 });
 })();
 </script>
+<script src="evmark.js?v=20270102"></script>
 <script src="site.js?v=20261229"></script>
+<script src="war.js?v=20270102"></script>
 </body>
 </html>
