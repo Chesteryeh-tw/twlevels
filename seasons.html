@@ -6,7 +6,7 @@
 <title>四季</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="site.css?v=20270102b">
+<link rel="stylesheet" href="site.css?v=20270102c">
 <style>
 /* 四季與未驗證策略名單（2026-12-21）。資料：data/monitor.json（monitor.py，update.yml 每天產生）。顏色在 site.css。 */
 *{box-sizing:border-box}
@@ -54,7 +54,7 @@ td a,.st a{color:var(--accent);text-decoration:none}
 #cc .rd{font-size:12.5px;color:var(--muted);min-height:20px;display:flex;flex-wrap:wrap;gap:2px 12px} #cc .rd b{color:var(--text);font-weight:500;font-family:var(--mono)}
 #cc .lg{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:6px}
 #cc .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle} #cc .lg i.q{height:10px;width:10px}
-#kc{height:520px}
+#kc{height:max(440px,calc(100vh - 212px))}
 .more{margin-top:8px;text-align:center}
 #bsync .btn{border:1px solid var(--accent);background:var(--surface2);color:var(--text);border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
 #bsync .ok{color:var(--sup)} #bsync .bad{color:var(--res)}
@@ -73,6 +73,11 @@ table.gt{table-layout:fixed} .gt th,.gt td{white-space:normal;text-align:left;ve
 .s5 th:nth-child(1){width:64px} .s5 th:nth-child(2){width:17%} .s5 th:nth-child(4){width:22%} .s5 th:nth-child(5){width:22%} .s3 th:nth-child(1){width:140px} .s3 th:nth-child(3){width:34%}
 .empty{color:var(--muted);font-size:13px;padding:6px 0}
 @media (max-width:640px){ #pick{margin-left:0;width:100%} #pick input.s{flex:1;width:auto} .gt thead{display:none} .gt tr,.gt td{display:block} .gt tr{border-bottom:1px solid var(--line2);padding:6px 0} .gt td{border:0;padding:2px 0} .gt td:first-child{font-weight:600} .gt td:not(:first-child)::before{content:attr(data-h)"：";color:var(--muted)} .gt td[data-h^="怎麼判斷"]::before{content:"怎麼判斷（全部符合才算）：\A";white-space:pre} #kc{height:420px} #cc .top1 .r{margin-left:0} .seg button{padding:6px 8px} .wrap{padding:10px 10px 30px} input.s{width:110px} .grid{grid-template-columns:1fr} }
+#cc .top1 .rd b{font-size:12.5px} .head #guide{margin:0;flex:0 0 auto;order:2} .head #guide[open]{flex:1 1 100%;order:9} .head form{order:3}
+@media (min-width:901px){ .head{margin:0 0 7px;align-items:center;gap:4px 12px} .head h1{font-size:15px} .head .mu{font-size:12.5px} .head #guide>summary{padding:3px 10px;font-size:12.5px} .head input.s,.head .b{padding:3px 9px!important}
+  .card{padding:9px 12px;margin-bottom:10px} #cc .top1{flex-wrap:nowrap;margin-bottom:3px} #cc .top1 b#ct{white-space:nowrap;font-size:15px} #cc .top1 .rd b{font-size:12px} #cc .rd{flex:1 1 auto;min-width:0;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;font-size:12px;gap:0 9px} #cc .top1 .r{flex:none;flex-wrap:nowrap} #cc .top1 .r a.b{display:none} #cc .b,#cc .seg button{padding:3px 9px} #cc .lg{margin-top:3px} }
+@media (min-width:901px) and (max-width:1250px){ #cc .top1{flex-wrap:wrap} #cc .rd{order:5;flex-basis:100%} }
+@media (max-width:900px){ #cc .rd{order:5;flex-basis:100%} #kc{height:520px} }
 </style>
 </head>
 <body>
@@ -80,8 +85,8 @@ table.gt{table-layout:fixed} .gt th,.gt td{white-space:normal;text-align:left;ve
 <section class="war" id="war" data-p="seasons"></section>
 <div class="wrap">
   <div class="head"><h1>四季</h1><span class="mu" id="meta">讀取中…</span><span class="tag unv">未驗證</span>
-    <form id="pick"><label for="pk">看哪一檔</label><input class="s" id="pk" list="pkl" placeholder="代號或名稱" autocomplete="off"><datalist id="pkl"></datalist><button class="b">看</button><span id="pke" role="status"></span></form></div>
-  <details class="info gd" id="guide"><summary>四季怎麼用（操作與策略說明）</summary><div>
+    <form id="pick"><label for="pk">看哪一檔</label><input class="s" id="pk" list="pkl" placeholder="代號或名稱" autocomplete="off"><datalist id="pkl"></datalist><button class="b">看</button><span id="pke" role="status"></span></form>
+  <details class="info gd" id="guide"><summary>四季怎麼用</summary><div>
       <p>四季是把每檔股票現在的走勢，分成打底、起漲、主升、出貨、下跌五個階段，用來決定<b>現在適合買、抱、還是不要碰</b>。</p>
       <h3>怎麼操作</h3>
       <ol><li><b>看某一檔</b>：在最上面的「看哪一檔」輸入代號或名稱。從籌碼看板、乖離點位切過來時，會自動帶同一檔，可以直接改。</li>
@@ -101,13 +106,13 @@ table.gt{table-layout:fixed} .gt th,.gt td{white-space:normal;text-align:left;ve
         圖表元件：<a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™
       </div></details>
     </div></details>
+  </div>
 
   <section class="card" id="cc" hidden>
-    <div class="top1"><b id="ct"></b><span id="cs"></span>
+    <div class="top1"><b id="ct"></b><span id="cs"></span><div class="rd" id="rd"></div>
       <span class="r"><button class="b" id="pv">‹ 上一檔</button><button class="b" id="nx">下一檔 ›</button>
         <span class="seg" id="rg"><button data-r="63">3 月</button><button data-r="126" class="on">6 月</button><button data-r="250">1 年</button></span>
         <a class="b" id="l1">籌碼看板</a><a class="b" id="l2">乖離點位</a><a class="b" id="l3">三線點位</a><button class="b" id="cx" aria-label="關閉走勢圖">關閉</button></span></div>
-    <div class="rd" id="rd"></div>
     <div id="kc"></div>
     <div class="lg" id="lg"></div>
     <div id="iv"></div>
@@ -149,8 +154,8 @@ table.gt{table-layout:fixed} .gt th,.gt td{white-space:normal;text-align:left;ve
     <div class="grid" id="strat"></div>
   </section>
 </div>
-<script src="site.js?v=20261229"></script>
-<script src="war.js?v=20270102b"></script>
+<script src="site.js?v=20270102c"></script>
+<script src="war.js?v=20270102c"></script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="branchsync.js?v=20261230"></script>
 <script>

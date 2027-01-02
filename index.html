@@ -9,7 +9,7 @@
 <title>台股三線點位</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="site.css?v=20270102b">
+<link rel="stylesheet" href="site.css?v=20270102c">
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -352,6 +352,9 @@ details.manual[open]{padding-bottom:16px}
 .ev .more{background:none;border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--muted);align-self:flex-start;min-height:36px}
 .ev .pk .r{color:var(--res)} .ev .pk .s{color:var(--sup)}
 @media (max-width:520px){ .ev .kpi{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:901px){ .strip-in{padding-block:3px} .strip .refresh{padding:1px 9px} .tab{padding:4px 14px;font-size:13.5px} .wrap>.tabs{margin-bottom:10px}
+  .qbar textarea{min-height:40px;padding:7px 12px;font-size:15px} .qbar .btn{padding:6px 18px}
+  .dhide{display:none} .tctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 14px} .tctl .tbar,.tctl .ctrls{margin:0;flex:0 1 auto} .tctl .tbar input{width:150px;flex:none;min-height:0;padding:5px 10px;font-size:14px} .tctl .btn{padding:5px 14px} .tctl .ctrls{font-size:12.5px} }
 </style>
 </head>
 <body>
@@ -505,9 +508,9 @@ details.manual[open]{padding-bottom:16px}
   </section>
 
   <section class="panel" id="p-t" role="tabpanel" aria-labelledby="tab-t" hidden>
-    <div class="card">
-      <h2>單檔走勢：波段、反彈壓力、上下目標</h2>
-      <p class="sub">畫出最近一段的支撐、前一段大跌的反彈壓力，再列出往上與往下的可能價位。會自動帶入查詢的第一檔。</p>
+    <div class="card tctl">
+      <h2 class="dhide">單檔走勢：波段、反彈壓力、上下目標</h2>
+      <p class="sub dhide">畫出最近一段的支撐、前一段大跌的反彈壓力，再列出往上與往下的可能價位。會自動帶入查詢的第一檔。</p>
       <div class="tbar">
         <input id="t-code" spellcheck="false" placeholder="2301 或 光寶科">
         <button class="btn" id="t-go">分析</button>
@@ -561,8 +564,8 @@ details.manual[open]{padding-bottom:16px}
   <details class="info"><summary>定義與公式</summary><div class="foot" id="foot"></div></details>
 </div>
 
-<script src="site.js?v=20261229"></script>
-<script src="war.js?v=20270102b"></script>
+<script src="site.js?v=20270102c"></script>
+<script src="war.js?v=20270102c"></script>
 <script src="branchsync.js?v=20261230"></script>
 <script src="holders.js?v=20261227"></script>
 <script>

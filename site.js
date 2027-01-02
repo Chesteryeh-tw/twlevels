@@ -16,7 +16,8 @@ window.TWRULE={call:120,callFrom:'2026-11-24',banDown:true,banFrom:'2026-11-23',
       var href=p[0]+(CARRY[p[2]]&&c?'#'+c:'');
       return '<a href="'+href+'"'+(CARRY[p[2]]?' data-carry="'+p[0]+'"':'')+(p[2]===cur?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>';
     }).join('');
-    nav.innerHTML='<a class="brand" href="./">TW LEVELS</a><div class="tabs">'+tabs+'</div>';
+    var w=nav.querySelector('#war');   // 桌機時戰情列放在頂列右邊（war.js），換股票重畫頁籤時要留著
+    nav.innerHTML='<a class="brand" href="./">TW LEVELS</a><div class="tabs">'+tabs+'</div>'; if(w) nav.appendChild(w);
   }
   function all(){ var n=document.querySelectorAll('nav.sitenav'); for(var i=0;i<n.length;i++) render(n[i]); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',all); else all();

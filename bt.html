@@ -7,7 +7,7 @@
 <title>回測工具</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="site.css?v=20270102b">
+<link rel="stylesheet" href="site.css?v=20270102c">
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -73,19 +73,20 @@ dl.vd dd{margin:0;color:var(--muted)}
 @media (max-width:620px){ .kpi{grid-template-columns:repeat(2,minmax(0,1fr))} .ctl{grid-template-columns:minmax(0,1fr)} .hm{display:none} }
 /* 2027-01-02：寬度跟其他頁一致，左邊設定與結果、右邊排行／跑過的 */
 @media (min-width:1200px){ main[data-view=f],main[data-view=m]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);align-items:start}
-  main[data-view]>*{grid-column:1} main[data-view]>.rt{grid-column:2;grid-row:2/span 8} main[data-view]>#view{grid-row:1} }
+  main[data-view]>*{grid-column:1} main[data-view]>.rt{grid-column:2;grid-row:1/span 8} }
+@media (min-width:901px){ .wrap{gap:10px} }
 </style>
 </head>
 <body>
 <nav class="sitenav" data-page="bt"></nav>
 <header class="top">
   <h1>回測工具</h1>
+  <div class="seg" id="view" style="width:fit-content"><button data-v="f">條件回測</button><button data-v="m">自己組合</button><button data-v="s">帳戶模擬</button></div>
   <span class="note" id="meta"></span>
 </header>
 <section class="war" id="war" data-p="bt"></section>
 
 <main class="wrap">
-  <div class="seg" id="view" style="width:fit-content"><button data-v="f">條件回測</button><button data-v="m">自己組合</button><button data-v="s">帳戶模擬</button></div>
   <section class="card" id="mk" data-view="m" hidden>
     <div class="head"><b>自己選進場、出場條件</b><span class="tag unv">探索</span></div>
     <div class="row" style="margin-top:8px"><div class="seg" id="mDir"><button data-v="L">做多</button><button data-v="S">做空</button></div>
@@ -98,7 +99,7 @@ dl.vd dd{margin:0;color:var(--muted)}
     <div class="row" style="margin-top:12px"><button class="btn pri" id="mGo">跑回測</button><span class="note" id="mSay"></span></div>
     <p class="note" id="mLuck" style="margin-top:8px"></p>
   </section>
-  <section class="card" id="mRes" data-view="m" hidden><p class="note">選好條件按「跑回測」，或點下面跑過的看結果。</p></section>
+  <section class="card" id="mRes" data-view="m" hidden><p class="note">選好條件按「跑回測」，或點「跑過的」看結果。</p></section>
   <section class="card rt" data-view="m" hidden><b>跑過的</b><div class="tw" id="mHist" style="margin-top:6px"></div>
     <details style="margin-top:8px"><summary>怎麼算的</summary><p class="note">訊號日收盤後選股（成交 ≥ 1 億、不是一價到底），隔天進場。最多同時符合 5 個條件。停損、停利在盤中碰到就出場，開盤已經跳過去的用開盤價；同一天都碰到時當作先停損。跌破均線、移動停利看收盤，隔天開盤出場。一價漲跌停賣不掉就順延。同一檔還沒賣掉以前不再買。成本：抱過夜 0.386%（做空 0.466%）、當天進出 0.235%，再加滑價 0.3%。價格已還原權息與分割。帳戶是最多同時抱 10 檔、每檔十分之一，訊號太多隨機挑，跑 60 次。期間 2021-02～2026-09；分點、集保大戶歷史不夠長，不能選。做空沒算借不到券、平盤以下禁空。</p></details></section>
   <section class="card" id="sim" data-view="s" hidden>
@@ -400,7 +401,7 @@ fetch('data/bt_explore.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
 }).catch(function(){ $('res').innerHTML='<p class="note">還沒有回測工具的資料（要先在 GitHub Actions 跑一次）。</p>'; });
 })();
 </script>
-<script src="site.js?v=20261229"></script>
-<script src="war.js?v=20270102b"></script>
+<script src="site.js?v=20270102c"></script>
+<script src="war.js?v=20270102c"></script>
 </body>
 </html>

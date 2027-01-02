@@ -91,7 +91,7 @@ details.info>div,details.info>.foot{padding:10px 12px;font-size:13px;line-height
 .war .sd.up{background:var(--res-bg);color:var(--res)} .war .sd.dn{background:var(--sup-bg);color:var(--sup)} .war .sd.ca{background:var(--mid-bg);color:var(--mid)}
 .war .wd{position:absolute;z-index:40;top:calc(100% + 6px);left:16px;width:min(760px,calc(100vw - 32px));max-height:min(60vh,520px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--shadow);padding:10px 14px 12px;font-size:13px;line-height:1.6}
 .top .war .wd{left:0}
-@media (min-width:901px) and (max-width:1500px){ .top .war .wd{left:auto;right:0} }
+@media (min-width:901px) and (max-width:1199px){ .top .war{flex-basis:100%;order:9} .top .war .wd{max-width:100%} }
 .war .wt{display:flex;align-items:center;gap:8px} .war .wt b{font-size:14.5px} .war .wt button{margin-left:auto;border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:4px 6px}
 .war .mu{color:var(--muted);font-size:12px} .war .wd p{margin:4px 0 8px}
 .war .wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 18px}
@@ -106,3 +106,21 @@ details.info>div,details.info>.foot{padding:10px 12px;font-size:13px;line-height
 .evl2{display:flex;flex-wrap:wrap;gap:3px 11px;font-size:12px;color:var(--muted);margin:0 0 8px} .evl2 span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .evtip{position:absolute;z-index:9;max-width:280px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:6px 9px;font-size:12px;line-height:1.5;color:var(--text);pointer-events:none}
 .evtip[hidden]{display:none} .evtip div{display:flex;gap:6px;align-items:baseline}
+
+/* 2027-01-02 第三版：桌機把頂列、工具列、價格文字壓扁並集中到最上面，空間讓給主圖和副圖（使用者） */
+@media (min-width:901px){
+  :root{--navh:36px}
+  .sitenav .tabs a{padding:5px 10px;font-size:13.5px}
+  .sitenav .tabs{flex:none;margin:0}
+  .sitenav .war{width:auto;max-width:none;margin:0 0 0 auto;padding:0;flex:0 1 auto;min-width:0}
+  .war .wi{height:26px;font-size:12.5px;padding:0 8px 0 4px;gap:5px} .war .sd{line-height:18px;font-size:11.5px} .war .wi b{font-size:13px} .war .wbar{gap:5px} .war .wbar>b{font-size:12.5px}
+  .sitenav .war .wd{left:auto;right:0;top:calc(100% + 8px)}
+  .war[data-p]{padding-top:5px} .sitenav .war[data-p]{padding-top:0}
+  body .top{padding:4px 16px;gap:4px 10px;min-height:36px;flex-wrap:nowrap}
+  body .top h1{font-size:14.5px}
+  body .top .q input{padding:3px 9px;width:132px;font-size:13px} body .top .btn{padding:3px 10px;font-size:13px} body .top .seg button{padding:3px 9px;font-size:13px;min-height:0}
+  body .top .info{flex:1 1 auto;min-width:0;border:0;padding:0;min-height:0;flex-wrap:nowrap;gap:0 11px;font-size:12.5px;white-space:nowrap;overflow-x:auto;scrollbar-width:none} body .top .info::-webkit-scrollbar{display:none}
+  body .top .info b{font-size:14px} body .top .xl,body .top #xl{display:none!important}   /* 頂列的頁籤就會帶著同一檔股票過去 */
+  body .wrap{padding-top:8px}
+}
+@media (min-width:901px) and (max-width:1199px){ body .top{flex-wrap:wrap} }

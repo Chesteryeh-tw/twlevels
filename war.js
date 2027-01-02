@@ -22,5 +22,9 @@
     var k=b.getAttribute('data-k'); on=!k||on===k?'':k; draw(); });
   document.addEventListener('click',function(e){ if(on&&!el.contains(e.target)&&document.contains(e.target)){ on=''; draw(); } });
   document.addEventListener('keydown',function(e){ if(on&&e.key==='Escape'){ on=''; draw(); } });
+  // 桌機：放進頂列右邊的空位，不另外占一行；窄螢幕放回原本的位置
+  var home=document.createComment('war'), mq=window.matchMedia('(min-width:1200px)'); el.parentNode.insertBefore(home,el);
+  function place(){ var nav=document.querySelector('nav.sitenav'); if(mq.matches&&nav) nav.appendChild(el); else home.parentNode.insertBefore(el,home.nextSibling); }
+  place(); mq.addEventListener('change',place); document.addEventListener('DOMContentLoaded',place);
   fetch('data/war.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ W=j; draw(); }).catch(function(){});
 })();

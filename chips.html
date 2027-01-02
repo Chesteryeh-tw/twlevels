@@ -7,7 +7,7 @@
 <title>籌碼看板</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="site.css?v=20270102b">
+<link rel="stylesheet" href="site.css?v=20270102c">
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -174,6 +174,8 @@ table.bk tr.has td{border-bottom:0;padding-bottom:0} table.bk tr.bhr td{padding:
   .q input{width:120px}
 
 }
+@media (min-width:901px){ .wrap{padding-bottom:8px!important;gap:10px} .vsplit{top:8px;bottom:8px} .lg{font-size:11.5px;gap:1px 8px} .lg[data-p=k]{max-width:calc(100% - 66px)} .sidetabs button{padding:2px 9px;font-size:12px} .side{gap:8px} }
+@media (max-width:900px){ .top .info{order:8;flex:1 1 100%;border:0;padding:0;min-height:0;font-size:12.5px} }
 </style>
 </head>
 <body>
@@ -187,6 +189,7 @@ table.bk tr.has td{border-bottom:0;padding-bottom:0} table.bk tr.bhr td{padding:
   <div class="seg" id="range" role="group" aria-label="顯示範圍">
     <button data-m="3">3月</button><button data-m="6" class="on">6月</button><button data-m="12">1年</button><button data-m="0">全部</button>
   </div>
+  <div class="info mono" id="info">載入中…</div>
   <div class="war" id="war" data-p="chips"></div>
   <div class="menu" id="paneMenu">
     <button class="btn" id="paneBtn" aria-haspopup="true">副圖 ▾</button>
@@ -197,7 +200,6 @@ table.bk tr.has td{border-bottom:0;padding-bottom:0} table.bk tr.bhr td{padding:
 
 <main class="wrap">
   <section class="card" style="min-width:0">
-    <div class="info mono" id="info">載入中…</div>
     <div class="chartbox">
       <div id="chart"></div>
       <div class="band" id="band"></div>
@@ -551,7 +553,7 @@ function themeOpts(){
 // 不會擠到其他副圖。點兩下把手恢復預設。高度記在瀏覽器。
 var TS_H=30;                                   // 下方時間軸
 function paneKeys(){ var ks=['k']; PANES.forEach(function(pp){ if(paneIdx[pp[0]]!=null) ks[paneIdx[pp[0]]]=pp[0]; }); return ks; }
-function defH(k){ var small=window.innerWidth<=860; return k==='k' ? (small?300:400) : (small?100:120); }
+function defH(k){ var small=window.innerWidth<=860; return k==='k' ? (small?300:Math.max(400,Math.round((window.innerHeight-110)*.55))) : (small?100:120); }
 function paneH(k){ var v=S.ph&&S.ph[k]; return v>=40 ? v : defH(k); }
 function fitHeight(){
   var box=document.querySelector('.chartbox'); if(!box||!chart) return;
@@ -1463,7 +1465,7 @@ function renderSeason(code){
     h.addEventListener('click',tog);
     h.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tog(e); } });
   });
-  function hdr(){ var t=document.querySelector('.top'); if(t) document.documentElement.style.setProperty('--hdr',(t.offsetHeight+44)+'px'); }
+  function hdr(){ var t=document.querySelector('.top'); if(t) document.documentElement.style.setProperty('--hdr',(t.offsetHeight+document.querySelector('.sitenav').offsetHeight)+'px'); }
   hdr(); window.addEventListener('resize',hdr);
 })();
 
@@ -1534,7 +1536,7 @@ Promise.all([loadNames(),loadShares(),migrate()]).then(function(r){
 })();
 </script>
 <script src="evmark.js?v=20270102b"></script>
-<script src="site.js?v=20261229"></script>
-<script src="war.js?v=20270102b"></script>
+<script src="site.js?v=20270102c"></script>
+<script src="war.js?v=20270102c"></script>
 </body>
 </html>
