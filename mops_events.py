@@ -158,12 +158,18 @@ def w2(n):
     return "%s 張" % format(n // 1000, ",") if n >= 1000 else "%d 股" % n
 
 
-INV = re.compile(r"受邀|應邀|獲邀|邀請|參加|conference|forum|summit|corporate\s*day|\bday\b|corpday|trip|tour|ndr|roadshow|symposium|week|access|論壇|高峰會|科技日|投資人會議|投資人.{0,4}會議|海外|券商|(證券|投顧|銀行).{0,12}(舉辦|主辦|召開)", re.I)
+STRONG = re.compile(r"受邀|應邀|獲邀|受.{1,20}邀請|應.{1,20}之?邀|(參加|出席|參與).{0,40}(舉辦|主辦|召開|舉行|論壇|會議|conference)", re.I)
+OWN = re.compile(r"公布.{0,3}本公司|本公司將?(舉辦|舉行|召開)|本公司.{0,14}季.{0,10}(財務|營運|業績|法人說明會)|investorday|自辦", re.I)
+WEAK = re.compile(r"conference|forum|summit|corporate\s*day|\bday\b|corpday|trip|tour|ndr|roadshow|symposium|week|access|論壇|高峰會|科技日|投資人.{0,4}會議|海外|券商|(證券|投顧|銀行).{0,12}(舉辦|主辦|召開)", re.I)
 
 
 def invited(r):
-    """券商、外資的論壇不是公司自己的法說會：看摘要文字判斷（官方表沒有這一欄），可能有少數誤判。"""
-    return bool(r["invited"] or INV.search(r["summary"]))
+    """券商、外資的論壇不是公司自己的法說會：看摘要文字判斷（官方表沒有這一欄），可能有少數誤判。
+    官方摘要的固定寫法「參加方式」「欲參加者」不算受邀（01-02 曾把台積電、聯發科的季度法說會誤判成受邀）。"""
+    t = r["summary"]
+    if STRONG.search(t):
+        return True
+    return False if OWN.search(t) else bool(WEAK.search(t))
 
 
 def events():
