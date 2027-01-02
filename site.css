@@ -7,11 +7,11 @@
   --res:#C43A31; --res-bg:#F9E4E1; --mid:#9E7106; --mid-bg:#FAEFD6; --sup:#0C8A61; --sup-bg:#DAF2E7;
   --warn:#8E5400; --warn-bg:#FAECD6;
   --band:rgba(21,94,126,.09); --c1:#155E7E; --c2:#9E7106; --c3:#7A4FB5; --c4:#B5487A; --c5:#2F8F9D;
-  --ev-attn:#5F6B72; --ev-disp:#5F6B72; --ev-exd:#007C8C; --ev-rev:#B3259B; --ev-fin:#B3259B; --ev-ins:#C85A00; --ev-buy:#2B4FC9; --ev-conf:#B3259B; --ev-confi:#9AA5AB; --ev-cover:#5F6B72; --ev-news:#121A1F; --dispband:rgba(95,107,114,.12);
+  --ev-attn:#8A98A1; --ev-disp:#121A1F; --ev-exd:#007C8C; --ev-rev:#B3259B; --ev-fin:#2B4FC9; --ev-ins:#C85A00; --ev-buy:#2B4FC9; --ev-conf:#007C8C; --ev-confi:#8A98A1; --ev-cover:#121A1F; --ev-cap:#C85A00; --ev-acc:#121A1F; --dispband:rgba(95,107,114,.12);
   --shadow:0 1px 2px rgba(18,26,31,.06), 0 6px 18px -12px rgba(18,26,31,.35);
   --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --sans:"Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --navh:44px;
+  --navh:44px; --pagew:1920px;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -21,7 +21,7 @@
     --res:#FF7C6C; --res-bg:#331A1A; --mid:#EFC257; --mid-bg:#322913; --sup:#43CF91; --sup-bg:#0E2E23;
     --warn:#EFB55A; --warn-bg:#312512;
     --band:rgba(93,190,227,.10); --c1:#5DBEE3; --c2:#EFC257; --c3:#B49AF0; --c4:#F08DB8; --c5:#6FD3DF;
-    --ev-attn:#93A3AC; --ev-disp:#93A3AC; --ev-exd:#8DEBF5; --ev-rev:#F77FD8; --ev-fin:#F77FD8; --ev-ins:#FFA040; --ev-buy:#5C8CFF; --ev-conf:#F77FD8; --ev-confi:#7C8A92; --ev-cover:#93A3AC; --ev-news:#FFFFFF; --dispband:rgba(180,192,199,.12);
+    --ev-attn:#7E909B; --ev-disp:#FFFFFF; --ev-exd:#8DEBF5; --ev-rev:#F77FD8; --ev-fin:#5C8CFF; --ev-ins:#FFA040; --ev-buy:#5C8CFF; --ev-conf:#8DEBF5; --ev-confi:#7E909B; --ev-cover:#FFFFFF; --ev-cap:#FFA040; --ev-acc:#FFFFFF; --dispband:rgba(180,192,199,.12);
     --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 22px -14px rgba(0,0,0,.9);
   }
 }
@@ -32,7 +32,7 @@
   --res:#FF7C6C; --res-bg:#331A1A; --mid:#EFC257; --mid-bg:#322913; --sup:#43CF91; --sup-bg:#0E2E23;
   --warn:#EFB55A; --warn-bg:#312512;
   --band:rgba(93,190,227,.10); --c1:#5DBEE3; --c2:#EFC257; --c3:#B49AF0; --c4:#F08DB8; --c5:#6FD3DF;
-  --ev-attn:#93A3AC; --ev-disp:#93A3AC; --ev-exd:#8DEBF5; --ev-rev:#F77FD8; --ev-fin:#F77FD8; --ev-ins:#FFA040; --ev-buy:#5C8CFF; --ev-conf:#F77FD8; --ev-confi:#7C8A92; --ev-cover:#93A3AC; --ev-news:#FFFFFF; --dispband:rgba(180,192,199,.12);
+  --ev-attn:#7E909B; --ev-disp:#FFFFFF; --ev-exd:#8DEBF5; --ev-rev:#F77FD8; --ev-fin:#5C8CFF; --ev-ins:#FFA040; --ev-buy:#5C8CFF; --ev-conf:#8DEBF5; --ev-confi:#7E909B; --ev-cover:#FFFFFF; --ev-cap:#FFA040; --ev-acc:#FFFFFF; --dispband:rgba(180,192,199,.12);
   --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 22px -14px rgba(0,0,0,.9);
 }
 
@@ -76,29 +76,33 @@ details.info>div,details.info>.foot{padding:10px 12px;font-size:13px;line-height
 .hp dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 12px;margin:8px 0 2px;line-height:1.55} .hp dt{color:var(--text);font-weight:600;max-width:9em} .hp dd{margin:0;color:var(--muted)}
 .hp dd.w{grid-column:1/-1}
 
-/* 今日戰情（war.js，資料 data/war.json，war.py 每天產生） */
+/* 今日戰情（war.js，資料 data/war.json）：一排小按鈕，說明和名單點了才蓋在內容上展開 */
 .war,.war *{box-sizing:border-box}
-.war{width:100%;max-width:1500px;margin:0 auto;padding:12px 16px 0;flex:none;font-family:var(--sans);color:var(--text)}
+.war{position:relative;width:100%;max-width:var(--pagew);margin:0 auto;padding:8px 16px 0;flex:none;font-family:var(--sans);color:var(--text)}
+.top .war{width:auto;max-width:none;margin:0;padding:0;flex:1 1 420px;min-width:0}
 .war:empty{display:none}
-.war[data-p=index]{max-width:1000px;padding:0 18px 14px} .war[data-p=bt]{max-width:980px} .war[data-p=watch]{max-width:1280px} .war[data-p=seasons]{max-width:1760px}
-.war .wh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:8px}
-.war .wh b{font-size:15px} .war .wh span{font-size:12.5px;color:var(--muted)}
-.war .wh button{margin-left:auto;border:0;background:none;color:var(--accent);cursor:pointer;font:inherit;font-size:12.5px;padding:4px 0}
-.war .wt{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
-.war .wi{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 11px;cursor:pointer;font:inherit;color:inherit;min-width:0}
-.war .wi:hover{border-color:var(--accent)} .war .wi.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.war .wn{color:var(--text);margin:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px;font-weight:600;line-height:1.35}
-.war .wc{font:600 20px/1 var(--mono);white-space:nowrap} .war .wc.z{color:var(--muted)}
-.war .wg{display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap}
-.war .sd{font-size:12px;font-weight:700;line-height:18px;padding:0 6px;border-radius:5px;background:var(--sunk);color:var(--text)}
+.war .wbar{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none} .war .wbar::-webkit-scrollbar{display:none}
+.war .wbar>b{font-size:13px;white-space:nowrap;margin-right:2px;cursor:help}
+.war .wi{display:inline-flex;align-items:center;gap:6px;flex:none;height:30px;padding:0 9px 0 5px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:13px/1 var(--sans);white-space:nowrap;cursor:pointer}
+.war .wi.unv{border-style:dashed;border-color:var(--muted)} .war .wi.pass{border-color:var(--res)} .war .wi.anti{border-color:var(--sup)}
+.war .wi:hover{background:var(--surface2)} .war .wi.on{background:var(--accent-soft);border-style:solid;border-color:var(--accent)}
+.war .wi b{font:600 14px/1 var(--mono)} .war .wi b.z{color:var(--muted);font-weight:400}
+.war .sd{font-style:normal;font-size:12px;font-weight:700;line-height:20px;padding:0 5px;border-radius:5px;background:var(--sunk)}
 .war .sd.up{background:var(--res-bg);color:var(--res)} .war .sd.dn{background:var(--sup-bg);color:var(--sup)} .war .sd.ca{background:var(--mid-bg);color:var(--mid)}
-.war .wx{display:block;font-size:12px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.war .wd{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 12px;font-size:13px;line-height:1.6}
-.war .wd p{margin:0 0 8px}
-.war .wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 18px;max-height:264px;overflow:auto}
-.war .wl a{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:2px 8px;padding:5px 0;border-bottom:1px solid var(--line2);text-decoration:none;color:var(--text)}
-.war .wl a:hover span:nth-child(2){text-decoration:underline} .war .wl .c{font-family:var(--mono);color:var(--muted)} .war .wl .n{grid-column:2/-1;font-size:12px;color:var(--muted)}
+.war .wd{position:absolute;z-index:40;top:calc(100% + 6px);left:16px;width:min(760px,calc(100vw - 32px));max-height:min(60vh,520px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--shadow);padding:10px 14px 12px;font-size:13px;line-height:1.6}
+.top .war .wd{left:0}
+@media (min-width:901px) and (max-width:1500px){ .top .war .wd{left:auto;right:0} }
+.war .wt{display:flex;align-items:center;gap:8px} .war .wt b{font-size:14.5px} .war .wt button{margin-left:auto;border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:4px 6px}
+.war .mu{color:var(--muted);font-size:12px} .war .wd p{margin:4px 0 8px}
+.war .wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 18px}
+.war .wl a{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:1px 8px;padding:5px 0;border-top:1px solid var(--line2);text-decoration:none;color:var(--text)}
+.war .wl a[href]:hover span:nth-child(2){text-decoration:underline} .war .wl .c{font-family:var(--mono);color:var(--muted)} .war .wl .n{grid-column:2/-1;font-size:12px;color:var(--muted)}
 .war .wl.nb a{grid-template-columns:minmax(0,1fr)} .war .wl.nb .n{grid-column:1} .war .wl .r{color:var(--res)} .war .wl .g{color:var(--sup)}
-/* 籌碼看板桌機是固定一個畫面高，戰情只留兩行，圖才夠大 */
-@media (min-width:901px){ .war[data-p=chips] .wx{display:none} .war[data-p=chips] .wl{max-height:118px} .war[data-p=chips] .wi{padding:7px 11px} .war[data-p=chips] .wg{margin-top:3px} }
-@media (max-width:640px){ .war{padding:10px 10px 0} .war .wt{grid-template-columns:repeat(2,minmax(0,1fr))} .war .wi{padding:8px 9px} .war .wx{display:none} }
+@media (max-width:900px){ .top .war{flex-basis:100%;order:9} .top .war .wd{left:0;width:calc(100vw - 24px)} }
+@media (max-width:640px){ .war{padding:8px 10px 0} .war .wd{left:10px;width:calc(100vw - 20px)} }
+
+/* 重大事件的符號（evmark.js） */
+.evs{vertical-align:-1px;flex:none;overflow:visible} .gl .evs{vertical-align:-1px}
+.evl2{display:flex;flex-wrap:wrap;gap:3px 11px;font-size:12px;color:var(--muted);margin:0 0 8px} .evl2 span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.evtip{position:absolute;z-index:9;max-width:280px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:6px 9px;font-size:12px;line-height:1.5;color:var(--text);pointer-events:none}
+.evtip[hidden]{display:none} .evtip div{display:flex;gap:6px;align-items:baseline}

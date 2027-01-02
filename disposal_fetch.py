@@ -2,7 +2,8 @@
 """注意股、處置股公告（官方 OpenAPI，政府資料開放授權，可公開）→ data/disposal/（2026-12-19，使用者 12-18 要每天自動抓）。
 
 來源（都是官方 OpenAPI，不用 www 網頁）：
-  上市注意  https://openapi.twse.com.tw/v1/announcement/notice
+  上市注意  https://www.twse.com.tw/rwd/zh/announcement/notice（官方歷史查詢，每次查最近 14 天，只送 1 次）
+            2027-01-02 前用 openapi 的 announcement/notice，它只給當天、晚上又清成空白，12-22～12-31 上市注意全漏，改掉
   上市處置  https://openapi.twse.com.tw/v1/announcement/punish
   上櫃注意  https://www.tpex.org.tw/openapi/v1/tpex_trading_warning_information
   上櫃處置  https://www.tpex.org.tw/openapi/v1/tpex_disposal_information
@@ -39,7 +40,7 @@ DISP = os.path.join(OUT, "disposal.csv")
 EVENTS = os.path.join(OUT, "events.json")
 UA = "twlevels-disposal (GitHub Actions; once a day; https://github.com/Chesteryeh-tw/twlevels)"
 SOURCES = [
-    ("attn", "上市", "https://openapi.twse.com.tw/v1/announcement/notice"),
+    ("attn", "上市", "TWSE_NOTICE_14D"),
     ("disp", "上市", "https://openapi.twse.com.tw/v1/announcement/punish"),
     ("attn", "上櫃", "https://www.tpex.org.tw/openapi/v1/tpex_trading_warning_information"),
     ("disp", "上櫃", "https://www.tpex.org.tw/openapi/v1/tpex_disposal_information"),
@@ -77,6 +78,14 @@ def get(url):
     if s.startswith("<") or "安全性考量" in s[:500]:
         raise Blocked("回的是網頁，不是資料")
     return json.loads(body)
+
+
+def twse_notice(days):
+    """上市注意：官方歷史查詢頁查最近幾天（跟 disposal_hist.py 同一個網址與解析）。"""
+    import disposal_hist as H
+    b = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
+    rows, _ = H.fetch_month("attn", "上市", b - dt.timedelta(days=days), b, H.TWSE_CAND["attn"][0])
+    return [r for r in rows if r.get("證券代號")]
 
 
 def pick(r, keys):
@@ -227,7 +236,7 @@ def main():
     problems = []
     for kind, market, url in SOURCES:
         try:
-            j = get(url)
+            j = twse_notice(14) if url == "TWSE_NOTICE_14D" else get(url)
         except Blocked as e:
             problems.append("%s%s 被擋（%s），已停止這個來源" % (market, "注意" if kind == "attn" else "處置", e))
             continue
@@ -285,6 +294,12 @@ def save(got, problems):
     by_attn = {}
     for r in arows:
         by_attn.setdefault(r["code"], []).append(r["date"])
+    # 哪個市場好幾天沒有注意股就叫出來（12-22～12-31 上市全漏、沒人發現；平常兩市每天都有十幾檔）
+    for m in ("上市", "上櫃"):
+        last = max([r["date"] for r in arows if r["market"] == m] or [""])
+        other = sorted({r["date"] for r in arows if r["date"] > last})
+        if len(other) >= 2:
+            print("::error title=注意股漏抓::%s 最新只到 %s，另一個市場已經有 %s" % (m, last, "、".join(other[-3:])))
     ev = dict(updated=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M"),
               note="官方 OpenAPI 每日累積；處置迄日以公告為準，2026-12-18 起可提前終止（提前終止公告尚未串接）",
               since=min([r["date"] for r in arows] + [r["start"] for r in drows] or [""]),

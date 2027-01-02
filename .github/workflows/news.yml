@@ -30,6 +30,10 @@ jobs:
       - name: 庫藏股、法說會（公開資訊觀測站彙總表）
         continue-on-error: true
         run: python mops_events.py ${{ github.event.inputs.mops }}
+      # 2027-01-02：注意、處置傍晚到晚上才公告，早晚各補一次，不用等下一個交易日
+      - name: 注意與處置公告
+        continue-on-error: true
+        run: python disposal_fetch.py
       - name: 併進重大事件層
         continue-on-error: true
         run: python events_build.py
@@ -37,7 +41,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/news data/events
+          git add data/news data/events data/disposal
           if git diff --staged --quiet; then
             echo "沒有新公告。"
           else

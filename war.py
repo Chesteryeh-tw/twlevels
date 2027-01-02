@@ -18,6 +18,8 @@ D = "data"
 STATE = os.path.join(D, "war_state.json")
 SEA = ("spring", "early", "summer", "autumn", "winter")
 TOP = ("fallwarn", "fw60", "exit3")
+SHORT = dict(back="浪子回頭", east="東山再起", soon="快出關", ceil="天花板＋爆量", floor="地板", fi="外資投信買", fo="外資投信賣", bu="大戶增散戶減", bd="大戶減散戶增",
+             upx="年線下起漲", big="春轉夏前", sum="剛進夏天", fall="剛轉弱", win="剛進秋冬")
 
 
 def rd(*p):
@@ -74,7 +76,7 @@ def main():
 
     def tile(k, name, side, ev, why, L, note=lambda c: ""):
         L = sorted(set(L), key=lambda c: -val.get(c, 0))
-        return dict(k=k, n=name, side=side, ev=ev, why=why, c=len(L), list=[item(c, note(c)) for c in L[:60]])
+        return dict(k=k, n=name, s=SHORT.get(k, name), side=side, ev=ev, why=why, c=len(L), list=[item(c, note(c)) for c in L[:60]])
 
     # 昨天的季節
     try:

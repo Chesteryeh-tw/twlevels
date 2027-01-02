@@ -7,7 +7,7 @@
 <title>乖離點位</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="site.css?v=20270102">
+<link rel="stylesheet" href="site.css?v=20270102b">
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -29,7 +29,7 @@ a{color:var(--accent)}
 .seg button.on{background:var(--accent);color:var(--accent-ink)}
 .btn{border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap}
 .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;align-items:start;gap:12px;padding:12px 16px;max-width:1500px;margin:0 auto}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,24vw,420px);align-items:start;gap:12px;padding:12px 16px;max-width:var(--pagew);margin:0 auto}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0}
 .dm{grid-column:1;grid-row:2;padding:12px 14px}
 .wrap>section.card:first-child{grid-column:1;grid-row:1}
@@ -46,7 +46,7 @@ a{color:var(--accent)}
 .dm .ok{color:var(--res);font-weight:600}
 .info{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--line2)}
 .info b{font-size:16px}
-#chart{height:560px;width:100%}
+#chart{height:clamp(480px,calc(100vh - 230px),820px);width:100%;position:relative}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--line2)}
 .legend i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
 .legend i.d{border-top-style:dashed}
@@ -99,9 +99,9 @@ details ul{padding-left:18px;margin:4px 0}
   <div class="seg" id="pct" role="group" aria-label="百分位">
     <button data-p="95">95</button><button data-p="96" class="on">96</button><button data-p="97">97</button>
   </div>
+  <div class="war" id="war" data-p="bias"></div>
   <span id="xl" style="display:inline-flex;gap:12px;font-size:13px"></span>
 </header>
-<section class="war" id="war" data-p="bias"></section>
 
 <main class="wrap">
   <section class="card">
@@ -111,7 +111,7 @@ details ul{padding-left:18px;margin:4px 0}
   </section>
   <aside class="side">
     <div class="card"><h2>點位卡</h2><div id="levels"></div></div>
-    <div class="card"><h2>重大事件</h2><ul class="evl" id="evs"></ul><details class="hp"><summary>圖上的字</summary><dl id="evh"></dl></details></div>
+    <div class="card"><h2>重大事件</h2><ul class="evl" id="evs"></ul><details class="hp"><summary>圖上的符號</summary><dl id="evh"></dl></details></div>
     <div class="card"><h2>這頁的線和數字</h2>
       <dl class="df">
         <dt>天花板</dt><dd>這檔股票過去約三年，漲到離均線這麼遠的日子不到 5%</dd>
@@ -167,7 +167,7 @@ details ul{padding-left:18px;margin:4px 0}
   </section>
 </main>
 
-<script src="evmark.js?v=20270102"></script>
+<script src="evmark.js?v=20270102b"></script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 (function(){
@@ -311,13 +311,13 @@ function draw(){
     s.setData(R.map(function(r,i){ return K.vprev[i]==null?{time:r.t}:{time:r.t,value:K.vprev[i]*f}; })); };
   vl(1,css('--accent')); vl(2,css('--accent'),2);
   var panes=chart.panes(); if(panes[1]) panes[1].setHeight(Math.round($('chart').clientHeight*0.24));
-  // 事件：K 棒下方單一字，跟籌碼看板同一套（evmark.js）
-  ser.k.priceScale().applyOptions({scaleMargins:{top:.06,bottom:.12}});
-  EVM.attach(ser.k,{bars:function(){ return S.rows; },list:evByCode,on:function(){ return true; },chart:function(){ return chart; }});
+  // 事件：K 線圖最下面的符號，跟籌碼看板同一套（evmark.js）
+  ser.k.priceScale().applyOptions({scaleMargins:{top:.06,bottom:.14}});
+  EVM.attach(ser.k,{bars:function(){ return S.rows; },list:evByCode,on:function(){ return true; },chart:function(){ return chart; },box:$('chart')});
   leg.push(['--accent','前20日均量',0],['--accent','2倍（爆量）',1]);
   var lg=leg.map(function(x){ return '<span><i class="'+(x[2]?'d':'')+'" style="border-color:'+css(x[0])+'"></i>'+esc(x[1])+'</span>'; });
   if(bands.length) lg.push('<span><s style="background:'+css('--dispband')+';outline:1px solid '+css('--ev-disp')+'"></s>處置期間</span>');
-  lg.push('<span>K 棒下的字是重大事件，對照在右邊「圖上的字」</span>');
+  lg.push(EVM.legend());
   $('legend').innerHTML=lg.join('');
   var vis=Math.min(n,$('chart').clientWidth<600?80:160); chart.timeScale().setVisibleLogicalRange({from:n-vis,to:n+2});
   renderCards(K);
@@ -396,7 +396,7 @@ function renderCards(K){
   $('levels').innerHTML=h;
   // 事件清單：即將發生的在最上面；受邀法說只留最近兩場
   var ev=evByCode(), nv=0, past=EVM.fold(ev.filter(function(e){ return e[0]<=today; })).reverse().filter(function(e){ return e[1]!=='confi'||++nv<=2; }).slice(0,10);
-  $('evs').innerHTML=ev.filter(function(e){ return e[0]>today; }).map(function(e){ return EVM.li(e,1,esc); }).concat(past.map(function(e){ return EVM.li(e,0,esc); })).join('')||'<li class="mu">最近沒有事件</li>';
+  $('evs').innerHTML=ev.filter(function(e){ return e[0]>today; }).map(function(e){ return EVM.li(e,1); }).concat(past.map(function(e){ return EVM.li(e,0); })).join('')||'<li class="mu">最近沒有事件</li>';
 }
 
 // ---------- 介面
@@ -438,6 +438,6 @@ Promise.all([loadNames(),loadEvents(),getJSON('data/adj.json').catch(function(){
 })();
 </script>
 <script src="site.js?v=20261229"></script>
-<script src="war.js?v=20270102"></script>
+<script src="war.js?v=20270102b"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@
 <title>台股三線點位</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="site.css?v=20270102">
+<link rel="stylesheet" href="site.css?v=20270102b">
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -18,14 +18,17 @@ body{
   font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei",sans-serif;
   font-size:15px; line-height:1.6;
 }
-.wrap{max-width:1000px;margin:0 auto;padding-inline:18px;padding-block:0 56px}
+.wrap{max-width:var(--pagew);margin:0 auto;padding-inline:16px;padding-block:12px 56px}
+/* 2027-01-02：寬度跟籌碼看板、乖離點位一致，大盤狀態放右邊一欄 */
+@media (min-width:1200px){ .wrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,27vw,480px);grid-template-rows:auto;gap:0 14px;align-items:start}
+  .wrap>*{grid-column:1} .wrap>.mbar{grid-column:2;grid-row:1/span 12;position:sticky;top:calc(var(--navh) + 10px);margin:0} }
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-.strip{background:var(--sunk);border-bottom:1px solid var(--line);margin-bottom:22px;
+.strip{background:var(--sunk);border-bottom:1px solid var(--line);
   padding-top:env(safe-area-inset-top)}
-.strip-in{max-width:1000px;margin:0 auto;padding-inline:18px;padding-block:14px 13px;
+.strip-in{max-width:var(--pagew);margin:0 auto;padding-inline:16px;padding-block:7px 6px;
   display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px}
 .brand{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px;letter-spacing:.14em;
   text-transform:uppercase}
@@ -559,7 +562,7 @@ details.manual[open]{padding-bottom:16px}
 </div>
 
 <script src="site.js?v=20261229"></script>
-<script src="war.js?v=20270102"></script>
+<script src="war.js?v=20270102b"></script>
 <script src="branchsync.js?v=20261230"></script>
 <script src="holders.js?v=20261227"></script>
 <script>

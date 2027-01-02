@@ -7,7 +7,7 @@
 <title>籌碼看板</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="site.css?v=20270102">
+<link rel="stylesheet" href="site.css?v=20270102b">
 <style>
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -187,14 +187,13 @@ table.bk tr.has td{border-bottom:0;padding-bottom:0} table.bk tr.bhr td{padding:
   <div class="seg" id="range" role="group" aria-label="顯示範圍">
     <button data-m="3">3月</button><button data-m="6" class="on">6月</button><button data-m="12">1年</button><button data-m="0">全部</button>
   </div>
-  <span class="spacer"></span>
+  <div class="war" id="war" data-p="chips"></div>
   <div class="menu" id="paneMenu">
     <button class="btn" id="paneBtn" aria-haspopup="true">副圖 ▾</button>
     <div class="pop" id="panePop"></div>
   </div>
   <a class="btn" href="import.html" style="text-decoration:none">資料匯入</a>
 </header>
-<section class="war" id="war" data-p="chips"></section>
 
 <main class="wrap">
   <section class="card" style="min-width:0">
@@ -609,6 +608,7 @@ function buildChart(){
   var BAR=function(){ return Object.assign({},INT,{priceLineVisible:false,lastValueVisible:false,wickVisible:false,borderVisible:false,
     upColor:up,downColor:dn}); };
   ser.k=chart.addSeries(LC.CandlestickSeries,{upColor:up,downColor:dn,borderUpColor:up,borderDownColor:dn,wickUpColor:up,wickDownColor:dn,priceLineVisible:true,lastValueVisible:true},0);
+  ser.k.priceScale().applyOptions({scaleMargins:{top:0.1,bottom:0.13}});   // 下面留給重大事件那兩三排
   ser.ma=chart.addSeries(LC.LineSeries,{color:css('--c2'),lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false},0);
   ser.bu=chart.addSeries(LC.LineSeries,{color:css('--muted'),lineWidth:1,lineStyle:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false},0);
   ser.bl=chart.addSeries(LC.LineSeries,{color:css('--muted'),lineWidth:1,lineStyle:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false},0);
@@ -1351,7 +1351,7 @@ document.addEventListener('click',function(e){ if(!$('paneMenu').contains(e.targ
 var MEV=null, mevPrim=null;
 function mevList(){ return (MEV&&MEV.ev&&MEV.ev[S.code])||[]; }
 function mevAttach(){ if(!ser.k||(mevPrim&&mevPrim._s===ser.k)) return;
-  mevPrim=EVM.attach(ser.k,{bars:function(){ return S.px; },list:mevList,on:function(){ return S.panes.mev; },chart:function(){ return chart; }}); mevPrim._s=ser.k; }
+  mevPrim=EVM.attach(ser.k,{bars:function(){ return S.px; },list:mevList,on:function(){ return S.panes.mev; },chart:function(){ return chart; },box:$('chart')}); mevPrim._s=ser.k; }
 function renderMev(){
   if(MEV===null){ MEV=false; getText('data/events/events.json').then(function(t){ MEV=JSON.parse(t); renderMev(); drawEvents(); }).catch(function(){ MEV={ev:{}}; renderMev(); }); return; }
   if(!MEV) return;
@@ -1360,9 +1360,9 @@ function renderMev(){
   renderSeason(S.code);
   var last=S.px.length?S.px[S.px.length-1].t:'9999', L=mevList();
   var fut=L.filter(function(e){ return e[0]>last; }), nv=0, past=EVM.fold(L.filter(function(e){ return e[0]<=last; })).reverse().filter(function(e){ return e[1]!=='confi'||++nv<=2; }).slice(0,10);
-  var li=function(e,soon){ return EVM.li(e,soon,esc); };
+  var li=function(e,soon){ return EVM.li(e,soon); };
   var h=fut.map(function(e){ return li(e,1); }).concat(past.map(function(e){ return li(e,0); }));
-  $('mevOut').innerHTML=(h.length?h.join(''):'<li class="mu">最近沒有事件</li>')+'<li style="border:0;display:block;padding:0">'+hp('mev','圖上的字',EVM.help())+'</li>';
+  $('mevOut').innerHTML='<li style="border:0;display:block;padding:0"><div class="evl2">'+EVM.legend()+'</div></li>'+(h.length?h.join(''):'<li class="mu">最近沒有事件</li>')+'<li style="border:0;display:block;padding:0">'+hp('mev','圖上的符號',EVM.help())+'</li>';
 }
 $('mevShow').checked=!!S.panes.mev;
 $('mevShow').onchange=function(){ S.panes.mev=this.checked; saveUI(); renderPaneMenu(); drawEvents(); };
@@ -1533,8 +1533,8 @@ Promise.all([loadNames(),loadShares(),migrate()]).then(function(r){
 });
 })();
 </script>
-<script src="evmark.js?v=20270102"></script>
+<script src="evmark.js?v=20270102b"></script>
 <script src="site.js?v=20261229"></script>
-<script src="war.js?v=20270102"></script>
+<script src="war.js?v=20270102b"></script>
 </body>
 </html>

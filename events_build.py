@@ -100,6 +100,20 @@ def ym_label(ym):
     return ""
 
 
+def attn_why(x):
+    """注意公告的原因縮成幾個字（最多兩項），公告原文在 data/disposal/attention.csv。"""
+    w = []
+    m = re.search(r"(漲|跌)幅達?\s*(\d+)", x)
+    if m:
+        w.append("短期%s %s%%" % (m.group(1), m.group(2)))
+    elif "價差" in x:
+        w.append("價差大")
+    for k, t in (("當日沖銷", "當沖比率高"), ("借券賣出", "借券賣出多"), ("週轉率", "週轉率高"), ("證券公司當日|證券商", "買賣集中少數券商"), ("本益比", "本益比或股價淨值比偏高"), ("放大|日平均成交量", "爆量"), ("溢價|折價", "跟原股價差大")):
+        if re.search(k, x):
+            w.append(t)
+    return "、".join(w[:2])
+
+
 def main():
     probe = "--probe" in sys.argv
     today = market_day()
@@ -179,9 +193,17 @@ def main():
     except Exception:
         de = {"attn": {}, "disp": {}}
         problems.append("讀不到 data/disposal/events.json")
+    why = {}
+    try:
+        for r in D.read_csv(D.ATTN, D.A_HEAD):
+            if r["date"] >= SINCE:
+                why[(r["code"], r["date"])] = attn_why(r["info"])
+    except OSError:
+        pass
     for code, days in de.get("attn", {}).items():
         for d in days:
-            add(code, d, "attn", "注意")
+            w = why.get((code, d))
+            add(code, d, "attn", "注意" + ("：" + w if w else ""))
     for code, segs in de.get("disp", {}).items():
         for s, e, mm, _ann, _why in segs:
             add(code, s, "disp", "處置至 %s%s" % (e[5:].replace("-", "/"), "・每 %d 分撮合" % mm if mm else ""))
