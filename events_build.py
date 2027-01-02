@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""重大事件層（第一批：注意、處置、除權息、月營收、財報）→ data/events/events.json（2026-12-19；研究_EP86與處置股 第 6 節）。
+"""重大事件層（注意、處置、除權息、月營收、財報、申報轉讓、庫藏股、法說會、停券、重大訊息）→ data/events/events.json（2026-12-19；研究_EP86與處置股 第 6 節）。
 
 乖離點位分頁與籌碼看板共用，事件名稱直接顯示。只用官方公開資料，可以進 repo。每天由 update.yml 跑（排在 fin_fetch、disposal_fetch 之後）。
 
@@ -12,7 +12,8 @@
   財報         data/fin.json 某公司某季第一次出現的交易日（同上，「本站首次看到」）
   第一次跑時表上已有的營收月、財報季記成 seed、不畫（不知道真正公布日，不放假日期）。
   申報轉讓     data/insider/transfer.csv（insider_fetch.py，12-24 起每天累積）；只放會在市場賣的，日期＝出表日，文字附可賣期間
-  第二批（庫藏股、停券回補日）、第三批（法說會、股東會、重大訊息）待串接，網站標「待串接」。
+  庫藏股、法說會、停券、重大訊息   data/news/（news_fetch.py，2027-01-02 起每天累積＋少量人工補登）；法說會日期＝開會日，停券＝停券起日。
+               股東會沒有另外串接：開會前會停券，看停券就知道
 
 輸出 data/events/events.json：
   {"updated", "asof", "tracking": {類別: 開始記錄日}, "ev": {代號: [[日期, 類別, 文字], ...]},
@@ -32,6 +33,7 @@ import time
 
 import disposal_fetch as D
 import insider_fetch as I
+import news_fetch as N
 
 OUT_DIR = os.path.join("data", "events")
 OUT = os.path.join(OUT_DIR, "events.json")
@@ -234,12 +236,22 @@ def main():
         lots = "%s 張" % format(sh // 1000, ",") if sh >= 1000 else "%d 股" % sh
         add(code, d, "ins", "申報轉讓 %s（%s），%s～%s 可賣" % (lots, "、".join(sorted(how)), s[5:].replace("-", "/"), e[5:].replace("-", "/")))
 
+    # ---- 庫藏股、法說會、停券、重大訊息（2027-01-02）；同一檔同一天同一類文字相同只留一筆
+    news, auto = N.rows(), N.load()
+    done = set()
+    for r in news:
+        k = (r["code"], r["date"], r["kind"], r["text"])
+        if k not in done:
+            done.add(k)
+            add(r["code"], r["date"], r["kind"], r["text"])
+    news_since = min((r["said"] for r in auto if r["kind"] != "cover"), default="")
+
     for code in ev:
         ev[code].sort()
     os.makedirs(OUT_DIR, exist_ok=True)
     out = dict(updated=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M"), asof=today,
                tracking=dict(attn=de.get("since") or "", disp=de.get("since") or "", exd="歷史到 %s；預告 " % (ca_last or "—") +
-                             st["tracking"]["exd"] + " 起累積", rev=st["tracking"]["rev"], fin=st["tracking"]["fin"], ins=ins_since),
+                             st["tracking"]["exd"] + " 起累積", rev=st["tracking"]["rev"], fin=st["tracking"]["fin"], ins=ins_since, news=news_since),
                ev=ev, band=band)
     for path, obj in ((STATE, st), (OUT, out)):
         tmp = path + ".tmp"

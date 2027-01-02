@@ -125,6 +125,11 @@ jobs:
         continue-on-error: true
         run: python insider_fetch.py
 
+      # 2027-01-02：庫藏股、法說會、停券、重大訊息（官方只給當天，每天累積）
+      - name: 重大訊息與停券預告
+        continue-on-error: true
+        run: python news_fetch.py
+
       # 2026-12-19：重大事件層（注意、處置、除權息、月營收、財報）→ data/events/；要排在財報、注意處置之後
       - name: 重大事件層
         continue-on-error: true
