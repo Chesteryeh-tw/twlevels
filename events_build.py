@@ -12,7 +12,7 @@
   財報         data/fin.json 某公司某季第一次出現的交易日（同上，「本站首次看到」）
   第一次跑時表上已有的營收月、財報季記成 seed、不畫（不知道真正公布日，不放假日期）。
   申報轉讓     data/insider/transfer.csv（insider_fetch.py，12-24 起每天累積）；只放會在市場賣的，日期＝出表日，文字附可賣期間
-  庫藏股、法說會、停券、重大訊息   data/news/（news_fetch.py，2027-01-02 起每天累積＋少量人工補登）；法說會日期＝開會日，停券＝停券起日。
+  庫藏股、法說會、停券、重大訊息   data/news/：庫藏股、法說會用公開資訊觀測站彙總表（mops_events.py，2021 起，每天更新）；停券、重大訊息用官方開放資料（news_fetch.py，2027-01-02 起每天累積）；法說會日期＝開會日，停券＝停券起日。
                股東會沒有另外串接：開會前會停券，看停券就知道
 
 輸出 data/events/events.json：
@@ -33,6 +33,7 @@ import time
 
 import disposal_fetch as D
 import insider_fetch as I
+import mops_events as M
 import news_fetch as N
 
 OUT_DIR = os.path.join("data", "events")
@@ -238,8 +239,19 @@ def main():
 
     # ---- 庫藏股、法說會、停券、重大訊息（2027-01-02）；同一檔同一天同一類文字相同只留一筆
     news, auto = N.rows(), N.load()
-    done = set()
+    done, tab = set(), {}
+    try:                                                # 公開資訊觀測站彙總表（2021 起）為主，每日重大訊息補它沒有的
+        for code, d, kind, text in M.events():
+            add(code, d, kind, text)
+            tab.setdefault((code, kind[:4]), set()).add(d)
+    except Exception as e:
+        problems.append("庫藏股、法說會彙總表讀取失敗：%s" % str(e)[:120])
+    near = lambda a, b: abs((dt.date.fromisoformat(a) - dt.date.fromisoformat(b)).days) <= 3
     for r in news:
+        if r["kind"] in ("conf", "confi") and r["date"] in tab.get((r["code"], "conf"), ()):
+            continue
+        if r["kind"] == "buy" and "宣布" in r["text"] and any(near(r["date"], d) for d in tab.get((r["code"], "buy"), ())):
+            continue
         k = (r["code"], r["date"], r["kind"], r["text"])
         if k not in done:
             done.add(k)

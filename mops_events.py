@@ -11,6 +11,7 @@
 用法：
   python mops_events.py --probe         各抓一個月，印欄位與前幾筆，不寫檔
   python mops_events.py --since 2021    從 2021 年起整年整年抓（回補）
+  python mops_events.py --since 2021 --buy   只回補庫藏股
   python mops_events.py                 每天：庫藏股重抓近 200 天決議的（進度會變）、法說會抓本月與前後各一月
 """
 import csv
@@ -112,12 +113,15 @@ def buybacks(typek, market, a, b):
     roc = lambda d: "%03d%02d%02d" % (d.year - 1911, d.month, d.day)
     out = []
     for r in table("ajax_t35sc09", {"TYPEK": typek, "d1": roc(a), "d2": roc(b), "RD": "1"}, "預定買回"):
-        # 序號 代號 名稱 決議日 目的 總金額上限 預定股數 最低 最高 起 迄 是否執行完畢 已買股數 已註銷轉讓 占預定% [達標準] 總金額 均價 占發行% 原因
-        if len(r) < 15 or not r[0].isdigit() or not re.fullmatch(r"\w{4,6}", r[1]) or not iso(r[3]):
+        # 前面：序號 代號 名稱 決議日 目的 總金額上限 預定股數 最低 最高 起 迄 是否執行完畢；
+        # 後面從右邊數：原因 占發行% 均價 總金額 占預定% 已註銷轉讓 已買股數（中間有按鈕欄，所以從右邊數）
+        if len(r) < 19 or not r[0].isdigit() or not re.fullmatch(r"\w{4,6}", r[1]) or not iso(r[3]):
             continue
-        av = next((num(x) for x in r[-3:-2] if num(x)), "")
+        bought, pct, av = num(r[-7]), num(r[-5]), num(r[-3])
+        if bought and pct and abs(float(bought) / float(num(r[6])) * 100 - float(pct)) > 1:
+            raise Blocked("庫藏股表的欄位對不上（%s %s：%s 股、%s%%），可能改版" % (r[1], r[3], bought, pct))
         out.append(dict(date=iso(r[3]), market=market, code=r[1], name=r[2], purpose=r[4], plan=num(r[6]), low=num(r[7]), high=num(r[8]),
-                        start=iso(r[9]), end=iso(r[10]), done=r[11], bought=num(r[12]), pct=num(r[14]), avg=av))
+                        start=iso(r[9]), end=iso(r[10]), done=r[11], bought=bought, pct=pct, avg=av))
     return out
 
 
@@ -154,6 +158,14 @@ def w2(n):
     return "%s 張" % format(n // 1000, ",") if n >= 1000 else "%d 股" % n
 
 
+INV = re.compile(r"受邀|應邀|獲邀|邀請|參加|conference|forum|summit|corporate\s*day|\bday\b|corpday|trip|tour|ndr|roadshow|symposium|week|access|論壇|高峰會|科技日|投資人會議|投資人.{0,4}會議|海外|券商|(證券|投顧|銀行).{0,12}(舉辦|主辦|召開)", re.I)
+
+
+def invited(r):
+    """券商、外資的論壇不是公司自己的法說會：看摘要文字判斷（官方表沒有這一欄），可能有少數誤判。"""
+    return bool(r["invited"] or INV.search(r["summary"]))
+
+
 def events():
     """給 events_build.py：[(代號, 日期, 類別, 文字)]。"""
     md = lambda d: d[5:].replace("-", "/")
@@ -163,9 +175,13 @@ def events():
             w2(r["plan"]), float(r["low"] or 0), float(r["high"] or 0), md(r["start"]), md(r["end"]))))
         if r["bought"] != "" and r["end"] and r["end"] <= today:
             out.append((r["code"], r["end"], "buy", "庫藏股結束：買了 %s（%s%%）" % (w2(r["bought"]), "%.0f" % float(r["pct"] or 0))))
-    for r in load(CONF):
-        out.append((r["code"], r["date"], "confi" if r["invited"] else "conf",
-                    ("受邀法說（券商場）" if r["invited"] else "法說會") + (" " + r["time"] if r["time"] else "")))
+    day = {}
+    for r in load(CONF):                      # 同一天好幾場只留一筆，自己開的優先
+        k = (r["code"], r["date"])
+        day.setdefault(k, []).append((invited(r), r["time"]))
+    for (c, d), L in day.items():
+        inv, t = min(L)
+        out.append((c, d, "confi" if inv else "conf", ("受邀法說（券商場）" if inv else "法說會") + (" " + t if t else "")))
     return out
 
 
@@ -191,6 +207,8 @@ def main():
     B = {(r["code"], r["date"]): r for r in load(BUY)}
     C = {(r["code"], r["date"], r["time"]): r for r in load(CONF)}
     nb = nc = 0
+    if "--buy" in a:
+        jobs = []
     try:
         for tk, mk in MKT:
             for s, e in spans:
