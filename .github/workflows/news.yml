@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: '17 0,15 * * *'
   workflow_dispatch:
+    inputs:
+      mops:
+        description: '公開資訊觀測站：空白＝每日；--probe＝試抓；--since 2021＝回補'
+        default: ''
 
 permissions:
   contents: write
@@ -23,6 +27,9 @@ jobs:
           python-version: '3.12'
       - name: 抓重大訊息與停券預告
         run: python news_fetch.py
+      - name: 庫藏股、法說會（公開資訊觀測站彙總表）
+        continue-on-error: true
+        run: python mops_events.py ${{ github.event.inputs.mops }}
       - name: 併進重大事件層
         continue-on-error: true
         run: python events_build.py
