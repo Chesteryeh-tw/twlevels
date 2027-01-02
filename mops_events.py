@@ -171,8 +171,8 @@ def events():
     md = lambda d: d[5:].replace("-", "/")
     out, today = [], dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()
     for r in load(BUY):
-        out.append((r["code"], r["date"], "buy", "宣布買庫藏股 %s，%g～%g 元，%s～%s" % (
-            w2(r["plan"]), float(r["low"] or 0), float(r["high"] or 0), md(r["start"]), md(r["end"]))))
+        out.append((r["code"], r["date"], "buy", "宣布買庫藏股 %s，%g～%g 元，到 %s" % (
+            w2(r["plan"]), float(r["low"] or 0), float(r["high"] or 0), md(r["end"]))))
         if r["bought"] != "" and r["end"] and r["end"] <= today:
             out.append((r["code"], r["end"], "buy", "庫藏股結束：買了 %s（%s%%）" % (w2(r["bought"]), "%.0f" % float(r["pct"] or 0))))
     day = {}
